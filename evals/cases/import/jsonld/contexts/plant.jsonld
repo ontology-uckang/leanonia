@@ -1,0 +1,16 @@
+{
+  "@context": [
+    "prefixes.jsonld",
+    {
+      "id": "@id",
+      "type": "@type",
+      "label": "plant:label",
+      "onEquipment": {"@id": "plant:onEquipment", "@type": "@id"},
+      "temperature": "plant:temperature",
+      "vibration": "plant:vibration",
+      "value": {"@id": "qudt:numericValue", "@type": "xsd:decimal"},
+      "unit": {"@id": "qudt:unit", "@type": "@vocab"},
+      "DEG_C": "qunit:DEG_C"
+    }
+  ]
+}

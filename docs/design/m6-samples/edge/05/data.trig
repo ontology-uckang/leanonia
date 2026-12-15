@@ -1,0 +1,45 @@
+# AC-10 edge case 05 (SC5-5): vocabulary of another context inside a context's graph.
+# Records are typed per context, so such a triple cannot be stored; the import drops it and the
+# report shows one vocabulary violation per (context, entity, position, IRI), with or without
+# --strict-vocabulary. Four triples use another context's vocabulary:
+#   default      press_51    predicate sft:severity, declared in safety
+#   maintenance  anomaly_51  predicate plant:label, declared in default
+#   quality      anomaly_51  predicate sft:severity, declared in safety
+#   safety       anomaly_51  type qlt:DefectCause, declared in quality
+# qlt:inspector is declared in no context: it stays unknown vocabulary (SC5-1), a violation only
+# with --strict-vocabulary. anomaly_51 is a Failure, a DefectCause and a Hazard at 85.0 degC, so
+# both plant bindings hold and the case shows SC5-5 rows only.
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+@prefix mnt:   <http://example.org/plant/maintenance#> .
+@prefix qlt:   <http://example.org/plant/quality#> .
+@prefix sft:   <http://example.org/plant/safety#> .
+
+ex:press_51 a plant:Equipment ;
+    plant:label "Press 51" ;
+    sft:severity "low" .
+
+ex:anomaly_51 a plant:Anomaly ;
+    plant:onEquipment ex:press_51 ;
+    plant:temperature [ qudt:numericValue 85.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 2.0 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+GRAPH <http://example.org/plant/graph/maintenance> {
+    ex:anomaly_51 a mnt:Failure ;
+        mnt:failureMode "seal leak" ;
+        plant:label "seal" .
+}
+
+GRAPH <http://example.org/plant/graph/quality> {
+    ex:anomaly_51 a qlt:DefectCause ;
+        qlt:defectType "porosity" ;
+        qlt:inspector "Choi" ;
+        sft:severity "high" .
+}
+
+GRAPH <http://example.org/plant/graph/safety> {
+    ex:anomaly_51 a sft:Hazard , qlt:DefectCause ;
+        sft:severity "high" .
+}

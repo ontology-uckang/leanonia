@@ -1,0 +1,7 @@
+[[lean_lib]]
+name = "M9Sketch"
+
+[[lean_exe]]
+name = "bench"
+srcDir = "bench"
+root = "Bench"

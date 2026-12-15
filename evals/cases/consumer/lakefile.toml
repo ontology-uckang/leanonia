@@ -1,0 +1,14 @@
+name = "lab"
+version = "0.1.0"
+defaultTargets = ["lab"]
+
+[[require]]
+name = "leanonia"
+path = "../../.."
+
+[[lean_lib]]
+name = "Lab"
+
+[[lean_exe]]
+name = "lab"
+root = "Main"

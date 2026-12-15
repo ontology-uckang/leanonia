@@ -1,0 +1,107 @@
+{
+  "gap": "Amounts the reader does not read: \"INF\" (double), \"1e5\" and \" 2.5\" (decimal). sh:pattern next to sh:datatype rejects all three while literals keep their lexical form. rdflib's default normalisation rewrites \"1e5\" to 100000 and \" 2.5\" to 2.5, which the pattern accepts. A first amount of type double keeps the checker's two-amount quantity from comparing; the rendering's twin and the input's second amount both fail the amount shape.",
+  "schema": "units",
+  "data": "data.ttl",
+  "export": "shacl --view",
+  "shacl_exit": 0,
+  "checker": [
+    [
+      "default",
+      "http://example.org/ac08/units/data#g_inf",
+      "range(weight)"
+    ],
+    [
+      "default",
+      "http://example.org/ac08/units/data#g_inf",
+      "weight-positive"
+    ],
+    [
+      "default",
+      "http://example.org/ac08/units/data#g_exp",
+      "range(weight)"
+    ],
+    [
+      "default",
+      "http://example.org/ac08/units/data#g_exp",
+      "weight-positive"
+    ],
+    [
+      "default",
+      "http://example.org/ac08/units/data#g_space",
+      "range(weight)"
+    ],
+    [
+      "default",
+      "http://example.org/ac08/units/data#g_space",
+      "weight-positive"
+    ],
+    [
+      "default",
+      "http://example.org/ac08/units/data#g_twodouble",
+      "range(weight)"
+    ],
+    [
+      "default",
+      "http://example.org/ac08/units/data#g_twodouble",
+      "weight-positive"
+    ]
+  ],
+  "rendering": {
+    "missing": [],
+    "extra": []
+  },
+  "input": {
+    "missing": [],
+    "extra": []
+  },
+  "rendering_default_normalisation": {
+    "missing": [
+      [
+        "default",
+        "http://example.org/ac08/units/data#g_exp",
+        "range(weight)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/units/data#g_exp",
+        "weight-positive"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/units/data#g_space",
+        "range(weight)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/units/data#g_space",
+        "weight-positive"
+      ]
+    ],
+    "extra": []
+  },
+  "input_default_normalisation": {
+    "missing": [
+      [
+        "default",
+        "http://example.org/ac08/units/data#g_exp",
+        "range(weight)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/units/data#g_exp",
+        "weight-positive"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/units/data#g_space",
+        "range(weight)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/units/data#g_space",
+        "weight-positive"
+      ]
+    ],
+    "extra": []
+  }
+}

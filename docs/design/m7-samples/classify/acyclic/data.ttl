@@ -1,0 +1,43 @@
+# AC-11 case acyclic: a definition that reads no defined class.
+#   AnomalousEquipment = Equipment and some(^onEquipment, Anomaly)
+#   press_a   Equipment with anomaly_a: AnomalousEquipment, inferred.
+#   press_b   Equipment. anomaly_b has onEquipment unknown and anomaly_v waits on a void that
+#             no event fills, so no anomaly reaches press_b: not classified.
+#   press_c   recorded AnomalousEquipment without any anomaly. The recorded type stays and is
+#             not a violation (SC5-7): a row with the recorded basis and no definition.
+#   sensor_d  has an anomaly but no type, so the Equipment part fails: not classified.
+#   press_e   Equipment whose only anomaly a committed event ended. The anomaly is not in the
+#             current state: not classified.
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+@prefix hrdf:  <http://example.org/hrdf-core#> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+
+ex:press_a a plant:Equipment ; plant:label "Press A" .
+ex:press_b a plant:Equipment ; plant:label "Press B" .
+ex:press_c a plant:AnomalousEquipment ; plant:label "Press C" .
+ex:sensor_d plant:label "Sensor D" .
+ex:press_e a plant:Equipment ; plant:label "Press E" .
+
+ex:anomaly_a a plant:Anomaly ; plant:onEquipment ex:press_a ;
+    plant:temperature [ qudt:numericValue 81.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 1.2 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+ex:anomaly_b a plant:Anomaly ; plant:onEquipment [ a hrdf:Unknown ] ;
+    plant:temperature [ qudt:numericValue 77.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration hrdf:Absent .
+
+ex:anomaly_v a plant:Anomaly ; plant:onEquipment ex:equipment_v ;
+    plant:temperature [ qudt:numericValue 76.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration hrdf:Absent .
+ex:equipment_v a hrdf:Void .
+
+ex:anomaly_d a plant:Anomaly ; plant:onEquipment ex:sensor_d ;
+    plant:temperature [ qudt:numericValue 60.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration hrdf:Absent .
+
+ex:anomaly_e a plant:Anomaly ; plant:onEquipment ex:press_e ;
+    plant:temperature [ qudt:numericValue 90.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration hrdf:Absent .
+ex:ev_close_e a hrdf:Event ; hrdf:ends ex:anomaly_e ; hrdf:status hrdf:Committed .

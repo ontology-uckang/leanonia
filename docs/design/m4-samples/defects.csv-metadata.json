@@ -1,0 +1,16 @@
+{
+  "@context": "http://www.w3.org/ns/csvw",
+  "url": "defects.csv",
+  "tableSchema": {
+    "aboutUrl": "http://example.org/plant/data#{id}",
+    "columns": [
+      {"name": "id", "titles": "id", "suppressOutput": true},
+      {"name": "defectType", "titles": "defect type",
+       "propertyUrl": "http://example.org/plant/quality#defectType"},
+      {"name": "affectedUnits", "titles": "affected units", "datatype": "integer",
+       "propertyUrl": "http://example.org/plant/quality#affectedUnits"},
+      {"virtual": true, "propertyUrl": "rdf:type",
+       "valueUrl": "http://example.org/plant/quality#DefectCause"}
+    ]
+  }
+}

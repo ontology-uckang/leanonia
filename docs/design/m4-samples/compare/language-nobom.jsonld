@@ -1,0 +1,1 @@
+{"@context": {"ex": "http://example.org/", "@language": "ko-KR"}, "@id": "ex:a", "ex:label": "\ud83d\ude00 smile", "ex:title": {"@value": "Title", "@language": "EN-gb"}}

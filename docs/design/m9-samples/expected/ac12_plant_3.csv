@@ -1,0 +1,4 @@
+anomaly,severity
+http://example.org/plant/data#anomaly_85,"high"
+http://example.org/plant/data#anomaly_80,"medium"
+http://example.org/plant/data#anomaly_79,"low"

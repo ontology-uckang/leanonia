@@ -1,0 +1,13 @@
+{
+  "exit": 0,
+  "tables": {
+    "pending": ["context", "entity", "void", "detail"]
+  },
+  "violations": [],
+  "pending": [
+    ["default", "http://example.org/plant/data#anomaly_81",
+     "http://example.org/plant/data#reading_81", "http://example.org/plant#vibration"],
+    ["default", "http://example.org/plant/data#anomaly_82",
+     "http://example.org/plant/data#reading_82", "http://example.org/plant#temperature"]
+  ]
+}

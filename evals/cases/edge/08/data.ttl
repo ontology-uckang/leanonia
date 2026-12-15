@@ -1,0 +1,20 @@
+# AC-10 edge case 08 (SC5-8): a temperature recorded in degrees Fahrenheit. The plant schema
+# declares DEG_C for temperature, so anomaly_12 violates unit(temperature) and its value is not
+# converted. anomaly_13 records its temperature in DEG_C and passes.
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+
+ex:press_12 a plant:Equipment ;
+    plant:label "Press 12" .
+
+ex:anomaly_12 a plant:Anomaly ;
+    plant:onEquipment ex:press_12 ;
+    plant:temperature [ qudt:numericValue 185.0 ; qudt:unit unit:DEG_F ] ;
+    plant:vibration [ qudt:numericValue 2.4 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+ex:anomaly_13 a plant:Anomaly ;
+    plant:onEquipment ex:press_12 ;
+    plant:temperature [ qudt:numericValue 85.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 2.4 ; qudt:unit unit:MilliM-PER-SEC ] .

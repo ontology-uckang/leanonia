@@ -1,0 +1,6 @@
+run	check data.trig
+exit	1
+violation	default	http://example.org/lab/data#run_2	slot(temperature)
+violation	default	http://example.org/lab/data#run_3	temperature-max
+pending	chem	http://example.org/lab/data#run_1	http://example.org/lab/data#product_1	http://example.org/lab/chem#product
+unknown	default	http://example.org/lab#temprature	predicate

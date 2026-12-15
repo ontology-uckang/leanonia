@@ -1,0 +1,21 @@
+# AC-04 report case: no violation and no pending void, so the exit code is 0 and no table is
+# printed. An unknown vibration, an absent vibration and a value node typed qudt:QuantityValue
+# all satisfy the plant rules.
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+@prefix hrdf:  <http://example.org/hrdf-core#> .
+
+ex:press_9 a plant:Equipment ;
+    plant:label "Press 9" .
+
+ex:anomaly_91 a plant:Anomaly ;
+    plant:onEquipment ex:press_9 ;
+    plant:temperature [ qudt:numericValue 72.4 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ a hrdf:Unknown ] .
+
+ex:anomaly_92 a plant:Anomaly ;
+    plant:onEquipment ex:press_9 ;
+    plant:temperature [ a qudt:QuantityValue ; qudt:numericValue 69.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration hrdf:Absent .

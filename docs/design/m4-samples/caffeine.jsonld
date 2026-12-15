@@ -1,0 +1,795 @@
+{
+  "@context": {
+    "cfo": "https://example.org/caffeine-ontology#",
+    "dcterms": "http://purl.org/dc/terms/",
+    "ex": "https://example.org/caffeine-kg/",
+    "obo": "http://purl.obolibrary.org/obo/",
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "qudt": "http://qudt.org/schema/qudt/",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "schema": "https://schema.org/",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:d_massfrac_decaf",
+      "@type": "cfo:CaffeineMassFraction",
+      "cfo:sourceLocation": "5쪽, Figure 4",
+      "obo:IAO_0000004": {
+        "@id": "_:n39a66718367f474e9dfd458b7134da8eb1"
+      },
+      "obo:IAO_0000136": {
+        "@id": "ex:coffee_decaf_portion"
+      },
+      "rdfs:comment": {
+        "@language": "ko",
+        "@value": "PDF 그림 4의 설명에 기재된 값이다. 계산식은 2.3 mg/L × 0.2 L ÷ 0.5 g이며, PDF는 0.1 % 미만으로도 기재한다."
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "카페인 함량 (디카페인 커피)"
+      }
+    },
+    {
+      "@id": "_:n39a66718367f474e9dfd458b7134da8eb1",
+      "qudt:numericValue": {
+        "@type": "xsd:decimal",
+        "@value": "0.92"
+      },
+      "qudt:unit": {
+        "@id": "cfo:milligram_per_gram"
+      }
+    },
+    {
+      "@id": "ex:caffeine_in_regular",
+      "@type": "obo:CHEBI_27732",
+      "obo:BFO_0000050": {
+        "@id": "ex:injection_solution_regular"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "주입 용액의 카페인 (일반 커피)"
+      }
+    },
+    {
+      "@id": "ex:extraction_regular",
+      "@type": "obo:OBI_0302884",
+      "cfo:followsProtocol": {
+        "@id": "ex:sample_prep_protocol"
+      },
+      "obo:OBI_0000293": [
+        {
+          "@id": "ex:coffee_regular_portion"
+        },
+        {
+          "@id": "ex:mgo_reagent"
+        },
+        {
+          "@id": "ex:ultrapure_water"
+        }
+      ],
+      "obo:OBI_0000299": {
+        "@id": "ex:extract_regular"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "추출 (일반 커피)"
+      }
+    },
+    {
+      "@id": "ex:assay_regular",
+      "@type": "obo:OBI_0002116",
+      "cfo:analyte": "caffeine",
+      "cfo:purpose": "시료 분석",
+      "cfo:sourceLocation": "5쪽, Figure 5",
+      "obo:BFO_0000055": {
+        "@id": "ex:analyte_role_regular"
+      },
+      "obo:OBI_0000293": [
+        {
+          "@id": "ex:caffeine_in_regular"
+        },
+        {
+          "@id": "ex:injection_solution_regular"
+        }
+      ],
+      "obo:OBI_0000299": {
+        "@id": "ex:d_conc_regular"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "HPLC 분석 (일반 커피)"
+      }
+    },
+    {
+      "@id": "ex:injection_solution_decaf",
+      "@type": "obo:OBI_0000747",
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "주입 용액 (디카페인 커피, 희석하지 않은 여과액)"
+      }
+    },
+    {
+      "@id": "ex:dilution_regular",
+      "@type": "cfo:Dilution",
+      "cfo:dilutionFactor": 10,
+      "cfo:sourceLocation": "2쪽, Sample preparation; 5쪽, Figure 5",
+      "obo:OBI_0000293": {
+        "@id": "ex:filtrate_regular"
+      },
+      "obo:OBI_0000299": {
+        "@id": "ex:injection_solution_regular"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "1:10 희석 (일반 커피)"
+      }
+    },
+    {
+      "@id": "ex:coffee_decaf_product",
+      "@type": "obo:FOODON_03543417",
+      "cfo:sourceLocation": "2쪽, Chemicals",
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "디카페인 인스턴트 커피 (시판품)"
+      }
+    },
+    {
+      "@id": "ex:d_accuracy_col2",
+      "@type": "cfo:ConcentrationAccuracy",
+      "cfo:sourceLocation": "4쪽, Table 2",
+      "obo:IAO_0000004": {
+        "@id": "_:n39a66718367f474e9dfd458b7134da8eb3"
+      },
+      "obo:IAO_0000136": {
+        "@id": "ex:acc_col2"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "농도 정확도, 12 mg/L (컬럼 2)"
+      }
+    },
+    {
+      "@id": "_:n39a66718367f474e9dfd458b7134da8eb3",
+      "qudt:numericValue": {
+        "@type": "xsd:decimal",
+        "@value": "100.26"
+      },
+      "qudt:unit": {
+        "@id": "obo:UO_0000187"
+      }
+    },
+    {
+      "@id": "ex:d_loq_col1",
+      "@type": "cfo:QuantificationLimit",
+      "cfo:sourceLocation": "3쪽, Table 1",
+      "obo:IAO_0000004": {
+        "@id": "_:n39a66718367f474e9dfd458b7134da8eb7"
+      },
+      "obo:IAO_0000136": {
+        "@id": "ex:validation_col1"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "정량 한계 (컬럼 1)"
+      }
+    },
+    {
+      "@id": "_:n39a66718367f474e9dfd458b7134da8eb7",
+      "qudt:numericValue": {
+        "@type": "xsd:decimal",
+        "@value": "0.113"
+      },
+      "qudt:unit": {
+        "@id": "obo:UO_0000273"
+      }
+    },
+    {
+      "@id": "ex:extract_regular",
+      "@type": "obo:OBI_0000747",
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "추출액 (일반 커피)"
+      }
+    },
+    {
+      "@id": "ex:d_massfrac_regular",
+      "@type": "cfo:CaffeineMassFraction",
+      "cfo:sourceLocation": "5쪽, Figure 5",
+      "obo:IAO_0000004": {
+        "@id": "_:n39a66718367f474e9dfd458b7134da8eb9"
+      },
+      "obo:IAO_0000136": {
+        "@id": "ex:coffee_regular_portion"
+      },
+      "rdfs:comment": {
+        "@language": "ko",
+        "@value": "PDF 그림 5의 설명에 기재된 값이다. 계산식은 5.34 mg/L × 10(희석) × 0.2 L ÷ 0.5 g이며, PDF는 약 2 %로도 기재한다."
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "카페인 함량 (일반 커피)"
+      }
+    },
+    {
+      "@id": "_:n39a66718367f474e9dfd458b7134da8eb9",
+      "qudt:numericValue": {
+        "@type": "xsd:decimal",
+        "@value": "21.36"
+      },
+      "qudt:unit": {
+        "@id": "cfo:milligram_per_gram"
+      }
+    },
+    {
+      "@id": "ex:filtrate_regular",
+      "@type": "obo:OBI_0000747",
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "여과액 (일반 커피)"
+      }
+    },
+    {
+      "@id": "ex:ultrapure_water",
+      "@type": "obo:CHEBI_15377",
+      "cfo:sourceLocation": "2쪽, Chemicals",
+      "rdfs:comment": {
+        "@language": "ko",
+        "@value": "Milli-Q Integral 장치로 제조하였다."
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "초순수"
+      }
+    },
+    {
+      "@id": "ex:coffee_regular_portion",
+      "@type": [
+        "obo:FOODON_03543416",
+        "obo:OBI_0000747"
+      ],
+      "obo:RO_0001000": {
+        "@id": "ex:coffee_regular_product"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "일반 커피 시료 0.5 g"
+      }
+    },
+    {
+      "@id": "ex:coffee_regular_product",
+      "@type": "obo:FOODON_03543416",
+      "cfo:sourceLocation": "2쪽, Chemicals",
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "일반 인스턴트 커피 (시판품)"
+      }
+    },
+    {
+      "@id": "ex:analyte_role_regular",
+      "@type": "obo:OBI_0000275",
+      "obo:RO_0000052": {
+        "@id": "ex:caffeine_in_regular"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "분석물 역할 (일반 커피의 카페인)"
+      }
+    },
+    {
+      "@id": "ex:sample_prep_protocol",
+      "@type": "obo:OBI_0000272",
+      "cfo:hasParameter": [
+        {
+          "@id": "ex:p_coffee_mass"
+        },
+        {
+          "@id": "ex:p_water_volume"
+        }
+      ],
+      "cfo:sourceLocation": "2쪽, Sample preparation",
+      "rdfs:comment": {
+        "@language": "ko",
+        "@value": "인스턴트 커피와 MgO를 90 °C 물에 넣고 90 °C 수조에서 20분간 교반한다. 실온으로 식힌 뒤 일부를 주사기 필터로 여과한다. 디카페인 제품의 여과액은 그대로 주입하고, 일반 커피의 여과액은 1:10으로 희석하여 주입한다."
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "커피 시료 전처리 절차"
+      }
+    },
+    {
+      "@id": "ex:filtration_regular",
+      "@type": "obo:OBI_0302885",
+      "cfo:followsProtocol": {
+        "@id": "ex:sample_prep_protocol"
+      },
+      "obo:OBI_0000293": {
+        "@id": "ex:extract_regular"
+      },
+      "obo:OBI_0000299": {
+        "@id": "ex:filtrate_regular"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "여과 (일반 커피)"
+      }
+    },
+    {
+      "@id": "ex:d_conc_decaf",
+      "@type": "cfo:CaffeineConcentration",
+      "cfo:sourceLocation": "5쪽, Figure 4",
+      "obo:IAO_0000004": {
+        "@id": "_:n39a66718367f474e9dfd458b7134da8eb4"
+      },
+      "obo:IAO_0000136": {
+        "@id": "ex:injection_solution_decaf"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "카페인 농도 (디카페인 커피, 주입 용액)"
+      }
+    },
+    {
+      "@id": "_:n39a66718367f474e9dfd458b7134da8eb4",
+      "qudt:numericValue": {
+        "@type": "xsd:decimal",
+        "@value": "2.3"
+      },
+      "qudt:unit": {
+        "@id": "obo:UO_0000273"
+      }
+    },
+    {
+      "@id": "ex:calc_regular",
+      "@type": "obo:OBI_0200000",
+      "obo:OBI_0000293": {
+        "@id": "ex:d_conc_regular"
+      },
+      "obo:OBI_0000299": {
+        "@id": "ex:d_massfrac_regular"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "함량 계산 (일반 커피)"
+      }
+    },
+    {
+      "@id": "ex:d_conc_regular",
+      "@type": "cfo:CaffeineConcentration",
+      "cfo:sourceLocation": "5쪽, Figure 5",
+      "obo:IAO_0000004": {
+        "@id": "_:n39a66718367f474e9dfd458b7134da8eb14"
+      },
+      "obo:IAO_0000136": {
+        "@id": "ex:injection_solution_regular"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "카페인 농도 (일반 커피, 주입 용액)"
+      }
+    },
+    {
+      "@id": "_:n39a66718367f474e9dfd458b7134da8eb14",
+      "qudt:numericValue": {
+        "@type": "xsd:decimal",
+        "@value": "5.34"
+      },
+      "qudt:unit": {
+        "@id": "obo:UO_0000273"
+      }
+    },
+    {
+      "@id": "ex:validation_col1",
+      "@type": "cfo:MethodPerformanceEvaluation",
+      "cfo:sourceLocation": "3쪽, Table 1",
+      "cfo:usesColumn": {
+        "@id": "ex:column_1"
+      },
+      "obo:BFO_0000051": {
+        "@id": "ex:acc_col1"
+      },
+      "obo:OBI_0000299": [
+        {
+          "@id": "ex:d_lod_col1"
+        },
+        {
+          "@id": "ex:d_loq_col1"
+        }
+      ],
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "방법 성능 평가 (컬럼 1)"
+      }
+    },
+    {
+      "@id": "ex:column_2",
+      "@type": "obo:OBI_0000603",
+      "cfo:innerDiameter_mm": {
+        "@type": "xsd:decimal",
+        "@value": "3.0"
+      },
+      "cfo:length_mm": 150,
+      "cfo:partNumber": "693975-302",
+      "cfo:particleSize_um": {
+        "@type": "xsd:decimal",
+        "@value": "2.7"
+      },
+      "cfo:sourceLocation": "2쪽, Columns 2; 4쪽, Table 2",
+      "cfo:stationaryPhase": "EC-C18",
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "컬럼 2: Poroshell 120 EC-C18, 3.0 × 150 mm, 2.7 µm"
+      }
+    },
+    {
+      "@id": "ex:caffeine_in_decaf",
+      "@type": "obo:CHEBI_27732",
+      "obo:BFO_0000050": {
+        "@id": "ex:injection_solution_decaf"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "주입 용액의 카페인 (디카페인 커피)"
+      }
+    },
+    {
+      "@id": "ex:coffee_decaf_portion",
+      "@type": [
+        "obo:FOODON_03543417",
+        "obo:OBI_0000747"
+      ],
+      "obo:RO_0001000": {
+        "@id": "ex:coffee_decaf_product"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "디카페인 커피 시료 0.5 g"
+      }
+    },
+    {
+      "@id": "ex:injection_solution_regular",
+      "@type": "obo:OBI_0000747",
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "주입 용액 (일반 커피, 1:10 희석)"
+      }
+    },
+    {
+      "@id": "ex:validation_col2",
+      "@type": "cfo:MethodPerformanceEvaluation",
+      "cfo:sourceLocation": "4쪽, Table 2",
+      "cfo:usesColumn": {
+        "@id": "ex:column_2"
+      },
+      "obo:BFO_0000051": {
+        "@id": "ex:acc_col2"
+      },
+      "obo:OBI_0000299": [
+        {
+          "@id": "ex:d_lod_col2"
+        },
+        {
+          "@id": "ex:d_loq_col2"
+        }
+      ],
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "방법 성능 평가 (컬럼 2)"
+      }
+    },
+    {
+      "@id": "ex:d_loq_col2",
+      "@type": "cfo:QuantificationLimit",
+      "cfo:sourceLocation": "4쪽, Table 2",
+      "obo:IAO_0000004": {
+        "@id": "_:n39a66718367f474e9dfd458b7134da8eb8"
+      },
+      "obo:IAO_0000136": {
+        "@id": "ex:validation_col2"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "정량 한계 (컬럼 2)"
+      }
+    },
+    {
+      "@id": "_:n39a66718367f474e9dfd458b7134da8eb8",
+      "qudt:numericValue": {
+        "@type": "xsd:decimal",
+        "@value": "0.051"
+      },
+      "qudt:unit": {
+        "@id": "obo:UO_0000273"
+      }
+    },
+    {
+      "@id": "ex:p_coffee_mass",
+      "@type": "cfo:MethodParameter",
+      "cfo:sourceLocation": "2쪽, Sample preparation",
+      "obo:OBI_0001937": {
+        "@id": "_:n39a66718367f474e9dfd458b7134da8eb12"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "인스턴트 커피 질량"
+      }
+    },
+    {
+      "@id": "_:n39a66718367f474e9dfd458b7134da8eb12",
+      "qudt:numericValue": {
+        "@type": "xsd:decimal",
+        "@value": "0.5"
+      },
+      "qudt:unit": {
+        "@id": "obo:UO_0000021"
+      }
+    },
+    {
+      "@id": "ex:d_precision_col2",
+      "@type": "cfo:ConcentrationPrecision",
+      "cfo:sourceLocation": "4쪽, Table 2",
+      "obo:IAO_0000004": {
+        "@id": "_:n39a66718367f474e9dfd458b7134da8eb11"
+      },
+      "obo:IAO_0000136": {
+        "@id": "ex:acc_col2"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "농도 정밀도, 12 mg/L (컬럼 2)"
+      }
+    },
+    {
+      "@id": "_:n39a66718367f474e9dfd458b7134da8eb11",
+      "qudt:numericValue": {
+        "@type": "xsd:decimal",
+        "@value": "0.17"
+      },
+      "qudt:unit": {
+        "@id": "obo:UO_0000187"
+      }
+    },
+    {
+      "@id": "ex:acc_col1",
+      "@type": "cfo:RepeatabilityRun",
+      "cfo:analyte": "caffeine",
+      "cfo:numberOfInjections": 10,
+      "cfo:purpose": "정밀도·정확도 평가",
+      "cfo:sourceLocation": "4쪽 본문 (n = 10)",
+      "obo:OBI_0000299": [
+        {
+          "@id": "ex:d_accuracy_col1"
+        },
+        {
+          "@id": "ex:d_precision_col1"
+        }
+      ],
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "12 mg/L 정밀도·정확도 평가 (컬럼 1)"
+      }
+    },
+    {
+      "@id": "ex:column_1",
+      "@type": "obo:OBI_0000603",
+      "cfo:innerDiameter_mm": {
+        "@type": "xsd:decimal",
+        "@value": "4.6"
+      },
+      "cfo:length_mm": 150,
+      "cfo:partNumber": "959993-902",
+      "cfo:particleSize_um": 5,
+      "cfo:sourceLocation": "2쪽, Columns 1; 3쪽, Table 1",
+      "cfo:stationaryPhase": "C18",
+      "rdfs:comment": {
+        "@language": "ko",
+        "@value": "Table 1의 제목은 4.5 × 150 mm로 기재되어 있으나, 컬럼 목록과 Table 1의 본문은 4.6 × 150 mm이다. 4.6 mm로 기록한다."
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "컬럼 1: ZORBAX Eclipse Plus C18, 4.6 × 150 mm, 5 µm"
+      }
+    },
+    {
+      "@id": "ex:d_accuracy_col1",
+      "@type": "cfo:ConcentrationAccuracy",
+      "cfo:sourceLocation": "3쪽, Table 1",
+      "obo:IAO_0000004": {
+        "@id": "_:n39a66718367f474e9dfd458b7134da8eb2"
+      },
+      "obo:IAO_0000136": {
+        "@id": "ex:acc_col1"
+      },
+      "rdfs:comment": {
+        "@language": "ko",
+        "@value": "4쪽 본문은 101.4 %로 기재하여 Table 1(101.03 %)과 일치하지 않는다. Table 1의 값을 기록한다."
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "농도 정확도, 12 mg/L (컬럼 1)"
+      }
+    },
+    {
+      "@id": "_:n39a66718367f474e9dfd458b7134da8eb2",
+      "qudt:numericValue": {
+        "@type": "xsd:decimal",
+        "@value": "101.03"
+      },
+      "qudt:unit": {
+        "@id": "obo:UO_0000187"
+      }
+    },
+    {
+      "@id": "ex:acc_col2",
+      "@type": "cfo:RepeatabilityRun",
+      "cfo:analyte": "caffeine",
+      "cfo:purpose": "정밀도·정확도 평가",
+      "obo:OBI_0000299": [
+        {
+          "@id": "ex:d_accuracy_col2"
+        },
+        {
+          "@id": "ex:d_precision_col2"
+        }
+      ],
+      "rdfs:comment": {
+        "@language": "ko",
+        "@value": "PDF는 컬럼 2의 반복 주입 횟수를 기재하지 않는다(컬럼 1은 n = 10). 따라서 횟수를 기록하지 않는다."
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "12 mg/L 정밀도·정확도 평가 (컬럼 2)"
+      }
+    },
+    {
+      "@id": "ex:d_precision_col1",
+      "@type": "cfo:ConcentrationPrecision",
+      "cfo:sourceLocation": "3쪽, Table 1; 4쪽 본문",
+      "obo:IAO_0000004": {
+        "@id": "_:n39a66718367f474e9dfd458b7134da8eb10"
+      },
+      "obo:IAO_0000136": {
+        "@id": "ex:acc_col1"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "농도 정밀도, 12 mg/L (컬럼 1)"
+      }
+    },
+    {
+      "@id": "_:n39a66718367f474e9dfd458b7134da8eb10",
+      "qudt:numericValue": {
+        "@type": "xsd:decimal",
+        "@value": "0.14"
+      },
+      "qudt:unit": {
+        "@id": "obo:UO_0000187"
+      }
+    },
+    {
+      "@id": "ex:d_lod_col1",
+      "@type": "cfo:DetectionLimit",
+      "cfo:sourceLocation": "3쪽, Table 1",
+      "obo:IAO_0000004": {
+        "@id": "_:n39a66718367f474e9dfd458b7134da8eb5"
+      },
+      "obo:IAO_0000136": {
+        "@id": "ex:validation_col1"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "검출 한계 (컬럼 1)"
+      }
+    },
+    {
+      "@id": "_:n39a66718367f474e9dfd458b7134da8eb5",
+      "qudt:numericValue": {
+        "@type": "xsd:decimal",
+        "@value": "0.034"
+      },
+      "qudt:unit": {
+        "@id": "obo:UO_0000273"
+      }
+    },
+    {
+      "@id": "ex:assay_decaf",
+      "@type": "obo:OBI_0002116",
+      "cfo:analyte": "caffeine",
+      "cfo:purpose": "시료 분석",
+      "cfo:sourceLocation": "5쪽, Figure 4",
+      "obo:BFO_0000055": {
+        "@id": "ex:analyte_role_decaf"
+      },
+      "obo:OBI_0000293": [
+        {
+          "@id": "ex:caffeine_in_decaf"
+        },
+        {
+          "@id": "ex:injection_solution_decaf"
+        }
+      ],
+      "obo:OBI_0000299": {
+        "@id": "ex:d_conc_decaf"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "HPLC 분석 (디카페인 커피)"
+      }
+    },
+    {
+      "@id": "ex:fast_run_col3_a",
+      "@type": "obo:OBI_0002116",
+      "cfo:analyte": "caffeine",
+      "cfo:purpose": "짧은 컬럼 분석",
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "짧은 컬럼 분석, 0.43 mL/min (컬럼 3)"
+      }
+    },
+    {
+      "@id": "ex:d_lod_col2",
+      "@type": "cfo:DetectionLimit",
+      "cfo:sourceLocation": "4쪽, Table 2",
+      "obo:IAO_0000004": {
+        "@id": "_:n39a66718367f474e9dfd458b7134da8eb6"
+      },
+      "obo:IAO_0000136": {
+        "@id": "ex:validation_col2"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "검출 한계 (컬럼 2)"
+      }
+    },
+    {
+      "@id": "_:n39a66718367f474e9dfd458b7134da8eb6",
+      "qudt:numericValue": {
+        "@type": "xsd:decimal",
+        "@value": "0.015"
+      },
+      "qudt:unit": {
+        "@id": "obo:UO_0000273"
+      }
+    },
+    {
+      "@id": "ex:mgo_reagent",
+      "@type": "obo:CHEBI_31794",
+      "cfo:sourceLocation": "2쪽, Chemicals, Sample preparation",
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "산화마그네슘 (MgO)"
+      }
+    },
+    {
+      "@id": "ex:p_water_volume",
+      "@type": "cfo:MethodParameter",
+      "cfo:sourceLocation": "2쪽, Sample preparation",
+      "obo:OBI_0001937": {
+        "@id": "_:n39a66718367f474e9dfd458b7134da8eb13"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "물 부피"
+      }
+    },
+    {
+      "@id": "_:n39a66718367f474e9dfd458b7134da8eb13",
+      "qudt:numericValue": 200,
+      "qudt:unit": {
+        "@id": "obo:UO_0000098"
+      }
+    },
+    {
+      "@id": "ex:analyte_role_decaf",
+      "@type": "obo:OBI_0000275",
+      "obo:RO_0000052": {
+        "@id": "ex:caffeine_in_decaf"
+      },
+      "rdfs:label": {
+        "@language": "ko",
+        "@value": "분석물 역할 (디카페인 커피의 카페인)"
+      }
+    }
+  ]
+}

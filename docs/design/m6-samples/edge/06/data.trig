@@ -1,0 +1,42 @@
+# AC-10 edge case 06 (SC5-6): two aspects that interpret an entity differently are not in
+# violation unless an active binding relates them.
+#   anomaly_61 (64.0 degC) is a Hazard and nothing else. No binding relates safety alone.
+#   anomaly_62 (70.0 degC) is a Failure, a DefectCause and a Hazard. Maintenance and safety have no
+#     binding; binding(DefectCause ~ Hazard) is inactive below 80.0 degC; binding(Failure ~
+#     DefectCause) holds. No row.
+#   anomaly_63 (88.0 degC) is a Failure and a DefectCause but not a Hazard. binding(DefectCause ~
+#     Hazard) is active and relates the two aspects, so this one entity is a violation.
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+@prefix mnt:   <http://example.org/plant/maintenance#> .
+@prefix qlt:   <http://example.org/plant/quality#> .
+@prefix sft:   <http://example.org/plant/safety#> .
+
+ex:press_61 a plant:Equipment ; plant:label "Press 61" .
+
+ex:anomaly_61 a plant:Anomaly ; plant:onEquipment ex:press_61 ;
+    plant:temperature [ qudt:numericValue 64.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 0.9 ; qudt:unit unit:MilliM-PER-SEC ] .
+ex:anomaly_62 a plant:Anomaly ; plant:onEquipment ex:press_61 ;
+    plant:temperature [ qudt:numericValue 70.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 1.0 ; qudt:unit unit:MilliM-PER-SEC ] .
+ex:anomaly_63 a plant:Anomaly ; plant:onEquipment ex:press_61 ;
+    plant:temperature [ qudt:numericValue 88.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 1.1 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+GRAPH <http://example.org/plant/graph/maintenance> {
+    ex:anomaly_62 a mnt:Failure ; mnt:failureMode "bearing wear" .
+    ex:anomaly_63 a mnt:Failure ; mnt:failureMode "overheating" .
+}
+
+GRAPH <http://example.org/plant/graph/quality> {
+    ex:anomaly_62 a qlt:DefectCause ; qlt:defectType "scratches" .
+    ex:anomaly_63 a qlt:DefectCause ; qlt:defectType "warping" .
+}
+
+GRAPH <http://example.org/plant/graph/safety> {
+    ex:anomaly_61 a sft:Hazard ; sft:severity "low" .
+    ex:anomaly_62 a sft:Hazard ; sft:severity "medium" .
+}

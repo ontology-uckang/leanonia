@@ -1,0 +1,15 @@
+{
+  "@context": "http://www.w3.org/ns/csvw",
+  "aboutUrl": "http://example.org/{id}",
+  "title": "Readings from two lines",
+  "tables": [
+    {"url": "first.csv",
+     "tableSchema": {"columns": [
+       {"name": "id", "suppressOutput": true},
+       {"name": "value", "propertyUrl": "http://example.org/value"}]}},
+    {"url": "second.csv",
+     "tableSchema": {"columns": [
+       {"name": "id", "suppressOutput": true},
+       {"name": "value", "propertyUrl": "http://example.org/value"}]}}
+  ]
+}

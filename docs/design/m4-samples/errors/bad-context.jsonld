@@ -1,0 +1,7 @@
+{
+  "@context": {
+    "ex": "http://example.org/",
+    "label": {"@id": "ex:label", "@type": "ex:"},
+    "size": {"@id": "ex:size", "@container": "@sets"}
+  }
+}

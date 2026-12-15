@@ -1,0 +1,11 @@
+default	class	http://example.org/library#Member
+default	class	http://example.org/library#Item
+default	class	http://example.org/library#Loan
+default	class	http://example.org/library#Reservation
+default	property	http://example.org/library#name
+default	property	http://example.org/library#title
+default	property	http://example.org/library#item
+default	property	http://example.org/library#borrower
+default	property	http://example.org/library#reservedBy
+default	property	http://example.org/library#recipient
+default	property	http://example.org/library#dueDate

@@ -1,0 +1,35 @@
+@prefix cfo: <https://example.org/caffeine-ontology#> .
+@prefix ex2: <https://example.org/caffeine-kg-test/> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex2:assay_x a obo:OBI_0002116 ;
+    rdfs:label "HPLC 분석 (입력 시료 누락)"@ko ;
+    obo:OBI_0000299 ex2:d_conc_x .
+
+ex2:d_massfrac_x a cfo:CaffeineMassFraction ;
+    rdfs:label "카페인 함량 (디카페인 기준 초과)"@ko ;
+    obo:IAO_0000004 [ qudt:numericValue 2.1 ;
+            qudt:unit cfo:milligram_per_gram ] ;
+    obo:IAO_0000136 ex2:decaf_portion_x .
+
+ex2:d_massfrac_y a cfo:CaffeineMassFraction ;
+    rdfs:label "카페인 함량 (단위와 대상 오류)"@ko ;
+    obo:IAO_0000004 [ qudt:numericValue 2 ;
+            qudt:unit obo:UO_0000187 ] ;
+    obo:IAO_0000136 ex2:solution_x .
+
+ex2:d_conc_x a cfo:CaffeineConcentration ;
+    rdfs:label "카페인 농도 (수치가 문자열, 단위 누락)"@ko ;
+    obo:IAO_0000004 "2.3" ;
+    obo:IAO_0000136 ex2:solution_x .
+
+ex2:decaf_portion_x a obo:FOODON_03543417,
+        obo:OBI_0000747 ;
+    rdfs:label "디카페인 커피 시료 x"@ko .
+
+ex2:solution_x a obo:OBI_0000747 ;
+    rdfs:label "주입 용액 x"@ko .
+

@@ -1,0 +1,6 @@
+@prefix t:  <http://example.org/ac08/lang-tag#> .
+@prefix ex: <http://example.org/ac08/lang-tag/data#> .
+
+ex:n1 a t:Note ; t:tone "low"@en .
+ex:n2 a t:Note ; t:tone "low"@EN .
+ex:n3 a t:Note ; t:tone "High"@en .

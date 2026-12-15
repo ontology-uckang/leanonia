@@ -1,0 +1,7 @@
+{
+  "@context": {"ex": "http://example.org/", "see": {"@id": "ex:see", "@type": "@id"}},
+  "@graph": [
+    {"@id": "item1", "see": ["#part", "../other.jsonld", "?q=1"]},
+    {"@id": "_:b0", "ex:label": "blank", "see": "item1"}
+  ]
+}

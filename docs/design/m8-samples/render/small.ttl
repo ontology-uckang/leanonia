@@ -1,0 +1,13 @@
+@prefix plant: <http://example.org/plant#> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix hrdf:  <http://example.org/hrdf-core#> .
+@prefix ex:    <http://example.org/plant/small#> .
+
+ex:e1 a plant:Equipment ; plant:label "Press 1" .
+ex:x1 a plant:Anomaly ; plant:onEquipment ex:e1 ;
+    plant:temperature [ qudt:numericValue 20 , 25 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ a hrdf:Unknown ] .
+ex:x2 a plant:Anomaly ; plant:onEquipment ex:e1 ;
+    plant:temperature [ qudt:numericValue 21.5 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration hrdf:Absent .

@@ -1,0 +1,25 @@
+@prefix lab:  <http://example.org/lab#> .
+@prefix chem: <http://example.org/lab/chem#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix hrdf: <http://example.org/hrdf-core#> .
+@prefix ex:   <http://example.org/lab/data#> .
+
+ex:run_1 a lab:Run ;
+    lab:label "Run 1" ;
+    lab:temperature [ qudt:numericValue 65.0 ; qudt:unit unit:DEG_C ] .
+
+ex:run_2 a lab:Run ;
+    lab:label "Run 2" ;
+    lab:temprature [ qudt:numericValue 70.0 ; qudt:unit unit:DEG_C ] .
+
+ex:run_3 a lab:Run ;
+    lab:label "Run 3" ;
+    lab:temperature [ qudt:numericValue 160.0 ; qudt:unit unit:DEG_C ] .
+
+ex:product_1 a hrdf:Void .
+
+GRAPH <http://example.org/lab/graph/chem> {
+    ex:run_1 a chem:Reaction ;
+        chem:product ex:product_1 .
+}

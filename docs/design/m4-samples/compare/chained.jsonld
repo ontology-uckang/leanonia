@@ -1,0 +1,8 @@
+{
+  "@context": ["base-context.jsonld", {"title": "ex:title"}],
+  "@id": "people/kim",
+  "name": "Kim",
+  "title": {"@value": "Dr", "@language": "ko"},
+  "knows": ["people/lee", "_:friend"],
+  "since": "2020"
+}

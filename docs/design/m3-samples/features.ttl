@@ -1,0 +1,24 @@
+# Turtle features that real data uses.
+@base <http://example.org/base/dir/doc> .
+@prefix ex: <http://example.org/ns#> .
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+prefix : <http://example.org/empty#>
+
+<#frag> a ex:Thing ; ex:rel <other>, <../up>, </root>, <?q=1> .
+ex:s ex:p ex:o1 , ex:o2 ;
+     ex:q "plain" , 'single' , "tab\tquote\"back\\slash" , "uni\u00E9\U0001F600" ;
+     ex:r """long
+string with "quotes" and ""two"" ."""@en-US , '''also long'''^^ex:custom ;
+     ex:n 42 , -7 , +3 , 4.50 , .5 , 1.2e3 , -6.5E-1 , true , false ;
+     ex:d "2026-03-01"^^xsd:date ;
+     ex:ko "카페인 농도"@ko ;
+     ex:esc ex:local\-name, ex:dot.in.name ;
+     .
+ex:bnodes ex:has [ ex:x 1 ; ex:y [ ex:z "deep" ] ] , [] , _:shared .
+_:shared ex:back ex:bnodes .
+[ ex:alone "subject bnode" ] .
+[ ex:with "pred list" ] ex:after "yes" .
+ex:list ex:items ( 1 "two" ex:three ( "nested" ) ) ; ex:empty () .
+( ex:a ex:b ) ex:isList true .
+:emptyPrefix :p :o .
+ex:last ex:p ex:o.

@@ -1,0 +1,40 @@
+# AC-03 Turtle, H-RDF scene: a lab sample changes hands. The custody record names a void
+# "next holder" slot; an aborted hand-over and a committed one try to fill it, and the committed
+# one ends the old custody and begins a new one. Korean IRIs and @ko literals throughout.
+@base <http://example.org/실험실/> .
+@prefix hrdf: <http://example.org/hrdf-core#> .
+@prefix 실: <http://example.org/실험실/> .
+@prefix 단위: <http://example.org/실험실/단위/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+실:시료_7 a 실:시료 ;
+    실:이름 "카페인 표준 용액"@ko , "caffeine standard"@en ;
+    실:농도 [ 실:값 0.25 ; 실:단위 단위:mg-per-mL ] ;
+    실:보관 실:보관_3 .
+
+실:보관_3 a 실:보관 ;
+    실:보관자 <연구원/김> ;
+    실:다음_보관자 실:자리_3 ;
+    실:온도 [ a hrdf:Unknown ] .
+
+실:자리_3 a hrdf:Void ;
+    hrdf:accepts 실:연구원 .
+
+실:인계_11 a hrdf:Event ;
+    hrdf:fills 실:자리_3 ;
+    hrdf:with <연구원/이> ;
+    hrdf:status hrdf:Aborted .
+
+실:인계_12 a hrdf:Event ;
+    hrdf:fills 실:자리_3 ;
+    hrdf:with <연구원/박> ;
+    hrdf:ends 실:보관_3 ;
+    hrdf:begins 실:보관_4 ;
+    hrdf:status hrdf:Committed ;
+    실:일시 "2026-11-02"^^xsd:date ;
+    실:메모 """냉장고 B에서 꺼내 건넸다.
+"인계 대장"에 서명함."""@ko .
+
+실:보관_4 a 실:보관 ;
+    실:보관자 <연구원/박> ;
+    실:반납일 hrdf:Absent .

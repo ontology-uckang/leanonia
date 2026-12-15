@@ -1,0 +1,22 @@
+{
+  "@context": "http://www.w3.org/ns/csvw",
+  "url": "ignored.csv",
+  "dc:title": "Repairs on line 3",
+  "note": "downtime is in hours",
+  "dialect": {"header": true, "delimeter": ","},
+  "tableSchema": {
+    "aboutUrl": "http://example.org/plant/data#{id}",
+    "language": "en",
+    "columns": [
+      {"name": "id", "titles": "id", "suppressOutput": true},
+      {"name": "failure_mode", "titles": "failure mode",
+       "propertyUrl": "http://example.org/plant/maintenance#failureMode"},
+      {"name": "parts_replaced", "titles": "parts replaced", "datatyp": "integer",
+       "propertyUrl": "http://example.org/plant/maintenance#partsReplaced"},
+      {"name": "downtime", "titles": "downtime", "datatype": "decimal",
+       "propertyUrl": "http://example.org/plant/maintenance#downtimeHours"},
+      {"virtual": true, "propertyUrl": "rdf:type",
+       "valueUrl": "http://example.org/plant/maintenance#Failure"}
+    ]
+  }
+}

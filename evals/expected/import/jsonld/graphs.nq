@@ -1,0 +1,46 @@
+<http://example.org/plant/data#anomaly_21> <http://example.org/plant#onEquipment> <http://example.org/plant/data#press_2> .
+<http://example.org/plant/data#anomaly_21> <http://example.org/plant/maintenance#crew> "B" <http://example.org/plant/graph/maintenance> .
+<http://example.org/plant/data#anomaly_21> <http://example.org/plant/maintenance#earlierSteps> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> <http://example.org/plant/graph/maintenance> .
+<http://example.org/plant/data#anomaly_21> <http://example.org/plant/maintenance#failureMode> "bearing wear" <http://example.org/plant/graph/maintenance> .
+<http://example.org/plant/data#anomaly_21> <http://example.org/plant/maintenance#hours> "6"^^<http://www.w3.org/2001/XMLSchema#integer> <http://example.org/plant/graph/maintenance> .
+<http://example.org/plant/data#anomaly_21> <http://example.org/plant/maintenance#inspector> <http://example.org/plant/data#kim> <http://example.org/plant/graph/maintenance> .
+<http://example.org/plant/data#anomaly_21> <http://example.org/plant/maintenance#parts> "bearing" <http://example.org/plant/graph/maintenance> .
+<http://example.org/plant/data#anomaly_21> <http://example.org/plant/maintenance#parts> "seal" <http://example.org/plant/graph/maintenance> .
+<http://example.org/plant/data#anomaly_21> <http://example.org/plant/maintenance#steps> _:b1 <http://example.org/plant/graph/maintenance> .
+<http://example.org/plant/data#anomaly_21> <http://example.org/plant/quality#affectedUnits> "4"^^<http://www.w3.org/2001/XMLSchema#integer> <http://example.org/plant/graph/quality> .
+<http://example.org/plant/data#anomaly_21> <http://example.org/plant/quality#defectType> "pitting" <http://example.org/plant/graph/quality> .
+<http://example.org/plant/data#anomaly_21> <http://example.org/plant/quality#samples> _:b2 <http://example.org/plant/graph/quality> .
+<http://example.org/plant/data#anomaly_21> <http://example.org/plant/safety#severity> "medium" <http://example.org/plant/graph/safety> .
+<http://example.org/plant/data#anomaly_21> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/plant#Anomaly> .
+<http://example.org/plant/data#anomaly_21> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/plant/maintenance#Failure> <http://example.org/plant/graph/maintenance> .
+<http://example.org/plant/data#anomaly_21> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/plant/quality#DefectCause> <http://example.org/plant/graph/quality> .
+<http://example.org/plant/data#anomaly_21> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/plant/safety#Hazard> <http://example.org/plant/graph/safety> .
+<http://example.org/plant/data#anomaly_22> <http://example.org/plant#onEquipment> <http://example.org/plant/data#press_2> .
+<http://example.org/plant/data#anomaly_22> <http://example.org/plant/safety#severity> "low" <http://example.org/plant/graph/safety> .
+<http://example.org/plant/data#anomaly_22> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/plant/safety#Hazard> <http://example.org/plant/graph/safety> .
+<http://example.org/plant/data#inspection_3> <http://example.org/plant#result> "passed" .
+<http://example.org/plant/data#kim> <http://example.org/plant/maintenance#inspectorName> "Kim" <http://example.org/plant/graph/maintenance> .
+<http://example.org/plant/data#press_2> <http://example.org/plant#inspection> "scheduled" .
+<http://example.org/plant/data#press_2> <http://example.org/plant#inspection> <http://example.org/plant/data#inspection_3> .
+<http://example.org/plant/data#press_2> <http://example.org/plant#label> "2호 프레스"@ko .
+<http://example.org/plant/data#press_2> <http://example.org/plant#label> "Press 2"@en .
+<http://example.org/plant/data#press_2> <http://example.org/plant#label> "프레스 2"@ko .
+<http://example.org/plant/data#press_2> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/plant#Equipment> .
+<http://example.org/plant/data#report_5> <http://example.org/plant/safety#concerns> <http://example.org/plant/data#anomaly_21> .
+<http://example.org/plant/data#report_5> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/plant/safety#Report> .
+_:b1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "isolate" <http://example.org/plant/graph/maintenance> .
+_:b1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:b8 <http://example.org/plant/graph/maintenance> .
+_:b2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "S-1" <http://example.org/plant/graph/quality> .
+_:b2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:b3 <http://example.org/plant/graph/quality> .
+_:b3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "S-2" <http://example.org/plant/graph/quality> .
+_:b3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> <http://example.org/plant/graph/quality> .
+_:b4 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "flush" <http://example.org/plant/graph/maintenance> .
+_:b4 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> <http://example.org/plant/graph/maintenance> .
+_:b5 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> <http://example.org/plant/graph/maintenance> .
+_:b5 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:b6 <http://example.org/plant/graph/maintenance> .
+_:b6 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "restart" <http://example.org/plant/graph/maintenance> .
+_:b6 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> <http://example.org/plant/graph/maintenance> .
+_:b7 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "drain" <http://example.org/plant/graph/maintenance> .
+_:b7 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:b4 <http://example.org/plant/graph/maintenance> .
+_:b8 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> _:b7 <http://example.org/plant/graph/maintenance> .
+_:b8 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:b5 <http://example.org/plant/graph/maintenance> .

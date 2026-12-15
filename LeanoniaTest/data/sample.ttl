@@ -1,0 +1,4 @@
+@base <http://example.org/> .
+PREFIX ex: <http://example.org/>
+<s> ex:p "o" .
+_:b ex:p "café"@fr .

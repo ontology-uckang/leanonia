@@ -1,0 +1,54 @@
+{
+  "gap": "A double amount is an exact decimal for the checker and a binary float for rdflib. The rendering writes the quantity's amount as an xsd:decimal, so only the input file differs: 100.0000000000000001 rounds to 100 and 1e-400 to 0.",
+  "schema": "units",
+  "data": "data.ttl",
+  "export": "shacl --view",
+  "shacl_exit": 0,
+  "checker": [
+    [
+      "default",
+      "http://example.org/ac08/units/data#g_edge",
+      "temperature-limit"
+    ]
+  ],
+  "rendering": {
+    "missing": [],
+    "extra": []
+  },
+  "input": {
+    "missing": [
+      [
+        "default",
+        "http://example.org/ac08/units/data#g_edge",
+        "temperature-limit"
+      ]
+    ],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/units/data#g_tiny",
+        "weight-positive"
+      ]
+    ]
+  },
+  "rendering_default_normalisation": {
+    "missing": [],
+    "extra": []
+  },
+  "input_default_normalisation": {
+    "missing": [
+      [
+        "default",
+        "http://example.org/ac08/units/data#g_edge",
+        "temperature-limit"
+      ]
+    ],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/units/data#g_tiny",
+        "weight-positive"
+      ]
+    ]
+  }
+}

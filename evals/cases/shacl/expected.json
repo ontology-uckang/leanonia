@@ -1,0 +1,756 @@
+{
+  "plant": {
+    "run": "plant",
+    "data": "plant.trig",
+    "why": {
+      "e1": "a label: every rule holds",
+      "e2": "slot(label): no label cell",
+      "e3": "an absent label states the slot and is not a value: no violation",
+      "e4": "an unknown label states the slot: no violation",
+      "e5": "consistent(label): a value next to an absent mark",
+      "e6": "consistent(label): a value next to an unknown mark",
+      "a1": "a well-formed quantity in a declared unit: no violation",
+      "a2": "unit(temperature): DEG_F is not declared; range(temperature) holds because any unit fits a quantity range",
+      "a3": "no unit: the import keeps a raw quantity, which fails range and unit",
+      "a4": "vibration-nonnegative: -0.5 is below 0",
+      "a5": "a double amount reads as the quantity 4.2: no violation",
+      "a6": "two units: a raw quantity without unit, which fails range and unit",
+      "a7": "range(onEquipment): ex:a1 is an anomaly, not equipment",
+      "a8": "slot(vibration): no vibration cell",
+      "a9": "a string in a quantity slot fails range and unit",
+      "a10": "an ill-typed decimal amount: a raw quantity, which fails range and the comparison; its unit is declared",
+      "a11": "two amounts and one unit: a raw quantity that keeps the unit; range fails, unit holds, and the first amount (1.0, written next to its twin 1.00) passes vibration-nonnegative",
+      "f1": "maintenance: a failure mode: no violation",
+      "f2": "maintenance, slot(failureMode): no failure mode cell",
+      "dc1": "quality: every rule holds",
+      "dc2": "quality, affected-units-nonnegative: -2 is below 0",
+      "dc3": "quality: no defect type (slot), and a string where an integer belongs (range and the comparison)",
+      "h1": "safety: high is on the scale",
+      "h2": "safety, severity-scale: extreme is not on the scale",
+      "h3": "safety, severity-scale: strings compare with case, High is not high",
+      "h4": "safety: a language-tagged string is not a string (range) and is not the plain string low (severity-scale)"
+    },
+    "violations": [
+      {
+        "context": "default",
+        "entity": "http://example.org/plant/case#e2",
+        "rule": "slot(label)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/plant/case#e5",
+        "rule": "consistent(label)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/plant/case#e6",
+        "rule": "consistent(label)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/plant/case#a2",
+        "rule": "unit(temperature)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/plant/case#a3",
+        "rule": "range(temperature)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/plant/case#a3",
+        "rule": "unit(temperature)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/plant/case#a4",
+        "rule": "vibration-nonnegative"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/plant/case#a6",
+        "rule": "range(temperature)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/plant/case#a6",
+        "rule": "unit(temperature)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/plant/case#a7",
+        "rule": "range(onEquipment)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/plant/case#a8",
+        "rule": "slot(vibration)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/plant/case#a9",
+        "rule": "range(temperature)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/plant/case#a9",
+        "rule": "unit(temperature)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/plant/case#a10",
+        "rule": "range(vibration)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/plant/case#a10",
+        "rule": "vibration-nonnegative"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/plant/case#a11",
+        "rule": "range(temperature)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/plant/case#a11",
+        "rule": "range(vibration)"
+      },
+      {
+        "context": "maintenance",
+        "entity": "http://example.org/plant/case#f2",
+        "rule": "slot(failureMode)"
+      },
+      {
+        "context": "quality",
+        "entity": "http://example.org/plant/case#dc2",
+        "rule": "affected-units-nonnegative"
+      },
+      {
+        "context": "quality",
+        "entity": "http://example.org/plant/case#dc3",
+        "rule": "slot(defectType)"
+      },
+      {
+        "context": "quality",
+        "entity": "http://example.org/plant/case#dc3",
+        "rule": "range(affectedUnits)"
+      },
+      {
+        "context": "quality",
+        "entity": "http://example.org/plant/case#dc3",
+        "rule": "affected-units-nonnegative"
+      },
+      {
+        "context": "safety",
+        "entity": "http://example.org/plant/case#h2",
+        "rule": "severity-scale"
+      },
+      {
+        "context": "safety",
+        "entity": "http://example.org/plant/case#h3",
+        "rule": "severity-scale"
+      },
+      {
+        "context": "safety",
+        "entity": "http://example.org/plant/case#h4",
+        "rule": "range(severity)"
+      },
+      {
+        "context": "safety",
+        "entity": "http://example.org/plant/case#h4",
+        "rule": "severity-scale"
+      }
+    ]
+  },
+  "library": {
+    "run": "library",
+    "data": "library.ttl",
+    "why": {
+      "m1": "loan-limit: three loans name m1 as borrower",
+      "m2": "two loans (l4, l7): at the limit, no violation",
+      "i1": "item-one-loan: loans l1 and l4 point at i1",
+      "i2": "one loan and one reservation: the reservation is not a loan, no violation",
+      "i3": "item-one-loan: loans l3 and l7 point at i3",
+      "i4": "item-one-loan: loans l5 and l6 point at i4; reservation r2 does not count",
+      "l5": "range(dueDate): 2026-02-30 is not a date; the absent borrower is never reached backwards",
+      "l6": "range(dueDate): a time zone is outside leanonia's date reader; the unknown borrower is never reached backwards",
+      "l7": "range(dueDate): 2026-3-1 is not the date lexical form",
+      "r2": "a void recipient states the slot and is pending, not a violation"
+    },
+    "violations": [
+      {
+        "context": "default",
+        "entity": "http://example.org/library/case#m1",
+        "rule": "loan-limit"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/library/case#i1",
+        "rule": "item-one-loan"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/library/case#i3",
+        "rule": "item-one-loan"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/library/case#i4",
+        "rule": "item-one-loan"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/library/case#l5",
+        "rule": "range(dueDate)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/library/case#l6",
+        "rule": "range(dueDate)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/library/case#l7",
+        "rule": "range(dueDate)"
+      }
+    ]
+  },
+  "caffeine": {
+    "run": "caffeine",
+    "data": "caffeine.ttl",
+    "why": {
+      "mf1": "decaf below 1 mg/g: no violation",
+      "mf2": "decaf-limit: 1.5 mg/g is not below 1 mg/g",
+      "mf3": "about regular coffee: the decaf condition is false",
+      "mf4": "decaf-limit: mg/L does not compare with a mg/g bound; fraction-unit: mg/L is not mg/g",
+      "mf5": "an unknown subject: the condition finds no filled decaf value, and minCountOf counts the unknown",
+      "mf6": "a string amount: range, unit, both comparisons and fraction-unit fail",
+      "mf7": "a double amount 5e-1 reads as 0.5 mg/g: no violation",
+      "mf8": "datum-value-required: an absent value promises none",
+      "mf9": "a string where an entity belongs: range(IAO_0000136), and no coffee for fraction-about-coffee",
+      "mf10": "a quantity where an entity belongs: range(IAO_0000136) and fraction-about-coffee; no value: datum-value-required",
+      "mf11": "datum-single-value: two measurement values",
+      "c1": "a process has c1 as output and sample1 as input: no violation",
+      "c2": "concentration-provenance: no process has c2 as output",
+      "c3": "concentration-provenance: the only input is absent",
+      "c4": "an unknown input counts for minCount: no violation",
+      "c5": "concentration-nonnegative: -1 is below 0"
+    },
+    "violations": [
+      {
+        "context": "default",
+        "entity": "https://example.org/caffeine-kg-case/mf2",
+        "rule": "decaf-limit"
+      },
+      {
+        "context": "default",
+        "entity": "https://example.org/caffeine-kg-case/mf4",
+        "rule": "decaf-limit"
+      },
+      {
+        "context": "default",
+        "entity": "https://example.org/caffeine-kg-case/mf4",
+        "rule": "fraction-unit"
+      },
+      {
+        "context": "default",
+        "entity": "https://example.org/caffeine-kg-case/mf6",
+        "rule": "range(IAO_0000004)"
+      },
+      {
+        "context": "default",
+        "entity": "https://example.org/caffeine-kg-case/mf6",
+        "rule": "unit(IAO_0000004)"
+      },
+      {
+        "context": "default",
+        "entity": "https://example.org/caffeine-kg-case/mf6",
+        "rule": "fraction-nonnegative"
+      },
+      {
+        "context": "default",
+        "entity": "https://example.org/caffeine-kg-case/mf6",
+        "rule": "fraction-unit"
+      },
+      {
+        "context": "default",
+        "entity": "https://example.org/caffeine-kg-case/mf6",
+        "rule": "decaf-limit"
+      },
+      {
+        "context": "default",
+        "entity": "https://example.org/caffeine-kg-case/mf8",
+        "rule": "datum-value-required"
+      },
+      {
+        "context": "default",
+        "entity": "https://example.org/caffeine-kg-case/mf9",
+        "rule": "range(IAO_0000136)"
+      },
+      {
+        "context": "default",
+        "entity": "https://example.org/caffeine-kg-case/mf9",
+        "rule": "fraction-about-coffee"
+      },
+      {
+        "context": "default",
+        "entity": "https://example.org/caffeine-kg-case/mf10",
+        "rule": "range(IAO_0000136)"
+      },
+      {
+        "context": "default",
+        "entity": "https://example.org/caffeine-kg-case/mf10",
+        "rule": "fraction-about-coffee"
+      },
+      {
+        "context": "default",
+        "entity": "https://example.org/caffeine-kg-case/mf10",
+        "rule": "datum-value-required"
+      },
+      {
+        "context": "default",
+        "entity": "https://example.org/caffeine-kg-case/mf11",
+        "rule": "datum-single-value"
+      },
+      {
+        "context": "default",
+        "entity": "https://example.org/caffeine-kg-case/c2",
+        "rule": "concentration-provenance"
+      },
+      {
+        "context": "default",
+        "entity": "https://example.org/caffeine-kg-case/c3",
+        "rule": "concentration-provenance"
+      },
+      {
+        "context": "default",
+        "entity": "https://example.org/caffeine-kg-case/c5",
+        "rule": "concentration-nonnegative"
+      }
+    ]
+  },
+  "slots": {
+    "run": "Cases.lean slots",
+    "data": "slots.ttl",
+    "why": {
+      "s_filled": "every rule holds",
+      "s_unknown": "an unknown mass counts for minCount and is skipped by each: no violation",
+      "s_absent": "mass-required: an absent mass promises none; the slot is stated",
+      "s_void": "a void mass counts for minCount: no violation",
+      "s_missing": "no mass cell: mass-required and slot(mass)",
+      "s_mixed": "consistent(mass): a value next to an unknown mark",
+      "s_absent_mixed": "consistent(mass): a value next to an absent mark; one value meets minCount",
+      "s_zero": "mass-positive: 0.0 is not above 0",
+      "s_two_batches": "batch-single: two batches",
+      "s_batch_unknown": "batch-single counts the unknown batch; consistent(batch): a value next to an unknown mark",
+      "s_batch_void": "a void batch is not counted by maxCount and is not a mark; next to b1 it makes check's void(batch) row, which no shape exports",
+      "s_batch_wrong": "a sample where a batch belongs: batch-typed and range(batch)"
+    },
+    "violations": [
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/slots/data#s_absent",
+        "rule": "mass-required"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/slots/data#s_missing",
+        "rule": "mass-required"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/slots/data#s_missing",
+        "rule": "slot(mass)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/slots/data#s_mixed",
+        "rule": "consistent(mass)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/slots/data#s_absent_mixed",
+        "rule": "consistent(mass)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/slots/data#s_zero",
+        "rule": "mass-positive"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/slots/data#s_two_batches",
+        "rule": "batch-single"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/slots/data#s_batch_unknown",
+        "rule": "batch-single"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/slots/data#s_batch_unknown",
+        "rule": "consistent(batch)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/slots/data#s_batch_wrong",
+        "rule": "batch-typed"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/slots/data#s_batch_wrong",
+        "rule": "range(batch)"
+      }
+    ]
+  },
+  "units": {
+    "run": "Cases.lean units",
+    "data": "units.ttl",
+    "why": {
+      "r_ok": "every rule holds",
+      "r_double": "a double amount reads as 25.5 DEG_C: no violation",
+      "r_hot": "temperature-limit: 120 DEG_C is above 100 DEG_C",
+      "r_fahrenheit": "temperature-limit: DEG_F does not compare with a DEG_C bound",
+      "r_kelvin": "K is not declared (unit) and does not compare (temperature-limit); any unit fits a quantity range",
+      "r_nounit": "no unit: a raw quantity fails range and unit; the unitless bound still compares the amount",
+      "r_twounits": "two units: a raw quantity without unit fails range and unit",
+      "r_textamount": "a string amount: range fails and the amount does not compare; the single unit is declared",
+      "r_negative": "weight-positive: -1 is not above 0",
+      "r_plain": "a decimal where a quantity belongs: range and unit fail; 5.0 is above 0",
+      "r_twoamounts": "two amounts and one unit: range fails; the first amount 4 (written next to its twin 4.0) is above 0 and the unit is declared"
+    },
+    "violations": [
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/units/data#r_hot",
+        "rule": "temperature-limit"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/units/data#r_fahrenheit",
+        "rule": "temperature-limit"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/units/data#r_kelvin",
+        "rule": "unit(temperature)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/units/data#r_kelvin",
+        "rule": "temperature-limit"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/units/data#r_nounit",
+        "rule": "range(weight)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/units/data#r_nounit",
+        "rule": "unit(weight)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/units/data#r_twounits",
+        "rule": "range(weight)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/units/data#r_twounits",
+        "rule": "unit(weight)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/units/data#r_textamount",
+        "rule": "range(weight)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/units/data#r_textamount",
+        "rule": "weight-positive"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/units/data#r_negative",
+        "rule": "weight-positive"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/units/data#r_plain",
+        "rule": "range(weight)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/units/data#r_plain",
+        "rule": "unit(weight)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/units/data#r_twoamounts",
+        "rule": "range(weight)"
+      }
+    ]
+  },
+  "literals": {
+    "run": "Cases.lean literals",
+    "data": "literals.ttl",
+    "why": {
+      "i_ok": "every rule holds",
+      "i_string_price": "a string where a decimal belongs: range(price), and the string does not compare (price-band)",
+      "i_int_price": "an integer where a decimal belongs: range(price); 2 lies in the band",
+      "i_bad_date": "2024-02-30 is not a date: range(since), and it does not compare (since-recent)",
+      "i_zone_date": "a time zone is outside leanonia's date reader: range(since) and since-recent",
+      "i_old": "since-recent: 2019-12-31 is before 2020-01-01",
+      "i_grade_padded": "007 reads as 7: no violation",
+      "i_grade_bad": "grade-scale: 3 is not 7, 8 or 9",
+      "i_size_trailing": "size-scale: 5.340 keeps its scale and differs from 5.34",
+      "i_size_leading": "05.34 reads as 5.34: no violation",
+      "i_flag_one": "1 reads as true: no violation",
+      "i_flag_false": "active-flag: false is not true",
+      "i_lang_code": "range(code): a language-tagged string is not a string; it is not TBD",
+      "i_title_plain": "a plain string fits a text range: no violation",
+      "i_count_text": "range(count): a string where an integer belongs",
+      "i_count_double": "range(count): a double where an integer belongs",
+      "i_placeholder": "code-placeholder: TBD is excluded",
+      "i_title_number": "range(title): an integer where text belongs",
+      "i_price_high": "price-band: 250.00 is above 100",
+      "i_price_low": "price-band: 0.5 is below 1",
+      "i_flag_text": "a string where a boolean belongs: range(active), and it is not true (active-flag)"
+    },
+    "violations": [
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_string_price",
+        "rule": "range(price)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_string_price",
+        "rule": "price-band"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_int_price",
+        "rule": "range(price)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_bad_date",
+        "rule": "range(since)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_bad_date",
+        "rule": "since-recent"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_zone_date",
+        "rule": "range(since)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_zone_date",
+        "rule": "since-recent"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_old",
+        "rule": "since-recent"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_grade_bad",
+        "rule": "grade-scale"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_size_trailing",
+        "rule": "size-scale"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_flag_false",
+        "rule": "active-flag"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_lang_code",
+        "rule": "range(code)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_count_text",
+        "rule": "range(count)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_count_double",
+        "rule": "range(count)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_placeholder",
+        "rule": "code-placeholder"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_title_number",
+        "rule": "range(title)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_price_high",
+        "rule": "price-band"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_price_low",
+        "rule": "price-band"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_flag_text",
+        "rule": "range(active)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/literals/data#i_flag_text",
+        "rule": "active-flag"
+      }
+    ]
+  },
+  "paths": {
+    "run": "Cases.lean paths",
+    "data": "paths.ttl",
+    "why": {
+      "a1": "assembly-part-limit: three parts (pt1, pt2, pt3)",
+      "a2": "one part, one ancestor: no violation",
+      "a3": "one part, two ancestors: no violation",
+      "a4": "assembly-parts: no part; three ancestors are at the limit",
+      "a5": "assembly-parts: no part; assembly-ancestry: four ancestors",
+      "pt1": "a certified supplier: no violation",
+      "pt2": "supplier-certified: the supplier's flag is false",
+      "pt3": "the supplier's flag is unknown and each skips it: no violation",
+      "pt4": "an unknown supplier: the path stops at the mark, no violation",
+      "pt5": "an absent supplier: the path stops at the mark, no violation",
+      "sup1": "delivers to a1 through pt1: no violation",
+      "sup4": "supplier-delivers: no part is made by sup4"
+    },
+    "violations": [
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/paths/data#a1",
+        "rule": "assembly-part-limit"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/paths/data#a4",
+        "rule": "assembly-parts"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/paths/data#a5",
+        "rule": "assembly-parts"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/paths/data#a5",
+        "rule": "assembly-ancestry"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/paths/data#pt2",
+        "rule": "supplier-certified"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/paths/data#sup4",
+        "rule": "supplier-delivers"
+      }
+    ]
+  },
+  "conditions": {
+    "run": "Cases.lean conditions",
+    "data": "conditions.ttl",
+    "why": {
+      "d1": "a pump above 10 bar, inspected, rated and monitored: no violation",
+      "d2": "a pump above 10 bar without inspection (pressure-inspected), rating (rated) or monitor (pump-monitored)",
+      "d3": "a valve without a true inspection flag needs a rating (rated)",
+      "d4": "an unknown inspection flag counts for minCountOf and is not a true flag; the rating is stated",
+      "d5": "PSI is not declared (unit) and does not compare with a bar bound; no true flag, so rated applies",
+      "d6": "valve-rating-limit: an inspected valve rated 5, above 3",
+      "d7": "an inspected valve rated 2: no violation",
+      "s1": "monitors a pump, which is a device: no violation",
+      "s2": "monitors a sensor: monitors-device and range(monitors)"
+    },
+    "violations": [
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/conditions/data#d2",
+        "rule": "pressure-inspected"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/conditions/data#d2",
+        "rule": "rated"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/conditions/data#d2",
+        "rule": "pump-monitored"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/conditions/data#d3",
+        "rule": "rated"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/conditions/data#d5",
+        "rule": "unit(pressure)"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/conditions/data#d5",
+        "rule": "rated"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/conditions/data#d6",
+        "rule": "valve-rating-limit"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/conditions/data#s2",
+        "rule": "monitors-device"
+      },
+      {
+        "context": "default",
+        "entity": "http://example.org/ac08/conditions/data#s2",
+        "rule": "range(monitors)"
+      }
+    ]
+  },
+  "same-supplier": {
+    "run": "Cases.lean same-supplier",
+    "data": null,
+    "exit": 2,
+    "why": {
+      "same-supplier": "madeBy then inverse madeBy steps back from a value that may be a mark; shacl exits 2 and writes nothing"
+    },
+    "violations": []
+  },
+  "lang-tag": {
+    "run": "Cases.lean lang-tag",
+    "data": null,
+    "exit": 2,
+    "why": {
+      "tone-scale": "oneOf lists language-tagged strings, which SHACL engines compare without case in the tag; shacl exits 2 and writes nothing"
+    },
+    "violations": []
+  }
+}

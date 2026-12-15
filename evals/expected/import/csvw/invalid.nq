@@ -1,0 +1,7 @@
+<http://example.org/plant/data#anomaly_61> <http://example.org/plant/maintenance#failureMode> "belt slip" .
+<http://example.org/plant/data#anomaly_61> <http://example.org/plant/maintenance#partsReplaced> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/plant/data#anomaly_61> <http://example.org/plant/maintenance#downtimeHours> "1.5"^^<http://www.w3.org/2001/XMLSchema#decimal> .
+<http://example.org/plant/data#anomaly_61> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/plant/maintenance#Failure> .
+<http://example.org/plant/data#anomaly_62> <http://example.org/plant/maintenance#failureMode> "motor overheat" .
+<http://example.org/plant/data#anomaly_62> <http://example.org/plant/maintenance#partsReplaced> "6"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/plant/data#anomaly_62> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/plant/maintenance#Failure> .

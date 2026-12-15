@@ -1,0 +1,119 @@
+{
+  "gap": "Dates outside years 1 to 9999 are dates for the checker and ill-typed for rdflib, whose values are Python dates; the rendering writes the same lexical form, so the gap shows there too.",
+  "schema": "literals",
+  "data": "data.ttl",
+  "export": "shacl --view",
+  "shacl_exit": 0,
+  "checker": [
+    [
+      "default",
+      "http://example.org/ac08/literals/data#g_zero",
+      "since-recent"
+    ],
+    [
+      "default",
+      "http://example.org/ac08/literals/data#g_neg",
+      "since-recent"
+    ]
+  ],
+  "rendering": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_far",
+        "range(since)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_far",
+        "since-recent"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_zero",
+        "range(since)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_neg",
+        "range(since)"
+      ]
+    ]
+  },
+  "input": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_far",
+        "range(since)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_far",
+        "since-recent"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_zero",
+        "range(since)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_neg",
+        "range(since)"
+      ]
+    ]
+  },
+  "rendering_default_normalisation": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_far",
+        "range(since)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_far",
+        "since-recent"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_zero",
+        "range(since)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_neg",
+        "range(since)"
+      ]
+    ]
+  },
+  "input_default_normalisation": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_far",
+        "range(since)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_far",
+        "since-recent"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_zero",
+        "range(since)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_neg",
+        "range(since)"
+      ]
+    ]
+  }
+}

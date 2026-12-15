@@ -1,0 +1,45 @@
+# AC-03 Turtle grammar: @prefix, PREFIX and the empty prefix, @base and BASE with relative IRIs,
+# a, predicate and object lists, blank node property lists, nested and empty collections,
+# number and boolean shorthand, short and long strings, datatypes and local names.
+@base <http://example.org/ttl/base/doc> .
+@prefix ex: <http://example.org/ttl/ns#> .
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+prefix : <http://example.org/ttl/empty#>
+
+<> a ex:Document ; ex:title "features" .
+<#part-1> a ex:Part ; ex:next <part-2> , <../up> , </root> , <//other.example.org/path> .
+BASE <http://example.org/ttl/second/>
+<child> ex:parent <> ; ex:sibling <./sibling> , <../uncle> .
+@base <sub/> .
+<leaf> ex:in <.> .
+
+ex:item ex:p ex:o1 , ex:o2 ;
+    ex:q ex:o3 ;
+    ex:q ex:o4 ;
+    .
+
+ex:numbers ex:integer 42 , -7 , 0 ;
+    ex:decimal 3.25 , -0.5 , 85.00 ;
+    ex:double 1.5E3 , -2.5e-1 ;
+    ex:boolean true , false .
+
+ex:strings ex:short "double \"quoted\"" , 'single \'quoted\'' ;
+    ex:long """first line
+second line with "quotes" and ""two"" quotes""" ;
+    ex:long2 '''it's
+"long"'''@en ;
+    ex:typed "2026-12-13"^^xsd:date , "R-7"^^ex:Code , "x"^^xsd:string ;
+    ex:escaped "tab\there!" .
+
+ex:nest ex:has [ ex:x 1 ; ex:y [ ex:z "deep" ] ] , [] , _:shared .
+_:shared ex:back ex:nest .
+[ ex:alone "subject blank node" ] .
+[ ex:with "predicate list" ] ex:after "yes" .
+
+ex:lists ex:items ( 1 "two" ex:three ( "nested" ( ) ) ) ;
+    ex:empty () .
+( ex:a ex:b ) ex:isList true .
+
+:emptyPrefix :p :o .
+ex:names ex:dotted ex:dot.in.name , ex:local\-escape , ex:a%20b , ex:_under , ex:9lives .
+ex:last ex:p ex:o.

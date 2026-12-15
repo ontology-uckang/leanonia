@@ -1,0 +1,18 @@
+<http://example.org/trig/later#s> <http://example.org/trig/later#p> <http://example.org/trig/later#o> .
+<http://example.org/trig/ns#a> <http://example.org/trig/ns#p> "label without GRAPH" <http://example.org/trig/graph/two> .
+<http://example.org/trig/ns#a> <http://example.org/trig/ns#p> <http://example.org/trig/ns#b> <http://example.org/trig/graph/one> .
+<http://example.org/trig/ns#a> <http://example.org/trig/ns#q> _:b1 <http://example.org/trig/graph/one> .
+<http://example.org/trig/ns#anon> <http://example.org/trig/ns#p> "an anonymous graph" _:b2 .
+<http://example.org/trig/ns#c> <http://example.org/trig/ns#p> _:b3 <http://example.org/trig/graph/one> .
+<http://example.org/trig/ns#inBraces> <http://example.org/trig/ns#p> "default graph, braces" .
+<http://example.org/trig/ns#more> <http://example.org/trig/ns#p> "the first graph again" <http://example.org/trig/graph/one> .
+<http://example.org/trig/ns#second> <http://example.org/trig/ns#p> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/trig/ns#top> <http://example.org/trig/ns#p> "default graph, no braces" .
+<http://example.org/trig/ns#x> <http://example.org/trig/ns#p> "the same blank graph again" _:b4 .
+<http://example.org/trig/ns#x> <http://example.org/trig/ns#p> <http://example.org/trig/ns#y> _:b4 .
+<http://example.org/trig/other#x> <http://example.org/trig/other#y> <http://example.org/trig/other#z> <http://example.org/trig/graph/three> .
+_:b1 <http://example.org/trig/ns#r> "nested in one" <http://example.org/trig/graph/one> .
+_:b3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "1"^^<http://www.w3.org/2001/XMLSchema#integer> <http://example.org/trig/graph/one> .
+_:b3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:b5 <http://example.org/trig/graph/one> .
+_:b5 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "2"^^<http://www.w3.org/2001/XMLSchema#integer> <http://example.org/trig/graph/one> .
+_:b5 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> <http://example.org/trig/graph/one> .

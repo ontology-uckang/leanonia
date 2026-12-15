@@ -1,0 +1,15 @@
+{
+  "exit": 1,
+  "violations": [
+    ["default", "http://example.org/ac05/range/data#s_misfit", "range(mass)"],
+    ["default", "http://example.org/ac05/range/data#s_missing", "slot(holder)"],
+    ["default", "http://example.org/ac05/range/data#s_missing", "slot(mass)"],
+    ["default", "http://example.org/ac05/range/data#s_wrong_class", "range(holder)"]
+  ],
+  "pending": [
+    ["default", "http://example.org/ac05/range/data#s_void",
+     "http://example.org/ac05/range/data#v_holder", "http://example.org/ac05/range#holder"],
+    ["default", "http://example.org/ac05/range/data#s_void",
+     "http://example.org/ac05/range/data#v_mass", "http://example.org/ac05/range#mass"]
+  ]
+}

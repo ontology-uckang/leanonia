@@ -1,0 +1,4 @@
+run	classify data.ttl
+exit	0
+member	default	http://example.org/plant/data#press_a	http://example.org/plant#AnomalousEquipment
+member	default	http://example.org/plant/data#press_c	http://example.org/plant#AnomalousEquipment

@@ -1,0 +1,27 @@
+{
+  "@context": "http://www.w3.org/ns/csvw",
+  "url": "invalid.csv",
+  "transformations": [{"url": "repairs.xsl", "targetFormat": "http://www.w3.org/1999/xhtml",
+                       "scriptFormat": "http://www.w3.org/1999/XSL/Transform"}],
+  "textDirection": "forwards",
+  "dialect": {"header": "yes", "skipRows": -1, "trim": 1},
+  "tableSchema": {
+    "aboutUrl": "http://example.org/plant/data#{id}",
+    "lang": "en_US",
+    "foreignKeys": [{"columnReference": "id",
+                     "reference": {"resource": "anomalies.csv", "columnReference": "id"}}],
+    "columns": [
+      {"name": "id", "titles": "id", "required": "yes", "suppressOutput": true},
+      {"name": "failure_mode", "titles": ["failure mode", 1],
+       "propertyUrl": "http://example.org/plant/maintenance#failureMode"},
+      {"name": "parts_replaced", "titles": "parts replaced",
+       "datatype": {"base": "integer", "maximum": 4},
+       "propertyUrl": "http://example.org/plant/maintenance#partsReplaced"},
+      {"name": "downtime", "titles": "downtime", "datatype": "decimal", "null": ["-", 0],
+       "suppressOutput": "no",
+       "propertyUrl": "http://example.org/plant/maintenance#downtimeHours"},
+      {"virtual": true, "propertyUrl": "rdf:type",
+       "valueUrl": "http://example.org/plant/maintenance#Failure"}
+    ]
+  }
+}

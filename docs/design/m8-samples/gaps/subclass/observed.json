@@ -1,0 +1,43 @@
+{
+  "shacl_exit": 0,
+  "export": "shacl --view",
+  "checker": [],
+  "rendering": {
+    "missing": [],
+    "extra": []
+  },
+  "input": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/conditions/data#d9",
+        "pump-monitored"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/conditions/data#d9",
+        "rated"
+      ]
+    ]
+  },
+  "rendering_default_normalisation": {
+    "missing": [],
+    "extra": []
+  },
+  "input_default_normalisation": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/conditions/data#d9",
+        "pump-monitored"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/conditions/data#d9",
+        "rated"
+      ]
+    ]
+  }
+}

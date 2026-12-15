@@ -1,0 +1,57 @@
+{
+  "shacl_exit": 2,
+  "shacl_stderr": "default: rule tone-scale: oneOf lists a language-tagged string; SHACL engines compare language tags without case",
+  "export": "unchecked export",
+  "checker": [
+    [
+      "default",
+      "http://example.org/ac08/lang-tag/data#n2",
+      "tone-scale"
+    ],
+    [
+      "default",
+      "http://example.org/ac08/lang-tag/data#n3",
+      "tone-scale"
+    ]
+  ],
+  "rendering": {
+    "missing": [
+      [
+        "default",
+        "http://example.org/ac08/lang-tag/data#n2",
+        "tone-scale"
+      ]
+    ],
+    "extra": []
+  },
+  "input": {
+    "missing": [
+      [
+        "default",
+        "http://example.org/ac08/lang-tag/data#n2",
+        "tone-scale"
+      ]
+    ],
+    "extra": []
+  },
+  "rendering_default_normalisation": {
+    "missing": [
+      [
+        "default",
+        "http://example.org/ac08/lang-tag/data#n2",
+        "tone-scale"
+      ]
+    ],
+    "extra": []
+  },
+  "input_default_normalisation": {
+    "missing": [
+      [
+        "default",
+        "http://example.org/ac08/lang-tag/data#n2",
+        "tone-scale"
+      ]
+    ],
+    "extra": []
+  }
+}

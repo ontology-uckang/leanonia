@@ -1,0 +1,67 @@
+{
+  "@context": {
+    "plant": "http://example.org/plant#",
+    "ex": "http://example.org/plant/data#",
+    "aspect": "http://example.org/plant/graph/",
+    "mnt": "http://example.org/plant/maintenance#",
+    "qlt": "http://example.org/plant/quality#",
+    "sft": "http://example.org/plant/safety#",
+    "label": {"@id": "plant:label", "@container": "@language"},
+    "equipmentOf": {"@reverse": "plant:onEquipment", "@type": "@id"},
+    "inspections": {"@id": "plant:inspection", "@container": "@index"},
+    "steps": {"@id": "mnt:steps", "@container": "@list"},
+    "details": "@nest",
+    "inspector": {"@id": "mnt:inspector", "@context": {"name": "mnt:inspectorName"}}
+  },
+  "@graph": [
+    {
+      "@id": "ex:press_2",
+      "@type": "plant:Equipment",
+      "label": {"en": "Press 2", "ko": ["프레스 2", "2호 프레스"]},
+      "equipmentOf": ["ex:anomaly_21", "ex:anomaly_22"],
+      "inspections": {
+        "2026-03": {"@id": "ex:inspection_3", "plant:result": "passed"},
+        "2026-09": "scheduled"
+      }
+    },
+    {
+      "@id": "ex:anomaly_21",
+      "@type": "plant:Anomaly",
+      "@reverse": {"sft:concerns": {"@id": "ex:report_5", "@type": "sft:Report"}}
+    },
+    {
+      "@id": "aspect:maintenance",
+      "@graph": [
+        {
+          "@id": "ex:anomaly_21",
+          "@type": "mnt:Failure",
+          "mnt:failureMode": "bearing wear",
+          "steps": ["isolate", ["drain", "flush"], [], "restart"],
+          "mnt:parts": {"@set": ["bearing", "seal"]},
+          "mnt:earlierSteps": {"@list": []},
+          "details": {"mnt:crew": "B", "mnt:hours": 6},
+          "inspector": {"@id": "ex:kim", "name": "Kim"}
+        }
+      ]
+    },
+    {
+      "@id": "aspect:quality",
+      "@graph": [
+        {
+          "@id": "ex:anomaly_21",
+          "@type": "qlt:DefectCause",
+          "qlt:defectType": "pitting",
+          "qlt:affectedUnits": 4,
+          "qlt:samples": {"@list": ["S-1", "S-2"]}
+        }
+      ]
+    },
+    {
+      "@id": "aspect:safety",
+      "@graph": [
+        {"@id": "ex:anomaly_21", "@type": "sft:Hazard", "sft:severity": "medium"},
+        {"@id": "ex:anomaly_22", "@type": "sft:Hazard", "sft:severity": "low"}
+      ]
+    }
+  ]
+}

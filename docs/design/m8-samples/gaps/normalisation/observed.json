@@ -1,0 +1,109 @@
+{
+  "shacl_exit": 0,
+  "export": "shacl --view",
+  "checker": [
+    [
+      "default",
+      "http://example.org/ac08/literals/data#g_exp",
+      "price-band"
+    ],
+    [
+      "default",
+      "http://example.org/ac08/literals/data#g_exp",
+      "range(price)"
+    ],
+    [
+      "default",
+      "http://example.org/ac08/literals/data#g_space",
+      "price-band"
+    ],
+    [
+      "default",
+      "http://example.org/ac08/literals/data#g_space",
+      "range(price)"
+    ],
+    [
+      "default",
+      "http://example.org/ac08/literals/data#g_trailing",
+      "size-scale"
+    ],
+    [
+      "default",
+      "http://example.org/ac08/literals/data#g_zone",
+      "range(since)"
+    ],
+    [
+      "default",
+      "http://example.org/ac08/literals/data#g_zone",
+      "since-recent"
+    ]
+  ],
+  "rendering": {
+    "missing": [],
+    "extra": []
+  },
+  "input": {
+    "missing": [],
+    "extra": []
+  },
+  "rendering_default_normalisation": {
+    "missing": [
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_exp",
+        "range(price)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_space",
+        "price-band"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_space",
+        "range(price)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_zone",
+        "range(since)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_zone",
+        "since-recent"
+      ]
+    ],
+    "extra": []
+  },
+  "input_default_normalisation": {
+    "missing": [
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_exp",
+        "range(price)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_space",
+        "price-band"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_space",
+        "range(price)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_zone",
+        "range(since)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_zone",
+        "since-recent"
+      ]
+    ],
+    "extra": []
+  }
+}

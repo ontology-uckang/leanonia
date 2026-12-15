@@ -1,0 +1,8 @@
+{
+  "exit": 0,
+  "violations": [],
+  "pending": [
+    ["default", "http://example.org/ac05/pending/data#s_void",
+     "http://example.org/ac05/pending/data#v_mass", "http://example.org/ac05/pending#mass"]
+  ]
+}

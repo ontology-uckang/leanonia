@@ -1,0 +1,3 @@
+{"@context": ["terms-context.jsonld",
+              {"@base": "http://example.org/ignored-base/", "@language": "en",
+               "since": {"@id": "ex:since", "@type": "ex:year"}}]}

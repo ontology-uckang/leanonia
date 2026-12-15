@@ -1,0 +1,3 @@
+id,failure mode,parts replaced,downtime
+anomaly_51,seal leak,2,3.5
+anomaly_52,bearing wear,1,6.25

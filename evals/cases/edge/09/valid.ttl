@@ -1,0 +1,10 @@
+# AC-10 edge case 09: a valid file read together with data.ttl. Its anomaly has no
+# onEquipment, a violation that must not be printed because data.ttl does not parse.
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+
+ex:anomaly_15 a plant:Anomaly ;
+    plant:temperature [ qudt:numericValue 70.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 1.0 ; qudt:unit unit:MilliM-PER-SEC ] .

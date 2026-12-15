@@ -1,0 +1,8 @@
+@prefix l:   <http://example.org/ac08/literals#> .
+@prefix ex:  <http://example.org/ac08/literals/data#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:g_grade a l:Item ; l:grade "007"^^xsd:integer .
+ex:g_flag a l:Item ; l:active "1"^^xsd:boolean .
+ex:g_size a l:Item ; l:size "05.34"^^xsd:decimal .
+ex:g_plain a l:Item ; l:grade 7 ; l:active true ; l:size 5.34 .

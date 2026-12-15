@@ -1,0 +1,6 @@
+{
+  "@context": {"plant": "http://example.org/plant#", "ex": "http://example.org/plant/data#"},
+  "@id": "ex:press_15",
+  "@type": "plant:Equipment"
+  "plant:label": "Press 15"
+}

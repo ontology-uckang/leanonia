@@ -1,0 +1,25 @@
+# AC-11 case multiple: one entity in several classes (SC3c).
+#   press_x   anomaly_x1 is a recorded EscalatedAnomaly on press_x, and an Anomaly through its
+#             parent. press_x is AnomalousEquipment by the first definition and WatchedEquipment
+#             by the second: two classes through independent definitions.
+#   press_y   an inspector recorded it as WatchedEquipment. anomaly_y1 on it makes it
+#             AnomalousEquipment as well: one recorded and one inferred membership. anomaly_y1
+#             becomes EscalatedAnomaly through the recorded press_y.
+#   tank_z    Equipment with no anomaly: not classified.
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+@prefix hrdf:  <http://example.org/hrdf-core#> .
+
+ex:press_x a plant:Equipment ; plant:label "Press X" .
+ex:press_y a plant:WatchedEquipment ; plant:label "Press Y" .
+ex:tank_z a plant:Equipment ; plant:label "Tank Z" .
+
+ex:anomaly_x1 a plant:EscalatedAnomaly ; plant:onEquipment ex:press_x ;
+    plant:temperature [ qudt:numericValue 88.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ a hrdf:Unknown ] .
+
+ex:anomaly_y1 a plant:Anomaly ; plant:onEquipment ex:press_y ;
+    plant:temperature [ qudt:numericValue 67.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 2.2 ; qudt:unit unit:MilliM-PER-SEC ] .

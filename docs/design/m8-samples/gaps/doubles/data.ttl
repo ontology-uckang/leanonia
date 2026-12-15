@@ -1,0 +1,9 @@
+@prefix u:    <http://example.org/ac08/units#> .
+@prefix ex:   <http://example.org/ac08/units/data#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+
+ex:g_edge a u:Reading ;
+    u:temperature [ qudt:numericValue "100.0000000000000001"^^xsd:double ; qudt:unit unit:DEG_C ] .
+ex:g_tiny a u:Reading ; u:weight [ qudt:numericValue "1e-400"^^xsd:double ; qudt:unit unit:KiloGM ] .

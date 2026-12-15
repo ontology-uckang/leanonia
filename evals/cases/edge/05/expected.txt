@@ -1,0 +1,14 @@
+run	check data.trig
+exit	1
+violation	default	http://example.org/plant/data#press_51	vocabulary
+violation	maintenance	http://example.org/plant/data#anomaly_51	vocabulary
+violation	quality	http://example.org/plant/data#anomaly_51	vocabulary
+violation	safety	http://example.org/plant/data#anomaly_51	vocabulary
+unknown	quality	http://example.org/plant/quality#inspector	predicate
+run	check data.trig --strict-vocabulary
+exit	1
+violation	default	http://example.org/plant/data#press_51	vocabulary
+violation	maintenance	http://example.org/plant/data#anomaly_51	vocabulary
+violation	quality	http://example.org/plant/data#anomaly_51	vocabulary
+violation	quality	http://example.org/plant/data#anomaly_51	vocabulary
+violation	safety	http://example.org/plant/data#anomaly_51	vocabulary

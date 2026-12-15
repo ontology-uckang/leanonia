@@ -1,0 +1,15 @@
+run	check valid.ttl data.ttl
+exit	2
+error	data.ttl:9
+run	check valid.ttl broken.jsonld
+exit	2
+error	broken.jsonld:5
+run	check remote.jsonld
+exit	2
+error	remote.jsonld:2
+run	check broken.csv
+exit	2
+error	broken.csv:3
+run	check malformed.csv
+exit	2
+error	malformed.csv-metadata.json:3

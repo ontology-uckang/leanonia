@@ -1,0 +1,36 @@
+{
+  "gap": "A void node that carries a fact: the checker's path stops at the void, and the rendering writes the void as a blank node; on the input the path madeBy/certified continues through ex:v_sup.",
+  "schema": "paths",
+  "data": "data.ttl",
+  "export": "shacl --view",
+  "shacl_exit": 0,
+  "checker": [],
+  "rendering": {
+    "missing": [],
+    "extra": []
+  },
+  "input": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/paths/data#pt9",
+        "supplier-certified"
+      ]
+    ]
+  },
+  "rendering_default_normalisation": {
+    "missing": [],
+    "extra": []
+  },
+  "input_default_normalisation": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/paths/data#pt9",
+        "supplier-certified"
+      ]
+    ]
+  }
+}

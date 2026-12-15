@@ -1,0 +1,34 @@
+# AC-06 data for the two cases that do not start from the Lean data.
+# This is the library data before the hand-over (Library.beforeHandOver): reservation_1 waits
+# for its recipient, the void ex:next_book_1, which accepts a Member. Alice also holds two loans,
+# loan_6 and loan_7, begun by committed checkout events, so a third checkout for her breaks
+# loan-limit (at most 2 loans per member). Bob and Carol hold no loan.
+@prefix lib:  <http://example.org/library#> .
+@prefix ex:   <http://example.org/library/data#> .
+@prefix hrdf: <http://example.org/hrdf-core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+ex:alice a lib:Member ; lib:name "Alice" .
+ex:bob a lib:Member ; lib:name "Bob" .
+ex:carol a lib:Member ; lib:name "Carol" .
+ex:book_1 a lib:Item ; lib:title "Dune" .
+ex:book_2 a lib:Item ; lib:title "Emma" .
+ex:book_6 a lib:Item ; lib:title "Persuasion" .
+ex:book_7 a lib:Item ; lib:title "Middlemarch" .
+ex:loan_1 a lib:Loan ; lib:item ex:book_1 ; lib:borrower ex:alice ;
+    lib:dueDate "2026-03-01"^^xsd:date .
+ex:reservation_1 a lib:Reservation ; lib:item ex:book_1 ; lib:reservedBy ex:bob ;
+    lib:recipient ex:next_book_1 .
+ex:next_book_1 a hrdf:Void ; hrdf:accepts lib:Member .
+ex:reservation_2 a lib:Reservation ; lib:item ex:book_2 ; lib:reservedBy ex:alice ;
+    lib:recipient [ a hrdf:Unknown ] .
+ex:loan_6 a lib:Loan ; lib:item ex:book_6 ; lib:borrower ex:alice ;
+    lib:dueDate "2026-05-10"^^xsd:date .
+ex:loan_7 a lib:Loan ; lib:item ex:book_7 ; lib:borrower ex:alice ;
+    lib:dueDate "2026-05-20"^^xsd:date .
+
+ex:ev_return_1 a hrdf:Event ; hrdf:ends ex:loan_1 ; hrdf:status hrdf:Committed .
+ex:ev_reserve_1 a hrdf:Event ; hrdf:begins ex:reservation_1 ; hrdf:status hrdf:Committed .
+ex:ev_reserve_2 a hrdf:Event ; hrdf:begins ex:reservation_2 ; hrdf:status hrdf:Aborted .
+ex:ev_checkout_6 a hrdf:Event ; hrdf:begins ex:loan_6 ; hrdf:status hrdf:Committed .
+ex:ev_checkout_7 a hrdf:Event ; hrdf:begins ex:loan_7 ; hrdf:status hrdf:Committed .

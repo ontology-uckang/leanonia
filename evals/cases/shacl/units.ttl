@@ -1,0 +1,18 @@
+@prefix u:    <http://example.org/ac08/units#> .
+@prefix ex:   <http://example.org/ac08/units/data#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+
+ex:r_ok a u:Reading ;
+    u:temperature [ qudt:numericValue 25.5 ; qudt:unit unit:DEG_C ] ;
+    u:weight [ qudt:numericValue 3 ; qudt:unit unit:KiloGM ] .
+ex:r_double a u:Reading ; u:temperature [ qudt:numericValue 2.55e1 ; qudt:unit unit:DEG_C ] .
+ex:r_hot a u:Reading ; u:temperature [ qudt:numericValue 120.0 ; qudt:unit unit:DEG_C ] .
+ex:r_fahrenheit a u:Reading ; u:temperature [ qudt:numericValue 50.0 ; qudt:unit unit:DEG_F ] .
+ex:r_kelvin a u:Reading ; u:temperature [ qudt:numericValue 300.0 ; qudt:unit unit:K ] .
+ex:r_nounit a u:Reading ; u:weight [ qudt:numericValue 2.0 ] .
+ex:r_twounits a u:Reading ; u:weight [ qudt:numericValue 2.0 ; qudt:unit unit:KiloGM , unit:GM ] .
+ex:r_textamount a u:Reading ; u:weight [ qudt:numericValue "heavy" ; qudt:unit unit:KiloGM ] .
+ex:r_negative a u:Reading ; u:weight [ qudt:numericValue -1 ; qudt:unit unit:KiloGM ] .
+ex:r_plain a u:Reading ; u:weight 5.0 .
+ex:r_twoamounts a u:Reading ; u:weight [ qudt:numericValue 4 , 4.5 ; qudt:unit unit:KiloGM ] .

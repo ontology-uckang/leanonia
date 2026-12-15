@@ -1,0 +1,36 @@
+{
+  "gap": "The input file keeps loan_1 typed Loan although ev_return_1 ends it, so pySHACL on the input counts two loans of book_1; the view and its rendering keep one.",
+  "schema": "library",
+  "data": "examples/library/library.ttl",
+  "export": "shacl --view",
+  "shacl_exit": 0,
+  "checker": [],
+  "rendering": {
+    "missing": [],
+    "extra": []
+  },
+  "input": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/library/data#book_1",
+        "item-one-loan"
+      ]
+    ]
+  },
+  "rendering_default_normalisation": {
+    "missing": [],
+    "extra": []
+  },
+  "input_default_normalisation": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/library/data#book_1",
+        "item-one-loan"
+      ]
+    ]
+  }
+}

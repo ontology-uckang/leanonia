@@ -1,0 +1,11 @@
+@prefix lib: <http://example.org/library#> .
+@prefix ex: <http://example.org/library/data#> .
+@prefix hrdf: <http://example.org/hrdf-core#> .
+
+ex:book_2 a lib:Item ;
+    lib:name ex:v_title .
+
+ex:v_title a hrdf:Void .
+
+ex:ev_1 hrdf:fills ex:v_title ;
+    hrdf:with "Dune", "Dune Messiah" .

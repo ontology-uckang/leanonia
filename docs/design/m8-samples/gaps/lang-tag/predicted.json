@@ -1,0 +1,59 @@
+{
+  "gap": "rdflib compares language tags without case, the checker with case. shacl refuses the schema (exit 2); the runs use the export written without that refusal.",
+  "schema": "lang-tag",
+  "data": "data.ttl",
+  "export": "unchecked export",
+  "shacl_exit": 2,
+  "checker": [
+    [
+      "default",
+      "http://example.org/ac08/lang-tag/data#n2",
+      "tone-scale"
+    ],
+    [
+      "default",
+      "http://example.org/ac08/lang-tag/data#n3",
+      "tone-scale"
+    ]
+  ],
+  "rendering": {
+    "missing": [
+      [
+        "default",
+        "http://example.org/ac08/lang-tag/data#n2",
+        "tone-scale"
+      ]
+    ],
+    "extra": []
+  },
+  "input": {
+    "missing": [
+      [
+        "default",
+        "http://example.org/ac08/lang-tag/data#n2",
+        "tone-scale"
+      ]
+    ],
+    "extra": []
+  },
+  "rendering_default_normalisation": {
+    "missing": [
+      [
+        "default",
+        "http://example.org/ac08/lang-tag/data#n2",
+        "tone-scale"
+      ]
+    ],
+    "extra": []
+  },
+  "input_default_normalisation": {
+    "missing": [
+      [
+        "default",
+        "http://example.org/ac08/lang-tag/data#n2",
+        "tone-scale"
+      ]
+    ],
+    "extra": []
+  }
+}

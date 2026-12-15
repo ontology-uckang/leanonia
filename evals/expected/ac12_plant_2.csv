@@ -1,0 +1,2 @@
+anomaly,temperature,vibration
+http://example.org/plant/data#anomaly_79,79.9 http://qudt.org/vocab/unit/DEG_C,4.2 http://qudt.org/vocab/unit/MilliM-PER-SEC

@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>leanonia 사용 설명서</title>
+<style>
+:root {
+  color-scheme: light;
+  --plane: #f3f5f2;
+  --surface: #ffffff;
+  --sunken: #ecefeb;
+  --ink: #17202b;
+  --ink-2: #4c5866;
+  --rule: #d6dcd7;
+  --rule-2: #a9b3ad;
+  --link: #1757ac;
+  --focus: #1757ac;
+  --c1: #257de0;
+  --c2: #f47230;
+  --c3: #00b894;
+  --good: #0aac23;
+  --warn: #fbb315;
+  --crit: #dc3c3d;
+  --t-crit: #fcebeb;
+  --t-warn: #fff4d8;
+  --t-info: #e6effb;
+  --t-good: #e6f6e9;
+  --t-hl: #e9eef9;
+  --axis: #c2c2c2;
+  --sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --mono: "Cascadia Code", "D2Coding", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --plane: #0f141b;
+    --surface: #161c25;
+    --sunken: #0b0f15;
+    --ink: #e3e8ee;
+    --ink-2: #a3adba;
+    --rule: #29323e;
+    --rule-2: #46525f;
+    --link: #84b9f3;
+    --focus: #84b9f3;
+    --c1: #338ced;
+    --c2: #e76624;
+    --c3: #00a888;
+    --t-crit: #3b1c1f;
+    --t-warn: #372b11;
+    --t-info: #152a45;
+    --t-good: #12301b;
+    --t-hl: #1c2738;
+    --axis: #4a5463;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1.5rem; }
+body {
+  margin: 0;
+  background: var(--plane);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+a { color: var(--link); text-underline-offset: 0.18em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+.skip { position: absolute; left: 1rem; top: -4rem; background: var(--surface); padding: 0.5rem 0.9rem; z-index: 10; }
+.skip:focus { top: 1rem; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0 1.25rem 5rem;
+}
+main { min-width: 0; max-width: 60rem; }
+
+/* masthead */
+.mast { padding: 3.2rem 0 1.4rem; border-bottom: 1px solid var(--rule); margin-bottom: 1rem; }
+.mast h1 {
+  font-size: clamp(2rem, 5vw, 2.9rem);
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 1.2rem;
+}
+.mast p { max-width: 46rem; color: var(--ink-2); margin: 0 0 0.8rem; }
+.mast p:first-of-type { color: var(--ink); font-size: 1.12rem; }
+
+/* table of contents: a path graph whose current node is filled */
+.toc { padding: 1.4rem 0 0.4rem; font-size: 0.92rem; }
+.toc-h { font-weight: 700; margin: 0 0 0.5rem; color: var(--ink-2); }
+.toc ol { list-style: none; margin: 0; padding: 0; position: relative; columns: 2 12rem; column-gap: 1.5rem; }
+.toc li { break-inside: avoid; }
+.toc a {
+  display: flex; gap: 0.6rem; align-items: baseline;
+  padding: 0.18rem 0; color: var(--ink-2); text-decoration: none;
+}
+.toc a:hover .toc-t { color: var(--ink); text-decoration: underline; }
+.toc-n {
+  flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  display: inline-grid; place-items: center;
+  border: 1.5px solid var(--rule-2); background: var(--surface);
+  font-size: 0.78rem; font-variant-numeric: tabular-nums; color: var(--ink-2);
+  transform: translateY(0.2rem);
+}
+.toc a[aria-current="true"] { color: var(--ink); font-weight: 700; }
+.toc a[aria-current="true"] .toc-n { background: var(--c1); border-color: var(--c1); color: #fff; }
+
+@media (min-width: 70rem) {
+  .page { grid-template-columns: 15.5rem minmax(0, 1fr); column-gap: 3.5rem; }
+  .toc { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding-top: 3.4rem; }
+  .toc ol { columns: auto; }
+  .toc ol::before {
+    content: ""; position: absolute; left: 0.8rem; top: 0.9rem; bottom: 0.9rem;
+    border-left: 1.5px solid var(--rule-2);
+  }
+  .toc a { position: relative; }
+}
+
+/* sections */
+section { padding-top: 1.2rem; }
+h2 {
+  display: flex; gap: 0.8rem; align-items: center;
+  font-size: 1.6rem; line-height: 1.3; font-weight: 750; letter-spacing: -0.01em;
+  margin: 2.6rem 0 1rem;
+}
+.sec-n {
+  flex: none; width: 2.3rem; height: 2.3rem; border-radius: 50%;
+  display: inline-grid; place-items: center;
+  border: 2px solid var(--ink); font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+h3 { font-size: 1.18rem; line-height: 1.4; margin: 2rem 0 0.6rem; font-weight: 700; }
+p, li { max-width: 46rem; }
+p { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.4rem; margin: 0 0 1.1rem; }
+li { margin: 0.25rem 0; }
+li > ul { margin: 0.3rem 0 0.4rem; }
+code {
+  font-family: var(--mono); font-size: 0.88em;
+  background: var(--sunken); border-radius: 4px; padding: 0.06em 0.32em;
+  overflow-wrap: anywhere; word-break: normal;
+}
+code, pre, kbd, samp, .code-l, .sv .mono, .sv .code-big { font-variant-ligatures: none; }
+h2 code, h3 code { font-size: 0.9em; }
+
+/* code blocks */
+.code {
+  margin: 1rem 0 1.4rem; border: 1px solid var(--rule); border-radius: 8px;
+  background: var(--sunken); overflow: hidden;
+}
+.code-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 0.3rem 0.5rem 0.3rem 0.9rem; border-bottom: 1px solid var(--rule);
+  font-size: 0.8rem; color: var(--ink-2); background: var(--surface);
+}
+.code-l { font-family: var(--mono); }
+.code pre { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; }
+.code pre code {
+  background: none; padding: 0; font-size: 0.84rem; line-height: 1.6;
+  white-space: pre; overflow-wrap: normal; display: block; tab-size: 8;
+}
+.copy {
+  font: inherit; font-size: 0.8rem; color: var(--ink); cursor: pointer;
+  background: var(--sunken); border: 1px solid var(--rule-2); border-radius: 5px; padding: 0.15rem 0.6rem;
+}
+.copy:hover { border-color: var(--ink-2); }
+
+/* tables */
+.table-wrap { overflow-x: auto; margin: 1rem 0 1.5rem; }
+table { border-collapse: collapse; font-size: 0.92rem; line-height: 1.6; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--rule); }
+th { font-weight: 700; border-bottom: 1.5px solid var(--rule-2); white-space: nowrap; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+td code { font-size: 0.84em; overflow-wrap: normal; }
+code.nw { white-space: nowrap; }
+
+/* tabs */
+.tabs { margin: 1rem 0 1.4rem; }
+.tablist { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--rule-2); margin-bottom: -1px; }
+.tablist [role="tab"] {
+  font: inherit; font-size: 0.92rem; cursor: pointer; color: var(--ink-2);
+  background: none; border: 1px solid transparent; border-bottom: none; border-radius: 6px 6px 0 0;
+  padding: 0.4rem 0.9rem;
+}
+.tablist [role="tab"][aria-selected="true"] { color: var(--ink); font-weight: 700; background: var(--surface); border-color: var(--rule-2); }
+.tab-label { font-weight: 700; margin: 0.6rem 0 -0.4rem; }
+.tabs .code { margin-top: 0.8rem; }
+.js .tabs .code { margin-top: 0; border-top-left-radius: 0; }
+
+/* figures */
+.fig {
+  margin: 1.8rem 0 2.2rem; padding: 1.2rem 1.2rem 1rem;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+}
+.fig-scroll { overflow-x: auto; }
+.fig-scroll > svg { display: block; width: 100%; height: auto; min-width: var(--minw, 0); }
+figcaption { margin-top: 0.9rem; font-size: 0.9rem; line-height: 1.65; color: var(--ink-2); max-width: 46rem; }
+.fig-n { font-weight: 700; color: var(--ink); }
+
+/* SVG vocabulary */
+.sv text { font-family: var(--sans); font-size: 15px; fill: var(--ink); }
+.sv .sm { font-size: 14px; }
+.sv .sub { font-size: 13.5px; fill: var(--ink-2); }
+.sv .mono { font-family: var(--mono); }
+.sv .b { font-weight: 700; }
+.sv .tick { font-size: 12.5px; fill: var(--ink-2); }
+.sv .val { font-size: 13.5px; font-weight: 700; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.sv .code-big { font-family: var(--mono); font-size: 26px; font-weight: 700; }
+.sv .numtx { font-size: 12px; font-weight: 700; fill: var(--ink); }
+.sv .box { fill: var(--surface); stroke: var(--rule-2); stroke-width: 1.5; }
+.sv .box-c1 { stroke: var(--c1); }
+.sv .box-c2 { stroke: var(--c2); }
+.sv .box-crit { stroke: var(--crit); fill: var(--t-crit); }
+.sv .box-warn { stroke: var(--warn); fill: var(--t-warn); }
+.sv .box-good { stroke: var(--good); fill: var(--t-good); }
+.sv .box-ink { stroke: var(--ink); }
+.sv .panel { fill: none; stroke: var(--rule); stroke-width: 1; }
+.sv .note { fill: var(--plane); stroke: var(--rule); stroke-width: 1; }
+.sv .band { fill: var(--plane); }
+.sv .chip { fill: var(--plane); stroke: var(--rule-2); stroke-width: 1; }
+.sv .acc-c1 { fill: var(--c1); }
+.sv .acc-c2 { fill: var(--c2); }
+.sv .acc-ink { fill: var(--ink); }
+.sv .edge { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+.sv .arrowhead { fill: var(--ink-2); }
+.sv .tree { fill: none; stroke: var(--rule-2); stroke-width: 1.5; }
+.sv .rule-line { stroke: var(--rule-2); stroke-width: 1.5; }
+.sv .bracket { fill: none; stroke: var(--c3); stroke-width: 2.5; stroke-linejoin: round; }
+.sv .bind { fill: none; stroke: var(--c3); stroke-width: 2; }
+.sv .plus { fill: none; stroke: var(--c1); stroke-width: 2; }
+.sv .tint-crit { fill: var(--t-crit); }
+.sv .g-base { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; }
+.sv .g-aspect { fill: var(--c3); stroke: var(--surface); stroke-width: 2; }
+.sv .ic-good { fill: var(--good); }
+.sv .ic-crit { fill: var(--crit); }
+.sv .ic-warn { fill: var(--warn); }
+.sv .ic-info { fill: var(--c1); }
+.sv .ic-mark { fill: none; stroke: #ffffff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sv .ic-mark-dark { fill: none; stroke: #0b0b0b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sv .ic-ring { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; }
+.sv .ic-half { fill: var(--ink-2); }
+.sv .ic-dot { fill: var(--ink); }
+.sv .ic-dash { stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; }
+.sv .numdot { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.sv .numdot-c1 { fill: var(--surface); stroke: var(--c1); stroke-width: 2; }
+
+/* HTML visuals */
+.stepper {
+  list-style: none; padding: 0; margin: 0.2rem 0 0;
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.4rem;
+  position: relative; counter-reset: none;
+}
+.stepper::before {
+  content: ""; position: absolute; left: 7%; right: 7%; top: 1.05rem;
+  border-top: 2px solid var(--rule-2);
+}
+.stepper li { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; margin: 0; gap: 0.3rem; }
+.step-n {
+  width: 2.1rem; height: 2.1rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface); border: 2px solid var(--ink); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.step-t { font-weight: 700; font-size: 0.9rem; line-height: 1.35; }
+.stepper code { font-size: 0.76rem; }
+.step-note {
+  font-size: 0.78rem; line-height: 1.35; color: var(--ink);
+  background: var(--t-warn); border: 1px solid var(--warn); border-radius: 5px; padding: 0.15rem 0.35rem;
+}
+@media (max-width: 40rem) {
+  .stepper { grid-template-columns: 1fr; gap: 0.7rem; }
+  .stepper::before { left: 1.05rem; right: auto; top: 1rem; bottom: 1rem; border-top: 0; border-left: 2px solid var(--rule-2); }
+  .stepper li { display: grid; grid-template-columns: 2.1rem 1fr; column-gap: 0.8rem; align-items: center; text-align: left; }
+  .stepper li > :not(.step-n) { grid-column: 2; }
+  .step-n { grid-row: span 3; }
+  .step-note { justify-self: start; }
+}
+
+.annot-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.annot-pane { border: 1px solid var(--rule); border-radius: 8px; background: var(--sunken); overflow: hidden; min-width: 0; }
+.annot-h { padding: 0.35rem 0.8rem; font-size: 0.8rem; border-bottom: 1px solid var(--rule); background: var(--surface); }
+.annot-h code { background: none; padding: 0; }
+.annot pre { margin: 0; padding: 0.6rem 0; overflow-x: auto; font-family: var(--mono); font-size: 0.8rem; line-height: 1.6; }
+.annot .row { display: grid; grid-template-columns: 2rem max-content; min-height: 1.6em; }
+.annot .gut { display: grid; place-items: center; }
+.annot .tx { padding-right: 1rem; white-space: pre; }
+.annot .sec .tx { font-weight: 700; }
+.annot .hl-c .tx { background: var(--t-crit); }
+.annot .hl-w .tx { background: var(--t-warn); }
+.annot .hl-i .tx { background: var(--t-info); }
+.bdg {
+  display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%;
+  font-family: var(--sans); font-size: 0.75rem; font-weight: 700; line-height: 1;
+}
+.bdg-c { background: var(--crit); color: #ffffff; }
+.bdg-w { background: var(--warn); color: #0b0b0b; }
+.bdg-i { background: var(--c1); color: #ffffff; }
+.annot-key { list-style: none; padding: 0; margin: 1rem 0 0; font-size: 0.92rem; }
+.annot-key li { display: flex; gap: 0.6rem; align-items: baseline; margin: 0.35rem 0; max-width: none; }
+.annot-key .bdg { flex: none; transform: translateY(0.25rem); }
+
+/* charts */
+.smallmult { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+@media (max-width: 44rem) { .smallmult { grid-template-columns: minmax(0, 1fr); } }
+.sm svg { display: block; width: 100%; height: auto; max-width: 26rem; }
+.sm-title { font-weight: 700; font-size: 0.95rem; margin: 0 0 0.3rem; }
+.sv .bar { fill: var(--c1); }
+.sv .bar:hover, .sv .bar:focus-visible { fill-opacity: 0.8; outline: none; stroke: var(--ink); stroke-width: 1.5; }
+.sv .axis { stroke: var(--axis); stroke-width: 1; fill: none; }
+.sv .refline { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.sv .unit-pass { fill: var(--good); }
+.sv .unit-fail { fill: var(--crit); }
+.sv .hit { fill: transparent; }
+.sv .mark { cursor: default; }
+.sv g.mark:hover .hit, .sv g.mark:focus-visible .hit { fill: var(--t-good); }
+.sv g.mark:focus-visible { outline: none; }
+.sv g.mark:focus-visible .hit { stroke: var(--focus); stroke-width: 2; }
+.source { font-size: 0.85rem; color: var(--ink-2); margin: 0.8rem 0 0.4rem; }
+.legend { font-size: 0.88rem; color: var(--ink-2); margin: 0.4rem 0 0; }
+.key { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 3px; vertical-align: -0.12em; margin-right: 0.45rem; }
+.key-pass { background: var(--good); }
+.tableview { margin-top: 0.8rem; overflow-x: auto; }
+.tableview table { margin-bottom: 0.8rem; }
+.tv-toggle {
+  justify-self: start;
+  font: inherit; font-size: 0.85rem; cursor: pointer; color: var(--ink);
+  background: var(--sunken); border: 1px solid var(--rule-2); border-radius: 5px; padding: 0.2rem 0.7rem; margin-top: 0.4rem;
+}
+.ver { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+.tiles { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 0.8rem; }
+@media (max-width: 40rem) { .tiles { grid-template-columns: 1fr 1fr; } .tile.hero { grid-column: 1 / -1; } }
+.tile { border-left: 3px solid var(--rule-2); padding: 0.2rem 0 0.2rem 0.9rem; }
+.tile.hero { border-left-color: var(--good); }
+.tile-l { font-size: 0.85rem; color: var(--ink-2); }
+.tile-v { font-size: 3.2rem; font-weight: 750; line-height: 1.1; letter-spacing: -0.02em; }
+.tile-v.sm { font-size: 1.9rem; margin-top: 0.3rem; }
+.tile-of { font-size: 1.6rem; color: var(--ink-2); font-weight: 600; }
+.tile-s { font-size: 0.82rem; color: var(--ink-2); font-family: var(--sans); }
+
+/* acceptance criteria as unit squares, Q1 as a meter (HTML so they reflow at any width) */
+.units { display: flex; flex-wrap: wrap; gap: 0.6rem 0.55rem; padding: 0.3rem 0 0.2rem; }
+.ug { display: inline-flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.25rem; border-radius: 5px; }
+.ug:hover, .ug:focus-visible { background: var(--t-good); }
+.ucells { display: flex; gap: 2px; }
+.u { width: 16px; height: 16px; border-radius: 3px; }
+.u-pass { background: var(--good); }
+.u-fail { background: var(--crit); }
+.ulab { display: flex; flex-direction: column; align-items: center; font-size: 0.72rem; line-height: 1.3; color: var(--ink-2); }
+.ulab code { background: none; padding: 0; font-size: 1em; color: var(--ink-2); }
+.meter { padding: 1.7rem 0.3rem 0 0; }
+.m-track { position: relative; height: 22px; border-left: 1px solid var(--axis); }
+.m-bar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--c1); border-radius: 0 4px 4px 0; }
+.m-bar:hover, .m-bar:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 1px; }
+.m-val { position: absolute; top: 0; margin-left: 8px; line-height: 22px; font-size: 0.85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.m-target { position: absolute; top: -1.5rem; bottom: 0; border-left: 1.5px dashed var(--ink-2); }
+.m-target span { position: absolute; right: 6px; top: -0.15rem; white-space: nowrap; font-size: 0.78rem; color: var(--ink-2); }
+.m-axis { position: relative; height: 1.5rem; border-top: 1px solid var(--axis); margin-top: 0; }
+.mt { position: absolute; top: 0.2rem; transform: translateX(-50%); font-size: 0.76rem; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mt:first-child { transform: none; }
+.mt:last-child { transform: translateX(-100%); }
+.ver-block { min-width: 0; }
+.scroll-hint { display: none; font-size: 0.8rem; color: var(--ink-2); margin: 0.5rem 0 0; }
+@media (max-width: 54rem) { .scroll-hint { display: block; } }
+@media (max-width: 40rem) {
+  .page { padding: 0 0.75rem 4rem; }
+  .fig { padding: 0.9rem 0.75rem 0.8rem; }
+}
+
+.tip {
+  position: fixed; z-index: 20; pointer-events: none; max-width: 22rem;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--rule-2); border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); padding: 0.4rem 0.6rem; font-size: 0.82rem; line-height: 1.45;
+}
+.tip strong { display: block; font-size: 0.95rem; }
+.tip span { color: var(--ink-2); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff; font-size: 10.5pt; }
+  .toc, .copy, .tablist, .tv-toggle, .skip, .tip, .scroll-hint { display: none !important; }
+  .page { display: block; padding: 0; }
+  main { max-width: none; }
+  .tableview, .tableview[hidden], .tab-panel[hidden], .tab-label[hidden] { display: block !important; }
+  .code pre, .annot pre { overflow: visible; }
+  .code pre code, .annot .tx { white-space: pre-wrap; word-break: break-all; }
+  .fig-scroll { overflow: visible; }
+  .fig-scroll > svg { min-width: 0; }
+  .fig, .code, table { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  a { color: inherit; }
+}
+@media (forced-colors: active) {
+  .sv .bar, .sv .unit-pass { fill: CanvasText; }
+}
+
+</style>
+</head>
+<body data-copy="복사" data-copy-cmd="명령 복사" data-copied="복사됨" data-copy-failed="복사할 수 없음" data-show-table="표로 보기" data-hide-table="표 숨기기">
+<a class="skip" href="#main">본문으로 이동</a>
+<div class="page">
+<nav class="toc" aria-label="목차">
+<p class="toc-h">목차</p>
+<ol><li><a href="#s1"><span class="toc-n">1</span><span class="toc-t">leanonia 소개</span></a></li><li><a href="#s2"><span class="toc-n">2</span><span class="toc-t">설치</span></a></li><li><a href="#s3"><span class="toc-n">3</span><span class="toc-t">예제 실행</span></a></li><li><a href="#s4"><span class="toc-n">4</span><span class="toc-t">첫 사용</span></a></li><li><a href="#s5"><span class="toc-n">5</span><span class="toc-t">검사 보고서 읽기</span></a></li><li><a href="#s6"><span class="toc-n">6</span><span class="toc-t">자리 상태</span></a></li><li><a href="#s7"><span class="toc-n">7</span><span class="toc-t">명령과 종료 코드</span></a></li><li><a href="#s8"><span class="toc-n">8</span><span class="toc-t">입력 형식</span></a></li><li><a href="#s9"><span class="toc-n">9</span><span class="toc-t">사건과 액션</span></a></li><li><a href="#s10"><span class="toc-n">10</span><span class="toc-t">맥락과 대응 규칙</span></a></li><li><a href="#s11"><span class="toc-n">11</span><span class="toc-t">정의식 분류</span></a></li><li><a href="#s12"><span class="toc-n">12</span><span class="toc-t">질의</span></a></li><li><a href="#s13"><span class="toc-n">13</span><span class="toc-t">SHACL 내보내기</span></a></li><li><a href="#s14"><span class="toc-n">14</span><span class="toc-t">정리와 공리 확인</span></a></li><li><a href="#s15"><span class="toc-n">15</span><span class="toc-t">제한과 가정</span></a></li><li><a href="#s16"><span class="toc-n">16</span><span class="toc-t">더 읽을 문서</span></a></li></ol>
+</nav>
+<main id="main">
+<header class="mast">
+<h1>leanonia 사용 설명서</h1>
+<p>이 문서는 leanonia 0.1.0의 설치, 예제 실행, 첫 사용 프로젝트의 작성, 검사 보고서의 해석, 명령과 입력 형식, 정리, 제한을 설명한다. 독자는 RDF와 SHACL에 익숙하고 Lean을 처음 사용하는 지식 그래프 엔지니어이다.</p><p>같은 내용의 영문 안내는 저장소 최상위의 <a href="../../README.md">README.md</a>이며, 공개 API의 세부는 <code>docs/api/</code>의 영문 문서에 있다. <a href="index.html">index.html</a>은 이 문서와 같은 내용에 그림과 도표를 추가한 HTML 판이다.</p><p>출력 예시는 모두 2026-12-15에 Windows에서 이 저장소의 실행 파일로 실행한 결과이다. 긴 출력에서 생략한 부분은 <code>...</code>로 표시하였다.</p>
+</header>
+<section id="s1" aria-labelledby="s1-h"><h2 id="s1-h"><span class="sec-n">1</span><span class="sec-t">leanonia 소개</span></h2><p>leanonia는 Lean을 처음 사용하는 지식 그래프 엔지니어를 위한, 증명이 포함된 온톨로지 라이브러리이다. 온톨로지의 클래스, 속성, 규칙은 Lean의 일반 열거형과 정의로 한 번 작성한다. 이 스키마 하나에서 RDF, JSON-LD, CSVW 데이터의 검사기와 SHACL 내보내기가 생성된다.</p><p>라이브러리의 Lean 증명은 검사기가 위반을 보고하는 경우와 내보낸 SHACL shape가 위반을 보고하는 경우가 정확히 같음을 보인다. 스키마에서 클래스나 속성의 이름에 오기가 있으면 <code>lake build</code>가 실패한다.</p><p>현재 버전은 0.1.0이다. 0.x 버전 사이에서는 API가 변경될 수 있으며, 모든 변경은 <a href="../../CHANGELOG.md">CHANGELOG.md</a>에 기록된다.</p><figure class="fig" id="f-structure"><div class="fig-scroll" style="--minw:780px"><svg class="sv" viewBox="0 0 1034 368" style="max-width:1034px" role="img" aria-labelledby="f-structure-t f-structure-d" xmlns="http://www.w3.org/2000/svg"><title id="f-structure-t">하나의 스키마에서 실행 파일과 명령 일곱 개가 생성되는 구조</title><desc id="f-structure-d">스키마 파일은 lake build로 컴파일된다. 이름 오기나 누락된 match 경우가 있으면 빌드가 실패한다. Leanonia.cli가 실행 파일을 구성하고, 실행 파일은 vocab, check, classify, quads, shacl, run, query 명령을 가진다. 일치 정리 shacl_agreement는 check와 shacl이 같은 위반을 판정함을 보인다.</desc><defs><marker id="ah-f-structure" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="136" width="170" height="96" rx="8" class="box"/><rect x="16" y="144" width="4" height="80" rx="2" class="acc-ink"/><text x="32" y="162" class="b">스키마</text><text x="32" y="183" class="mono sub">Lab.lean</text><text x="32" y="204" class="sub">클래스, 속성, 규칙</text><path d="M186,184 H222" class="edge" marker-end="url(#ah-f-structure)"/><rect x="222" y="136" width="156" height="96" rx="8" class="box"/><text x="238" y="162" class="b mono">lake build</text><text x="238" y="183" class="sub">스키마를 컴파일</text><text x="238" y="204" class="sub">이름 오기를 검출</text><path d="M300,232 V270" class="edge" marker-end="url(#ah-f-structure)"/><rect x="206" y="270" width="188" height="76" rx="8" class="box box-crit"/><circle cx="228" cy="298" r="9" class="ic-crit"/><path d="M224.4,294.4 l7.2,7.2 M231.6,294.4 l-7.2,7.2" class="ic-mark"/><text x="246" y="303" class="b">빌드 실패</text><text x="222" y="330" class="sub">오기, 누락된 match 경우</text><path d="M378,184 H492" class="edge" marker-end="url(#ah-f-structure)"/><text x="435" y="172" class="mono sub" text-anchor="middle">Leanonia.cli</text><rect x="492" y="136" width="162" height="96" rx="8" class="box"/><text x="508" y="162" class="b">실행 파일</text><text x="508" y="183" class="mono sub">lab, plant,</text><text x="508" y="204" class="mono sub">library, caffeine</text><path d="M654,184 C679,184 679,38 704,38" class="edge" marker-end="url(#ah-f-structure)"/><rect x="704" y="22" width="176" height="32" rx="6" class="box"/><text x="718" y="43" class="mono b">vocab</text><text x="868" y="43" class="sub" text-anchor="end">어휘 목록</text><path d="M654,184 C679,184 679,85 704,85" class="edge" marker-end="url(#ah-f-structure)"/><rect x="704" y="69" width="176" height="32" rx="6" class="box box-c1"/><rect x="704" y="75" width="4" height="20" rx="2" class="acc-c1"/><text x="718" y="90" class="mono b">check</text><text x="868" y="90" class="sub" text-anchor="end">검사</text><path d="M654,184 C679,184 679,132 704,132" class="edge" marker-end="url(#ah-f-structure)"/><rect x="704" y="116" width="176" height="32" rx="6" class="box"/><text x="718" y="137" class="mono b">classify</text><text x="868" y="137" class="sub" text-anchor="end">분류</text><path d="M654,184 C679,184 679,179 704,179" class="edge" marker-end="url(#ah-f-structure)"/><rect x="704" y="163" width="176" height="32" rx="6" class="box"/><text x="718" y="184" class="mono b">quads</text><text x="868" y="184" class="sub" text-anchor="end">쿼드 출력</text><path d="M654,184 C679,184 679,226 704,226" class="edge" marker-end="url(#ah-f-structure)"/><rect x="704" y="210" width="176" height="32" rx="6" class="box box-c2"/><rect x="704" y="216" width="4" height="20" rx="2" class="acc-c2"/><text x="718" y="231" class="mono b">shacl</text><text x="868" y="231" class="sub" text-anchor="end">SHACL 내보내기</text><path d="M654,184 C679,184 679,273 704,273" class="edge" marker-end="url(#ah-f-structure)"/><rect x="704" y="257" width="176" height="32" rx="6" class="box"/><text x="718" y="278" class="mono b">run</text><text x="868" y="278" class="sub" text-anchor="end">사건 단계</text><path d="M654,184 C679,184 679,320 704,320" class="edge" marker-end="url(#ah-f-structure)"/><rect x="704" y="304" width="176" height="32" rx="6" class="box"/><text x="718" y="325" class="mono b">query</text><text x="868" y="325" class="sub" text-anchor="end">질의</text><path d="M886,85 h14 V226 h-14" class="bracket"/><text x="910" y="137" class="b">일치 정리</text><text x="910" y="157" class="mono sub">shacl_agreement</text><text x="910" y="177" class="sub">같은 위반을 판정</text></svg></div><p class="scroll-hint">가로로 스크롤하면 그림 전체를 볼 수 있다.</p><figcaption><span class="fig-n">그림 1.</span> 하나의 스키마에서 생성되는 실행 파일과 명령. 오기는 빌드에서 검출되고, 일치 정리는 <code>check</code>와 SHACL 내보내기의 판정을 연결한다.</figcaption></figure><p>스키마에서 생성되는 결과는 어휘 목록, 파생 규칙, 가져오기의 어휘 대응, 검사기, 분류, 액션의 제출 조건, SHACL 내보내기이다. 사용자 프로젝트의 실행 파일은 <code>Leanonia.cli</code>를 통해 이 결과를 명령 일곱 개로 제공한다. 이 가운데 <code>quads</code>는 스키마를 사용하지 않고 가져온 쿼드를 출력한다.</p><p>데이터는 다음 순서로 처리된다.</p><ol><li>가져오기. 파일의 확장자가 형식을 정한다. 가져오기는 명령의 모든 파일을 읽은 뒤 쿼드로 변환한다. 경고는 표준 오류에 출력되고, 구문 오류는 명령을 종료 코드 2로 중단한다.</li><li>데이터셋 구성. <code>Records.build</code>가 모든 IRI에 정수 번호를 부여하고, 맥락마다 그래프 하나를 저장한다.</li><li>현재 상태의 계산. <code>Dataset.view</code>가 사건과 사건의 상태에서 현재 상태를 계산한다.</li><li>검사. <code>check</code>가 현재 상태를 판정하고 표 또는 JSON 보고서를 출력한다. 종료 코드는 위반의 유무로 정해진다.</li></ol><figure class="fig" id="f-dataflow"><div class="fig-scroll" style="--minw:780px"><svg class="sv" viewBox="0 0 1000 392" style="max-width:1000px" role="img" aria-labelledby="f-dataflow-t f-dataflow-d" xmlns="http://www.w3.org/2000/svg"><title id="f-dataflow-t">파일에서 종료 코드까지 데이터가 처리되는 순서</title><desc id="f-dataflow-d">여섯 형식의 파일을 가져오기가 모두 읽고 쿼드로 변환한다. 경고는 표준 오류에 출력되고, 구문 오류는 종료 코드 2로 명령을 중단한다. 쿼드의 IRI에 정수 번호를 부여하고 맥락마다 그래프를 저장한다. 현재 상태를 계산한 뒤 check가 규칙을 판정하고, 표 또는 JSON 보고서와 종료 코드 0 또는 1을 출력한다.</desc><defs><marker id="ah-f-dataflow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="18" width="200" height="26" rx="5" class="box"/><text x="28" y="36" class="sm">N-Triples</text><text x="206" y="36" class="mono sub" text-anchor="end">.nt</text><path d="M216,31 C240,31 240,118 262,118" class="edge" marker-end="url(#ah-f-dataflow)"/><rect x="16" y="52" width="200" height="26" rx="5" class="box"/><text x="28" y="70" class="sm">N-Quads</text><text x="206" y="70" class="mono sub" text-anchor="end">.nq</text><path d="M216,65 C240,65 240,118 262,118" class="edge" marker-end="url(#ah-f-dataflow)"/><rect x="16" y="86" width="200" height="26" rx="5" class="box"/><text x="28" y="104" class="sm">Turtle</text><text x="206" y="104" class="mono sub" text-anchor="end">.ttl</text><path d="M216,99 C240,99 240,118 262,118" class="edge" marker-end="url(#ah-f-dataflow)"/><rect x="16" y="120" width="200" height="26" rx="5" class="box"/><text x="28" y="138" class="sm">TriG</text><text x="206" y="138" class="mono sub" text-anchor="end">.trig</text><path d="M216,133 C240,133 240,118 262,118" class="edge" marker-end="url(#ah-f-dataflow)"/><rect x="16" y="154" width="200" height="26" rx="5" class="box"/><text x="28" y="172" class="sm">JSON-LD</text><text x="206" y="172" class="mono sub" text-anchor="end">.jsonld, .json</text><path d="M216,167 C240,167 240,118 262,118" class="edge" marker-end="url(#ah-f-dataflow)"/><rect x="16" y="188" width="200" height="26" rx="5" class="box"/><text x="28" y="206" class="sm">CSVW</text><text x="206" y="206" class="mono sub" text-anchor="end">.csv</text><path d="M216,201 C240,201 240,118 262,118" class="edge" marker-end="url(#ah-f-dataflow)"/><rect x="262" y="84" width="150" height="68" rx="8" class="box"/><text x="278" y="110" class="b">가져오기</text><text x="278" y="131" class="sub">파일을 모두 읽고 변환</text><path d="M412,108 C432,108 432,34 456,34" class="edge" marker-end="url(#ah-f-dataflow)"/><rect x="456" y="10" width="214" height="48" rx="6" class="box box-warn"/><circle cx="476" cy="34" r="9" class="ic-warn"/><path d="M476,29 v5.4 l3.8,2.6" class="ic-mark-dark"/><text x="494" y="39" class="sm">경고: 표준 오류에 출력</text><path d="M412,128 C432,128 432,202 456,202" class="edge" marker-end="url(#ah-f-dataflow)"/><rect x="456" y="178" width="214" height="48" rx="6" class="box box-crit"/><circle cx="476" cy="202" r="9" class="ic-crit"/><path d="M472.4,198.4 l7.2,7.2 M479.6,198.4 l-7.2,7.2" class="ic-mark"/><text x="494" y="207" class="sm">구문 오류: 종료 코드 2</text><path d="M412,118 H716" class="edge" marker-end="url(#ah-f-dataflow)"/><rect x="716" y="84" width="150" height="68" rx="8" class="box"/><text x="732" y="110" class="b">쿼드</text><text x="732" y="131" class="sub">중복 제거</text><path d="M791,152 V256 H86 V290" class="edge" marker-end="url(#ah-f-dataflow)"/><rect x="16" y="290" width="140" height="86" rx="8" class="box"/><text x="32" y="316" class="b">번호 부여</text><text x="32" y="337" class="sub">IRI를 정수로</text><path d="M156,333 H180" class="edge" marker-end="url(#ah-f-dataflow)"/><rect x="180" y="290" width="140" height="86" rx="8" class="box"/><text x="196" y="316" class="b">맥락별 그래프</text><text x="196" y="337" class="sub">기본, 관점</text><path d="M320,333 H344" class="edge" marker-end="url(#ah-f-dataflow)"/><rect x="344" y="290" width="140" height="86" rx="8" class="box"/><text x="360" y="316" class="b">현재 상태</text><text x="360" y="337" class="mono sub">Dataset.view</text><path d="M484,333 H508" class="edge" marker-end="url(#ah-f-dataflow)"/><rect x="508" y="290" width="140" height="86" rx="8" class="box"/><rect x="508" y="298" width="4" height="70" rx="2" class="acc-c1"/><text x="524" y="316" class="b mono">check</text><text x="524" y="337" class="sub">규칙 판정</text><path d="M648,333 H672" class="edge" marker-end="url(#ah-f-dataflow)"/><rect x="672" y="290" width="140" height="86" rx="8" class="box"/><rect x="672" y="298" width="4" height="70" rx="2" class="acc-c1"/><text x="688" y="316" class="b">보고서</text><text x="688" y="337" class="sub">표 또는 JSON</text><path d="M812,333 H836" class="edge" marker-end="url(#ah-f-dataflow)"/><rect x="836" y="290" width="140" height="86" rx="8" class="box"/><rect x="836" y="298" width="4" height="70" rx="2" class="acc-c1"/><text x="852" y="316" class="b">종료 코드</text><text x="852" y="337" class="sub">0 위반 없음</text><text x="852" y="358" class="sub">1 위반 있음</text></svg></div><p class="scroll-hint">가로로 스크롤하면 그림 전체를 볼 수 있다.</p><figcaption><span class="fig-n">그림 2.</span> 데이터의 흐름. 가져오기의 경고와 구문 오류는 보고서와 별도로 처리된다.</figcaption></figure></section><section id="s2" aria-labelledby="s2-h"><h2 id="s2-h"><span class="sec-n">2</span><span class="sec-t">설치</span></h2><p>필요한 도구는 다음과 같다.</p><ul><li>elan. Lean 도구 체인 관리자이며, <code>lean-toolchain</code>을 읽고 프로젝트가 지정한 Lean 버전을 설치한다.</li><li>Lean 4.36.0과 그 빌드 도구 Lake. elan이 두 도구를 설치한다.</li></ul><p>leanonia는 Lean 핵심 라이브러리에만 의존하며, Mathlib과 Batteries를 사용하지 않는다. 라이브러리를 사용할 때는 Python이 필요하지 않다. Python은 평가 하네스를 실행할 때만 사용한다(14절).</p><p>자기 Lake 프로젝트에서 leanonia를 사용하려면 <code>lakefile.toml</code>에 다음 블록을 추가한다.</p><div class="code" data-kind="src"><div class="code-head"><span class="code-l">TOML</span></div><pre><code>[[require]]
+name = &quot;leanonia&quot;
+git = &quot;https://github.com/ontology-uckang/leanonia&quot;
+rev = &quot;v0.1.0&quot;</code></pre></div><p>leanonia를 로컬에 복제하였으면 <code>git</code>과 <code>rev</code> 대신 경로를 사용한다. 경로는 프로젝트 폴더를 기준으로 한 상대 경로이다.</p><div class="code" data-kind="src"><div class="code-head"><span class="code-l">TOML</span></div><pre><code>[[require]]
+name = &quot;leanonia&quot;
+path = &quot;../leanonia&quot;</code></pre></div><p>프로젝트의 <code>lean-toolchain</code>은 leanonia와 같은 버전인 <code>leanprover/lean4:v4.36.0</code>을 포함해야 한다. Lean은 다른 버전의 Lean이 컴파일한 파일을 읽지 않는다.</p><p>프로젝트에서 <code>lake build</code>를 실행하면 Lake가 leanonia를 내려받아 <code>.lake/packages/leanonia</code>에 저장하고, 프로젝트가 <code>import</code>하는 부분을 컴파일한다. 개발 컴퓨터(24 스레드)에서 Git 의존성을 가진 작은 프로젝트의 첫 빌드에는 18 s가 소요되었다. 이후의 빌드는 변경한 파일만 컴파일한다.</p></section><section id="s3" aria-labelledby="s3-h"><h2 id="s3-h"><span class="sec-n">3</span><span class="sec-t">예제 실행</span></h2><p>저장소를 복제하고 전체를 빌드한다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">명령</span></div><pre><code>git clone https://github.com/ontology-uckang/leanonia
+cd leanonia
+lake build</code></pre></div><p>처음부터 실행한 <code>lake build</code>는 라이브러리, 시험, 예제 실행 파일 세 개를 컴파일한다. 개발 컴퓨터에서 22 s가 소요되었다.</p><div class="table-wrap"><table><thead><tr><th>실행 파일</th><th>폴더</th><th>내용</th></tr></thead><tbody><tr><td><code class="nw">plant</code></td><td><code class="nw">examples/plant/</code></td><td>기본 맥락과 관점 세 개(정비, 품질, 안전)에 기록한 설비 이상, 대응 규칙 두 개, 정의식 분류</td></tr><tr><td><code class="nw">library</code></td><td><code class="nw">examples/library/</code></td><td>관계 개체인 대출과 예약, 공유된 미정 자리를 채우는 사건, 대출 한도가 있는 액션</td></tr><tr><td><code class="nw">caffeine</code></td><td><code class="nw">examples/caffeine/</code></td><td>UO 단위의 수량을 가진 카페인 HPLC 분석 데이터</td></tr></tbody></table></div><p>각 실행 파일은 파일을 지정하지 않으면 자기 Lean 데이터를 검사하고, 파일을 지정하면 그 파일을 검사한다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe plant check examples/plant/line3.trig
+read: 40 quads, 4 contexts (default, maintenance, quality, safety)
+checked: 6 entities in 4 contexts (default, maintenance, quality, safety)
+violations: 1
+  context  entity         rule                           detail
+  -        ex:anomaly_80  binding(DefectCause ~ Hazard)  Hazard in safety but no DefectCause in quality (when temperature &gt;= 80.0 DEG_C)
+pending: 0
+unknown vocabulary: 0</code></pre></div><p>보고서에 위반이 있으므로 종료 코드는 1이다. 맥락 열의 <code>-</code>는 두 관점에 걸친 규칙인 대응 규칙의 행을 의미한다.</p><p><code>run</code> 명령은 액션과 사건 단계를 메모리의 데이터에 적용하고 변경된 내용을 보고한다. 결과는 저장하지 않는다. 전체 출력은 9절에 있다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe library run checkout event=ex:ev_checkout_3 loan=ex:loan_3 member=ex:alice item=ex:book_2 due=2026-05-01 --then commit ex:ev_checkout_3
+step 1: checkout event=ex:ev_checkout_3 loan=ex:loan_3 member=ex:alice item=ex:book_2 due=2026-05-01
+result: accepted
+...
+step 2: commit ex:ev_checkout_3
+result: accepted
+...
+changes: 4
+  context  entity     slot      before  after
+  default  ex:loan_3  type      -       lib:Loan
+  default  ex:loan_3  item      -       ex:book_2
+  default  ex:loan_3  borrower  -       ex:alice
+  default  ex:loan_3  dueDate   -       2026-05-01
+run: accepted, 2 steps</code></pre></div><p><code>query</code> 명령은 실행 파일이 정의한 질의의 행을 CSV로 출력한다. plant의 질의 <code>equipment-units</code>는 <code>partOf</code> 경로를 한 번 이상 반복하여 도달하는 단위를 조회한다. 따라서 <code>press_1</code>은 <code>line_3</code>의 일부이고, <code>line_3</code>을 통해 <code>site_1</code>의 일부이다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe plant query equipment-units
+equipment,unit,label
+http://example.org/plant/data#line_3,http://example.org/plant/data#site_1,&quot;Site 1&quot;
+http://example.org/plant/data#press_1,http://example.org/plant/data#line_3,&quot;Line 3&quot;
+http://example.org/plant/data#press_1,http://example.org/plant/data#site_1,&quot;Site 1&quot;</code></pre></div><p>CSV는 IRI를 전체 형태로 기록하고, 레이블과 문자열은 큰따옴표 안에, 수는 따옴표 없이 기록한다. 수량은 수 뒤에 단위 IRI를 기록한다.</p><p>다른 명령도 모든 실행 파일에서 같은 방식으로 사용한다. 다음은 영문 README가 제시한 세 명령의 출력이다. 세 명령의 종료 코드는 모두 0이다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe plant classify
+classified: 6 entities in 4 contexts (default, maintenance, quality, safety)
+memberships: 1
+  context  class               entity      basis
+  default  AnomalousEquipment  ex:press_1  definition(AnomalousEquipment)
+$ lake exe plant shacl out --view examples/plant/line3.trig
+wrote out\default.shapes.ttl
+wrote out\maintenance.shapes.ttl
+wrote out\quality.shapes.ttl
+wrote out\safety.shapes.ttl
+wrote out\default.view.nt
+wrote out\maintenance.view.nt
+wrote out\quality.view.nt
+wrote out\safety.view.nt
+$ lake exe library query current-loans
+loan,name,title,due
+http://example.org/library/data#loan_2,&quot;Bob&quot;,&quot;Dune&quot;,2026-04-01</code></pre></div><h3 id="s3-1">예제 데이터의 크기</h3><p>다음 표는 각 예제의 데이터 파일을 <code>check</code>로 검사한 출력의 수치이다. 쿼드 수는 <code>read:</code> 줄의 값이고, 개체 수와 맥락 수는 <code>checked:</code> 줄의 값이다. 맥락 수는 온톨로지의 모든 맥락을 센다. 4절의 첫 사용 프로젝트 <code>lab</code>도 함께 비교한다.</p><div class="table-wrap"><table><thead><tr><th>실행 파일</th><th>파일</th><th>쿼드</th><th>개체</th><th>맥락</th></tr></thead><tbody><tr><td><code class="nw">plant</code></td><td><code class="nw">examples/plant/line3.trig</code></td><td>40</td><td>6</td><td>4</td></tr><tr><td><code class="nw">library</code></td><td><code class="nw">examples/library/library.ttl</code></td><td>41</td><td>6</td><td>1</td></tr><tr><td><code class="nw">caffeine</code></td><td><code class="nw">examples/caffeine/caffeine.ttl</code></td><td>236</td><td>42</td><td>1</td></tr><tr><td><code class="nw">lab</code></td><td><code class="nw">evals/cases/consumer/data.trig</code></td><td>18</td><td>3</td><td>2</td></tr></tbody></table></div><p><code>plant</code>, <code>library</code>, <code>caffeine</code>의 JSON-LD 파일(<code>line3.jsonld</code>, <code>library.jsonld</code>, <code>caffeine.jsonld</code>)도 같은 수의 쿼드와 개체를 출력한다. <code>library</code>와 <code>caffeine</code>의 출력은 다음과 같다. 두 명령의 종료 코드는 0이다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe library check examples/library/library.ttl
+read: 41 quads, 1 context (default)
+checked: 6 entities in 1 context (default)
+violations: 0
+pending: 0
+unknown vocabulary: 0
+$ lake exe caffeine check examples/caffeine/caffeine.ttl
+read: 236 quads, 1 context (default)
+checked: 42 entities in 1 context (default)
+violations: 0
+pending: 0
+unknown vocabulary: 9
+  context  iri                                                       used as    uses  first entity
+  default  http://www.w3.org/2000/01/rdf-schema#comment              predicate  7     https://example.org/caffeine-kg/d_massfrac_decaf
+...</code></pre></div><p><code>caffeine.ttl</code>은 스키마에 없는 술어 9개를 사용하며, 이 술어들은 알 수 없는 어휘로 보고된다. 알 수 없는 어휘는 종료 코드를 변경하지 않는다(5절).</p><figure class="fig" id="f-sizes"><div class="smallmult"><div class="sm"><div class="sm-title">쿼드 수</div><svg class="sv" viewBox="0 0 300 166" style="max-width:300px" role="img" aria-labelledby="f-sizes-quads-t f-sizes-quads-d" xmlns="http://www.w3.org/2000/svg"><title id="f-sizes-quads-t">예제별 쿼드 수</title><desc id="f-sizes-quads-d">plant 40, library 41, caffeine 236, lab 18.</desc><defs><marker id="ah-f-sizes-quads" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><path d="M78,6 V158" class="axis"/><text x="68" y="27.5" class="mono sub" text-anchor="end">plant</text><path d="M78,14 h24.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-24.5 z" class="bar mark" tabindex="0" data-tip="40|plant 쿼드 수"/><text x="113.47457627118644" y="28" class="val">40</text><text x="68" y="65.5" class="mono sub" text-anchor="end">library</text><path d="M78,52 h25.2 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-25.2 z" class="bar mark" tabindex="0" data-tip="41|library 쿼드 수"/><text x="114.1864406779661" y="66" class="val">41</text><text x="68" y="103.5" class="mono sub" text-anchor="end">caffeine</text><path d="M78,90 h164.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-164.0 z" class="bar mark" tabindex="0" data-tip="236|caffeine 쿼드 수"/><text x="253.0" y="104" class="val">236</text><text x="68" y="141.5" class="mono sub" text-anchor="end">lab</text><path d="M78,128 h8.8 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-8.8 z" class="bar mark" tabindex="0" data-tip="18|lab 쿼드 수"/><text x="97.8135593220339" y="142" class="val">18</text></svg></div><div class="sm"><div class="sm-title">개체 수</div><svg class="sv" viewBox="0 0 300 166" style="max-width:300px" role="img" aria-labelledby="f-sizes-entities-t f-sizes-entities-d" xmlns="http://www.w3.org/2000/svg"><title id="f-sizes-entities-t">예제별 개체 수</title><desc id="f-sizes-entities-d">plant 6, library 6, caffeine 42, lab 3.</desc><defs><marker id="ah-f-sizes-entities" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><path d="M78,6 V158" class="axis"/><text x="68" y="27.5" class="mono sub" text-anchor="end">plant</text><path d="M78,14 h20.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-20.0 z" class="bar mark" tabindex="0" data-tip="6|plant 개체 수"/><text x="109.0" y="28" class="val">6</text><text x="68" y="65.5" class="mono sub" text-anchor="end">library</text><path d="M78,52 h20.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-20.0 z" class="bar mark" tabindex="0" data-tip="6|library 개체 수"/><text x="109.0" y="66" class="val">6</text><text x="68" y="103.5" class="mono sub" text-anchor="end">caffeine</text><path d="M78,90 h164.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-164.0 z" class="bar mark" tabindex="0" data-tip="42|caffeine 개체 수"/><text x="253.0" y="104" class="val">42</text><text x="68" y="141.5" class="mono sub" text-anchor="end">lab</text><path d="M78,128 h8.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-8.0 z" class="bar mark" tabindex="0" data-tip="3|lab 개체 수"/><text x="97.0" y="142" class="val">3</text></svg></div><div class="sm"><div class="sm-title">맥락 수</div><svg class="sv" viewBox="0 0 300 166" style="max-width:300px" role="img" aria-labelledby="f-sizes-contexts-t f-sizes-contexts-d" xmlns="http://www.w3.org/2000/svg"><title id="f-sizes-contexts-t">예제별 맥락 수</title><desc id="f-sizes-contexts-d">plant 4, library 1, caffeine 1, lab 2.</desc><defs><marker id="ah-f-sizes-contexts" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><path d="M78,6 V158" class="axis"/><text x="68" y="27.5" class="mono sub" text-anchor="end">plant</text><path d="M78,14 h164.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-164.0 z" class="bar mark" tabindex="0" data-tip="4|plant 맥락 수"/><text x="253.0" y="28" class="val">4</text><text x="68" y="65.5" class="mono sub" text-anchor="end">library</text><path d="M78,52 h38.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-38.0 z" class="bar mark" tabindex="0" data-tip="1|library 맥락 수"/><text x="127.0" y="66" class="val">1</text><text x="68" y="103.5" class="mono sub" text-anchor="end">caffeine</text><path d="M78,90 h38.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-38.0 z" class="bar mark" tabindex="0" data-tip="1|caffeine 맥락 수"/><text x="127.0" y="104" class="val">1</text><text x="68" y="141.5" class="mono sub" text-anchor="end">lab</text><path d="M78,128 h80.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-80.0 z" class="bar mark" tabindex="0" data-tip="2|lab 맥락 수"/><text x="169.0" y="142" class="val">2</text></svg></div></div><p class="source">자료: 각 파일에 대한 <code>check</code> 출력의 <code>read:</code> 줄과 <code>checked:</code> 줄, 2026-12-15 실행. 패널마다 축의 범위가 다르며, 막대 끝의 수가 값이다.</p><div class="tableview"><table><thead><tr><th>실행 파일</th><th>파일</th><th class="n">쿼드</th><th class="n">개체</th><th class="n">맥락</th></tr></thead><tbody><tr><td><code>plant</code></td><td><code>examples/plant/line3.trig</code></td><td class="n">40</td><td class="n">6</td><td class="n">4</td></tr><tr><td><code>library</code></td><td><code>examples/library/library.ttl</code></td><td class="n">41</td><td class="n">6</td><td class="n">1</td></tr><tr><td><code>caffeine</code></td><td><code>examples/caffeine/caffeine.ttl</code></td><td class="n">236</td><td class="n">42</td><td class="n">1</td></tr><tr><td><code>lab</code></td><td><code>evals/cases/consumer/data.trig</code></td><td class="n">18</td><td class="n">3</td><td class="n">2</td></tr></tbody></table></div><figcaption><span class="fig-n">그림 3.</span> 예제 데이터의 크기. 측정값마다 별도의 패널로 나타낸다.</figcaption></figure></section><section id="s4" aria-labelledby="s4-h"><h2 id="s4-h"><span class="sec-n">4</span><span class="sec-t">첫 사용</span></h2><p>이 절은 관점 <code>chem</code> 하나를 가진 프로젝트 <code>lab</code>을 작성하고, 이 프로젝트로 TriG 파일을 검사한다. 같은 프로젝트를 경로 의존성으로 작성한 것이 시험 사례 <code>evals/cases/consumer/</code>이며, 평가 하네스가 이 프로젝트를 빌드하고 실행한다.</p><figure class="fig" id="f-steps"><div class="viz" role="img" aria-labelledby="f-steps-t f-steps-d"><span class="vh" id="f-steps-t">첫 사용의 7단계</span><span class="vh" id="f-steps-d">1단계는 lake new로 프로젝트를 생성하고, 2단계는 lakefile.toml에 leanonia를 추가한다. 3단계는 Lab.lean에 스키마를 작성하고, 4단계는 lake build로 빌드한다. 4단계에서 오류가 있으면 3단계에서 수정한다. 5단계는 Main.lean에 main 함수를 작성하고, 6단계는 data.trig를 작성하며, 7단계는 check로 데이터를 검사한다.</span><ol class="stepper"><li><span class="step-n">1</span><span class="step-t">프로젝트 생성</span><code>lake new</code></li><li><span class="step-n">2</span><span class="step-t">leanonia 추가</span><code>lakefile.toml</code></li><li><span class="step-n">3</span><span class="step-t">스키마 작성</span><code>Lab.lean</code></li><li><span class="step-n">4</span><span class="step-t">빌드와 오류 확인</span><code>lake build</code><span class="step-note">오류가 있으면 3단계에서 수정</span></li><li><span class="step-n">5</span><span class="step-t">main 함수</span><code>Main.lean</code></li><li><span class="step-n">6</span><span class="step-t">데이터 작성</span><code>data.trig</code></li><li><span class="step-n">7</span><span class="step-t">데이터 검사</span><code>check</code></li></ol></div><figcaption><span class="fig-n">그림 4.</span> 첫 사용의 7단계. 각 단계 아래는 그 단계가 작성하는 파일이나 실행하는 명령이다.</figcaption></figure><figure class="fig" id="f-tree"><div class="fig-scroll" style="--minw:560px"><svg class="sv" viewBox="0 0 640 314" style="max-width:640px" role="img" aria-labelledby="f-tree-t f-tree-d" xmlns="http://www.w3.org/2000/svg"><title id="f-tree-t">첫 사용 프로젝트 lab의 파일 구조</title><desc id="f-tree-d">lab 폴더는 lakefile.toml(2단계), lean-toolchain(1단계에서 확인), Lab.lean(3단계), Main.lean(5단계), data.trig(6단계)를 가진다. lake build가 작성하는 .lake 폴더의 packages/leanonia에 Lake가 내려받은 leanonia가 있다.</desc><defs><marker id="ah-f-tree" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><text x="30" y="34" class="mono b">lab/</text><path d="M38,42 V65 H58" class="tree"/><text x="64" y="70" class="mono">lakefile.toml</text><circle cx="330" cy="65" r="10" class="numdot"/><text x="330" y="69.3" class="numtx" text-anchor="middle">2</text><text x="352" y="70" class="sub">leanonia와 라이브러리 Lab을 선언</text><path d="M38,78 V101 H58" class="tree"/><text x="64" y="106" class="mono">lean-toolchain</text><circle cx="330" cy="101" r="10" class="numdot"/><text x="330" y="105.3" class="numtx" text-anchor="middle">1</text><text x="352" y="106" class="mono sub">leanprover/lean4:v4.36.0</text><path d="M38,114 V137 H58" class="tree"/><text x="64" y="142" class="mono">Lab.lean</text><circle cx="330" cy="137" r="10" class="numdot"/><text x="330" y="141.3" class="numtx" text-anchor="middle">3</text><text x="352" y="142" class="sub">스키마</text><path d="M38,150 V173 H58" class="tree"/><text x="64" y="178" class="mono">Main.lean</text><circle cx="330" cy="173" r="10" class="numdot"/><text x="330" y="177.3" class="numtx" text-anchor="middle">5</text><text x="352" y="178" class="sub">main 함수</text><path d="M38,186 V209 H58" class="tree"/><text x="64" y="214" class="mono">data.trig</text><circle cx="330" cy="209" r="10" class="numdot"/><text x="330" y="213.3" class="numtx" text-anchor="middle">6</text><text x="352" y="214" class="sub">검사할 데이터</text><path d="M38,222 V245 H58" class="tree"/><text x="64" y="250" class="mono b">.lake/</text><text x="352" y="250" class="sub">lake build가 작성</text><path d="M72,258 V281 H92" class="tree"/><text x="98" y="286" class="mono">packages/leanonia</text><text x="352" y="286" class="sub">Lake가 내려받은 leanonia</text></svg></div><p class="scroll-hint">가로로 스크롤하면 그림 전체를 볼 수 있다.</p><figcaption><span class="fig-n">그림 5.</span> 첫 사용 프로젝트 <code>lab</code>의 파일 구조. 원 안의 수는 파일을 작성하거나 확인하는 단계이다. <code>.lake/packages/leanonia</code>는 Git 의존성을 사용할 때의 위치이다.</figcaption></figure><h3 id="s4-1">1단계. Lake 프로젝트 생성</h3><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">명령</span></div><pre><code>lake new lab exe.toml
+cd lab</code></pre></div><p>Lake는 <code>lakefile.toml</code>, <code>lean-toolchain</code>, <code>Main.lean</code>을 작성한다. <code>lean-toolchain</code>을 열어 <code>leanprover/lean4:v4.36.0</code>이 기록되어 있는지 확인한다.</p><h3 id="s4-2">2단계. leanonia 추가</h3><p><code>lakefile.toml</code>을 다음 내용으로 바꾼다. 이 파일은 leanonia와 스키마를 위한 라이브러리 <code>Lab</code>을 추가한다.</p><div class="code" data-kind="src"><div class="code-head"><span class="code-l">TOML</span></div><pre><code>name = &quot;lab&quot;
+version = &quot;0.1.0&quot;
+defaultTargets = [&quot;lab&quot;]
+
+[[require]]
+name = &quot;leanonia&quot;
+git = &quot;https://github.com/ontology-uckang/leanonia&quot;
+rev = &quot;v0.1.0&quot;
+
+[[lean_lib]]
+name = &quot;Lab&quot;
+
+[[lean_exe]]
+name = &quot;lab&quot;
+root = &quot;Main&quot;</code></pre></div><p>시험 사례의 <code>evals/cases/consumer/lakefile.toml</code>은 <code>git</code>과 <code>rev</code> 대신 <code>path = &quot;../../..&quot;</code>를 사용하며, 나머지 내용은 같다.</p><h3 id="s4-3">3단계. 스키마 작성</h3><p><code>Lab.lean</code>에 스키마를 작성한다. 기본 맥락과 관점 세 개를 가진 <code>examples/plant/Plant.lean</code>의 사본에서 시작하여, 기본 맥락과 관점 하나를 유지하고 클래스와 속성의 이름을 변경한다.</p><div class="code" data-kind="src" data-src="evals/cases/consumer/Lab.lean"><div class="code-head"><span class="code-l">Lab.lean</span></div><pre><code>import Leanonia
+
+namespace Lab
+open Leanonia
+
+def lab (s : String) : IRI := ⟨&quot;http://example.org/lab#&quot; ++ s⟩
+def chem (s : String) : IRI := ⟨&quot;http://example.org/lab/chem#&quot; ++ s⟩
+def degC : IRI := ⟨&quot;http://qudt.org/vocab/unit/DEG_C&quot;⟩
+
+namespace Base
+
+inductive Class where
+  | run
+  deriving DecidableEq, Repr
+
+inductive Property where
+  | label | temperature
+  deriving DecidableEq, Repr
+
+abbrev schema : Schema where
+  name := &quot;default&quot;
+  shapeNamespace := &quot;http://example.org/lab/shapes/default#&quot;
+  Class := Class
+  Property := Property
+  classes := [.run]
+  properties := [.label, .temperature]
+  classIri
+    | .run =&gt; lab &quot;Run&quot;
+  propertyIri
+    | .label =&gt; lab &quot;label&quot;
+    | .temperature =&gt; lab &quot;temperature&quot;
+  range
+    | .label =&gt; .string
+    | .temperature =&gt; .quantity [degC]
+  slots
+    | .run =&gt; [.label, .temperature]
+  rules := [
+    { name := &quot;temperature-max&quot;, target := .classes [.run], path := .prop .temperature,
+      test := .each (.atMost (.quantity ⟨150.0, degC⟩)) } ]
+
+end Base
+
+namespace Chem
+
+inductive Class where
+  | reaction
+  deriving DecidableEq, Repr
+
+inductive Property where
+  | product
+  deriving DecidableEq, Repr
+
+abbrev schema : Schema where
+  name := &quot;chem&quot;
+  shapeNamespace := &quot;http://example.org/lab/shapes/chem#&quot;
+  Class := Class
+  Property := Property
+  classes := [.reaction]
+  properties := [.product]
+  classIri
+    | .reaction =&gt; chem &quot;Reaction&quot;
+  propertyIri
+    | .product =&gt; chem &quot;product&quot;
+  range
+    | .product =&gt; .string
+  slots
+    | .reaction =&gt; [.product]
+
+end Chem
+
+inductive Aspect where
+  | chem
+  deriving DecidableEq, Repr
+
+abbrev ontology : Ontology where
+  name := &quot;lab&quot;
+  base := Base.schema
+  Aspect := Aspect
+  aspects := [.chem]
+  schema
+    | .chem =&gt; Chem.schema
+  graphIri
+    | .chem =&gt; ⟨&quot;http://example.org/lab/graph/chem&quot;⟩
+  prefixes := [(&quot;lab&quot;, &quot;http://example.org/lab#&quot;), (&quot;chem&quot;, &quot;http://example.org/lab/chem#&quot;),
+    (&quot;ex&quot;, &quot;http://example.org/lab/data#&quot;)]
+
+def app : App ontology := {}
+
+end Lab</code></pre></div><p>스키마의 각 부분은 다음과 같다.</p><ul><li>맥락마다 <code>Class</code>와 <code>Property</code> 열거형이 있다.</li><li><code>classIri</code>, <code>range</code> 같은 필드는 함수이며, 생성자마다 <code>match</code>의 경우 하나로 작성한다.</li><li><code>slots</code>는 클래스의 모든 개체가 값이나 표시로 기술해야 하는 속성의 목록이다.</li><li><code>rules</code>는 사용자의 규칙을 추가한다. <code>temperature-max</code>는 <code>run</code>의 온도가 150.0 ℃ 이하여야 한다는 규칙이다.</li><li><code>chem</code> 관점은 <code>graphIri</code>가 정한 이름 있는 그래프에 진술을 저장한다.</li><li><code>prefixes</code>는 보고서가 IRI를 축약할 때 사용하는 접두어이다.</li></ul><p><a href="../api/schema.md">docs/api/schema.md</a>는 모든 필드와 규칙의 형태를 설명한다.</p><h3 id="s4-4">4단계. 빌드와 오류 메시지</h3><p><code>lake build</code>를 실행하면 빌드 과정에서 스키마가 검사된다. 다음은 <code>Lab.lean</code>의 흔한 실수 네 가지에서 Lean 4.36.0이 출력하는 메시지이다. 각 출력은 <code>evals/cases/consumer</code>의 사본에서 해당 실수를 만들고 <code>lake build</code>를 실행한 결과이며, Lake의 진행 표시는 <code>...</code>로 생략하였다. 네 경우 모두 <code>lake build</code>의 종료 코드는 1이다.</p><p><code>range</code>에서 생성자 <code>.temperature</code>를 <code>.temprature</code>로 잘못 작성한 경우:</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake build
+...
+error: Lab.lean:34:6: Unknown constant `Lab.Base.Property.temprature`
+
+Note: Inferred this name from the expected resulting type of `.temprature`:
+  Property
+...</code></pre></div><p><code>propertyIri</code>에서 <code>.temperature</code> 줄을 삭제하여 <code>match</code>의 경우가 누락된 경우:</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake build
+...
+error: Lab.lean:29:2: Missing cases:
+Property.temperature
+...</code></pre></div><p><code>properties := [.label]</code>과 같이 목록에서 생성자가 누락된 경우:</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake build
+...
+error: Lab.lean:20:23: could not synthesize default value for field &#x27;properties_complete&#x27; of &#x27;Leanonia.Schema&#x27; using tactics
+error: Lab.lean:20:23: Tactic `decide` proved that the proposition
+  Property.temperature ∈ [Property.label]
+is false
+...</code></pre></div><p><code>chem</code> 관점의 규칙이 기본 맥락의 속성을 사용한 경우(<code>path := .prop .temperature</code>):</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake build
+...
+error: Lab.lean:69:76: Unknown constant `Lab.Chem.Property.temperature`
+
+Note: Inferred this name from the expected resulting type of `.temperature`:
+  Property
+...</code></pre></div><p>오기와 다른 맥락의 속성은 <code>Unknown constant</code>, 누락된 <code>match</code>의 경우는 <code>Missing cases</code>로 보고된다. 목록에서 누락된 생성자는 <code>decide</code>가 거짓으로 판정한 명제로 보고된다. 이러한 오류가 있으면 실행 파일이 생성되지 않는다.</p><h3 id="s4-5">5단계. main 함수 작성</h3><p><code>Main.lean</code>의 내용을 다음 정의 하나로 바꾼다. 이 정의는 명령줄 인수를 leanonia에 전달한다.</p><div class="code" data-kind="src" data-src="evals/cases/consumer/Main.lean"><div class="code-head"><span class="code-l">Main.lean</span></div><pre><code>import Leanonia
+import Lab
+
+def main (args : List String) : IO UInt32 := Leanonia.cli Lab.ontology Lab.app args</code></pre></div><h3 id="s4-6">6단계. 데이터 파일 작성</h3><p>다음 데이터를 <code>data.trig</code>로 저장한다. 이 데이터에는 술어 하나의 오기 <code>lab:temprature</code>와, 사건을 기다리는 미정 자리 하나가 있다.</p><div class="code" data-kind="src" data-src="evals/cases/consumer/data.trig"><div class="code-head"><span class="code-l">data.trig</span></div><pre><code>@prefix lab:  &lt;http://example.org/lab#&gt; .
+@prefix chem: &lt;http://example.org/lab/chem#&gt; .
+@prefix qudt: &lt;http://qudt.org/schema/qudt/&gt; .
+@prefix unit: &lt;http://qudt.org/vocab/unit/&gt; .
+@prefix hrdf: &lt;http://example.org/hrdf-core#&gt; .
+@prefix ex:   &lt;http://example.org/lab/data#&gt; .
+
+ex:run_1 a lab:Run ;
+    lab:label &quot;Run 1&quot; ;
+    lab:temperature [ qudt:numericValue 65.0 ; qudt:unit unit:DEG_C ] .
+
+ex:run_2 a lab:Run ;
+    lab:label &quot;Run 2&quot; ;
+    lab:temprature [ qudt:numericValue 70.0 ; qudt:unit unit:DEG_C ] .
+
+ex:run_3 a lab:Run ;
+    lab:label &quot;Run 3&quot; ;
+    lab:temperature [ qudt:numericValue 160.0 ; qudt:unit unit:DEG_C ] .
+
+ex:product_1 a hrdf:Void .
+
+GRAPH &lt;http://example.org/lab/graph/chem&gt; {
+    ex:run_1 a chem:Reaction ;
+        chem:product ex:product_1 .
+}</code></pre></div><h3 id="s4-7">7단계. 데이터 검사</h3><p>다음 출력은 <code>evals/cases/consumer</code>에서 실행한 결과이다. 이 프로젝트는 경로 의존성을 사용하므로, Git 의존성을 사용하는 프로젝트와 빌드 작업의 수가 다를 수 있다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake build
+...
+Build completed successfully (102 jobs).
+$ lake exe lab check data.trig
+read: 18 quads, 2 contexts (default, chem)
+checked: 3 entities in 2 contexts (default, chem)
+violations: 2
+  context  entity    rule               detail
+  default  ex:run_2  slot(temperature)  slot missing without a marker
+  default  ex:run_3  temperature-max    value 160.0 DEG_C fails &lt;= 150.0 DEG_C
+pending: 1
+  context  entity    void          detail
+  chem     ex:run_1  ex:product_1  waiting for an event to fill product
+unknown vocabulary: 1
+  context  iri             used as    uses  first entity
+  default  lab:temprature  predicate  1     ex:run_2</code></pre></div><p>종료 코드는 1이다. 스키마의 오기는 빌드를 중단하지만, 데이터의 오기는 알 수 없는 어휘로 보고된다. 오기가 채우려던 자리는 누락된 자리로 보고된다. <code>--json</code>을 추가하면 같은 보고서를 JSON으로 출력하고, <code>--strict-vocabulary</code>를 추가하면 알 수 없는 어휘를 위반으로 센다. 모든 옵션은 <a href="../api/commands.md">docs/api/commands.md</a>에 있다.</p></section><section id="s5" aria-labelledby="s5-h"><h2 id="s5-h"><span class="sec-n">5</span><span class="sec-t">검사 보고서 읽기</span></h2><p><code>check</code>의 표 보고서는 다음 절을 이 순서로 가진다.</p><div class="table-wrap"><table><thead><tr><th>절</th><th>출력 조건</th><th>내용</th></tr></thead><tbody><tr><td><code class="nw">read:</code></td><td>파일을 검사할 때</td><td>중복을 제거한 쿼드 수, 쿼드가 있는 맥락, 알 수 없는 그래프가 있으면 그 수</td></tr><tr><td><code class="nw">checked:</code></td><td>항상</td><td>개체 수와 온톨로지의 모든 맥락</td></tr><tr><td><code class="nw">violations:</code></td><td>항상</td><td>위반 행의 수와 행. 열은 <code class="nw">context</code>, <code class="nw">entity</code>, <code class="nw">rule</code>, <code class="nw">detail</code>이다</td></tr><tr><td><code class="nw">pending:</code></td><td>항상</td><td>미정 자리의 수와 행. 열은 <code class="nw">context</code>, <code class="nw">entity</code>, <code class="nw">void</code>, <code class="nw">detail</code>이다</td></tr><tr><td><code>unknown vocabulary:</code></td><td>파일을 검사하고 <code class="nw">--strict-vocabulary</code>가 없을 때</td><td>알 수 없는 어휘의 수와 행. 열은 <code class="nw">context</code>, <code class="nw">iri</code>, <code>used as</code>, <code class="nw">uses</code>, <code>first entity</code>이다</td></tr></tbody></table></div><p>각 절은 행이 있을 때만 열 이름을 출력한다. 1,000 이상의 수에는 쉼표를 사용한다. IRI는 <code>Ontology.prefixes</code>의 접두어 가운데 가장 긴 것으로 축약되며(예: <code>ex:run_2</code>), 일치하는 접두어가 없으면 전체 IRI로 출력된다. <code>context</code> 열은 맥락 이름이며, 한 맥락에 속하지 않는 사건 행, 대응 규칙 행, 알 수 없는 그래프의 행은 <code>-</code>이다.</p><p>7단계의 보고서에서 각 행의 원인은 다음과 같다.</p><ol><li><code>ex:run_2</code>의 술어 <code>lab:temprature</code>는 스키마에 없는 IRI이므로 알 수 없는 어휘 절에 보고된다. 가져오기는 이 진술을 저장하지 않으므로 <code>ex:run_2</code>의 온도 자리는 표시 없이 누락되고, <code>slot(temperature)</code> 위반이 된다.</li><li><code>ex:run_3</code>의 온도 160.0 ℃는 규칙 <code>temperature-max</code>의 상한 150.0 ℃를 초과한다.</li><li><code>ex:product_1</code>은 <code>hrdf:Void</code> 타입의 미정 자리이며, <code>chem</code> 맥락에서 <code>ex:run_1</code>의 <code>product</code> 자리에 있다. 미정 자리는 위반이 아니며 미정 절에 보고된다.</li></ol><figure class="fig" id="f-annotated"><div class="viz annot" role="img" aria-labelledby="f-annot-t f-annot-d"><span class="vh" id="f-annot-t">주석을 단 검사 보고서</span><span class="vh" id="f-annot-d">위는 data.trig, 아래는 lake exe lab check data.trig의 출력이다. 1: ex:run_2의 술어 lab:temprature는 알 수 없는 어휘로 보고되고 온도 자리는 slot(temperature) 위반이다. 2: ex:run_3의 온도 160.0 ℃는 temperature-max 위반이다. 3: ex:product_1은 hrdf:Void이며 chem 맥락의 ex:run_1의 product 자리에 있으므로 미정 절에 보고된다.</span><div class="annot-grid"><div class="annot-pane"><div class="annot-h"><code>data.trig</code></div><pre><span class="row"><span class="gut"></span><span class="tx">@prefix lab:  &lt;http://example.org/lab#&gt; .</span></span><span class="row"><span class="gut"></span><span class="tx">@prefix chem: &lt;http://example.org/lab/chem#&gt; .</span></span><span class="row"><span class="gut"></span><span class="tx">@prefix qudt: &lt;http://qudt.org/schema/qudt/&gt; .</span></span><span class="row"><span class="gut"></span><span class="tx">@prefix unit: &lt;http://qudt.org/vocab/unit/&gt; .</span></span><span class="row"><span class="gut"></span><span class="tx">@prefix hrdf: &lt;http://example.org/hrdf-core#&gt; .</span></span><span class="row"><span class="gut"></span><span class="tx">@prefix ex:   &lt;http://example.org/lab/data#&gt; .</span></span><span class="row"><span class="gut"></span><span class="tx"></span></span><span class="row"><span class="gut"></span><span class="tx">ex:run_1 a lab:Run ;</span></span><span class="row"><span class="gut"></span><span class="tx">    lab:label &quot;Run 1&quot; ;</span></span><span class="row"><span class="gut"></span><span class="tx">    lab:temperature [ qudt:numericValue 65.0 ; qudt:unit unit:DEG_C ] .</span></span><span class="row"><span class="gut"></span><span class="tx"></span></span><span class="row"><span class="gut"></span><span class="tx">ex:run_2 a lab:Run ;</span></span><span class="row"><span class="gut"></span><span class="tx">    lab:label &quot;Run 2&quot; ;</span></span><span class="row hl-c"><span class="gut"><span class="bdg bdg-c">1</span></span><span class="tx">    lab:temprature [ qudt:numericValue 70.0 ; qudt:unit unit:DEG_C ] .</span></span><span class="row"><span class="gut"></span><span class="tx"></span></span><span class="row"><span class="gut"></span><span class="tx">ex:run_3 a lab:Run ;</span></span><span class="row"><span class="gut"></span><span class="tx">    lab:label &quot;Run 3&quot; ;</span></span><span class="row hl-c"><span class="gut"><span class="bdg bdg-c">2</span></span><span class="tx">    lab:temperature [ qudt:numericValue 160.0 ; qudt:unit unit:DEG_C ] .</span></span><span class="row"><span class="gut"></span><span class="tx"></span></span><span class="row hl-w"><span class="gut"><span class="bdg bdg-w">3</span></span><span class="tx">ex:product_1 a hrdf:Void .</span></span><span class="row"><span class="gut"></span><span class="tx"></span></span><span class="row"><span class="gut"></span><span class="tx">GRAPH &lt;http://example.org/lab/graph/chem&gt; {</span></span><span class="row"><span class="gut"></span><span class="tx">    ex:run_1 a chem:Reaction ;</span></span><span class="row hl-w"><span class="gut"><span class="bdg bdg-w">3</span></span><span class="tx">        chem:product ex:product_1 .</span></span><span class="row"><span class="gut"></span><span class="tx">}</span></span></pre></div><div class="annot-pane"><div class="annot-h"><code>lake exe lab check data.trig</code></div><pre><span class="row sec"><span class="gut"></span><span class="tx">read: 18 quads, 2 contexts (default, chem)</span></span><span class="row sec"><span class="gut"></span><span class="tx">checked: 3 entities in 2 contexts (default, chem)</span></span><span class="row sec"><span class="gut"></span><span class="tx">violations: 2</span></span><span class="row"><span class="gut"></span><span class="tx">  context  entity    rule               detail</span></span><span class="row hl-c"><span class="gut"><span class="bdg bdg-c">1</span></span><span class="tx">  default  ex:run_2  slot(temperature)  slot missing without a marker</span></span><span class="row hl-c"><span class="gut"><span class="bdg bdg-c">2</span></span><span class="tx">  default  ex:run_3  temperature-max    value 160.0 DEG_C fails &lt;= 150.0 DEG_C</span></span><span class="row sec"><span class="gut"></span><span class="tx">pending: 1</span></span><span class="row"><span class="gut"></span><span class="tx">  context  entity    void          detail</span></span><span class="row hl-w"><span class="gut"><span class="bdg bdg-w">3</span></span><span class="tx">  chem     ex:run_1  ex:product_1  waiting for an event to fill product</span></span><span class="row sec"><span class="gut"></span><span class="tx">unknown vocabulary: 1</span></span><span class="row"><span class="gut"></span><span class="tx">  context  iri             used as    uses  first entity</span></span><span class="row hl-i"><span class="gut"><span class="bdg bdg-c">1</span></span><span class="tx">  default  lab:temprature  predicate  1     ex:run_2</span></span></pre></div></div><ol class="annot-key"><li><span class="bdg bdg-c">1</span><span>오기 <code>lab:temprature</code>는 알 수 없는 어휘로 보고되고, <code>ex:run_2</code>의 온도 자리는 <code>slot(temperature)</code> 위반이 된다.</span></li><li><span class="bdg bdg-c">2</span><span>160.0 ℃는 <code>temperature-max</code>의 상한 150.0 ℃를 초과한다.</span></li><li><span class="bdg bdg-w">3</span><span>미정 자리 <code>ex:product_1</code>은 위반이 아니며 미정 절에 보고된다.</span></li></ol></div><figcaption><span class="fig-n">그림 6.</span> 주석을 단 검사 보고서. 같은 번호는 같은 원인을 의미하며, 위쪽 데이터의 줄이 아래쪽 보고서 행의 원인이다.</figcaption></figure><p><code>--json</code>은 같은 보고서를 JSON 객체 하나로 출력한다. 키는 다음 순서로 출력된다.</p><div class="table-wrap"><table><thead><tr><th>키</th><th>출력 조건</th><th>값</th></tr></thead><tbody><tr><td><code class="nw">read</code></td><td>파일을 검사할 때</td><td><code class="nw">quads</code>, <code class="nw">contexts</code>, <code class="nw">unknownGraphs</code>를 가진 객체</td></tr><tr><td><code class="nw">contexts</code></td><td>항상</td><td>모든 맥락의 이름</td></tr><tr><td><code class="nw">entities</code></td><td>항상</td><td>개체 수</td></tr><tr><td><code class="nw">violations</code></td><td>항상</td><td><code class="nw">context</code>, <code class="nw">entity</code>, <code class="nw">rule</code>, <code class="nw">detail</code>을 가진 객체의 배열</td></tr><tr><td><code class="nw">pending</code></td><td>항상</td><td><code class="nw">context</code>, <code class="nw">entity</code>, <code class="nw">void</code>, <code class="nw">property</code>를 가진 객체의 배열</td></tr><tr><td><code class="nw">unknown</code></td><td>파일을 검사할 때</td><td><code class="nw">context</code>, <code class="nw">iri</code>, <code class="nw">usedAs</code>, <code class="nw">uses</code>, <code class="nw">entity</code>를 가진 객체의 배열. <code class="nw">--strict-vocabulary</code>가 있으면 <code class="nw">[]</code>이다</td></tr></tbody></table></div><p><code>entity</code>, <code>void</code>, <code>property</code>, <code>iri</code>는 전체 IRI이다. <code>property</code>는 미정 자리를 가진 속성의 IRI이고, <code>unknown</code>의 <code>entity</code>는 그 IRI를 처음 사용한 개체이다. <code>detail</code>은 표 보고서와 같으며 축약된 IRI를 사용한다. 같은 데이터의 두 보고서는 다음과 같다.</p><div class="tabs"><div class="tab-panel"><p class="tab-label">표 보고서</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe lab check data.trig
+read: 18 quads, 2 contexts (default, chem)
+checked: 3 entities in 2 contexts (default, chem)
+violations: 2
+  context  entity    rule               detail
+  default  ex:run_2  slot(temperature)  slot missing without a marker
+  default  ex:run_3  temperature-max    value 160.0 DEG_C fails &lt;= 150.0 DEG_C
+pending: 1
+  context  entity    void          detail
+  chem     ex:run_1  ex:product_1  waiting for an event to fill product
+unknown vocabulary: 1
+  context  iri             used as    uses  first entity
+  default  lab:temprature  predicate  1     ex:run_2</code></pre></div></div><div class="tab-panel"><p class="tab-label">JSON 보고서</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe lab check data.trig --json
+{
+  &quot;read&quot;: {&quot;quads&quot;: 18, &quot;contexts&quot;: [&quot;default&quot;, &quot;chem&quot;], &quot;unknownGraphs&quot;: 0},
+  &quot;contexts&quot;: [&quot;default&quot;, &quot;chem&quot;],
+  &quot;entities&quot;: 3,
+  &quot;violations&quot;: [
+    {&quot;context&quot;: &quot;default&quot;, &quot;entity&quot;: &quot;http://example.org/lab/data#run_2&quot;, &quot;rule&quot;: &quot;slot(temperature)&quot;, &quot;detail&quot;: &quot;slot missing without a marker&quot;},
+    {&quot;context&quot;: &quot;default&quot;, &quot;entity&quot;: &quot;http://example.org/lab/data#run_3&quot;, &quot;rule&quot;: &quot;temperature-max&quot;, &quot;detail&quot;: &quot;value 160.0 DEG_C fails &lt;= 150.0 DEG_C&quot;}
+  ],
+  &quot;pending&quot;: [
+    {&quot;context&quot;: &quot;chem&quot;, &quot;entity&quot;: &quot;http://example.org/lab/data#run_1&quot;, &quot;void&quot;: &quot;http://example.org/lab/data#product_1&quot;, &quot;property&quot;: &quot;http://example.org/lab/chem#product&quot;}
+  ],
+  &quot;unknown&quot;: [
+    {&quot;context&quot;: &quot;default&quot;, &quot;iri&quot;: &quot;http://example.org/lab#temprature&quot;, &quot;usedAs&quot;: &quot;predicate&quot;, &quot;uses&quot;: 1, &quot;entity&quot;: &quot;http://example.org/lab/data#run_2&quot;}
+  ]
+}</code></pre></div></div></div><p><code>--strict-vocabulary</code>는 알 수 없는 어휘와 다른 관점의 어휘를 위반으로 센다. 알 수 없는 술어는 <code>vocabulary</code> 위반 행 <code>unknown predicate &lt;IRI&gt;</code>가 되고, <code>unknown vocabulary</code> 절은 출력되지 않는다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe lab check data.trig --strict-vocabulary
+read: 18 quads, 2 contexts (default, chem)
+checked: 3 entities in 2 contexts (default, chem)
+violations: 3
+  context  entity    rule               detail
+  default  ex:run_2  vocabulary         unknown predicate lab:temprature
+  default  ex:run_2  slot(temperature)  slot missing without a marker
+  default  ex:run_3  temperature-max    value 160.0 DEG_C fails &lt;= 150.0 DEG_C
+pending: 1
+  context  entity    void          detail
+  chem     ex:run_1  ex:product_1  waiting for an event to fill product</code></pre></div><p><code>--strict-vocabulary</code>에는 파일이 하나 이상 필요하다. Lean 데이터에는 알 수 없는 어휘가 없기 때문이다. 파일 없이 사용하면 사용법 오류가 되며 종료 코드는 2이다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe library check --strict-vocabulary
+--strict-vocabulary needs files: the Lean data has no unknown vocabulary
+usage: &lt;exe&gt; vocab | &lt;exe&gt; check [&lt;file&gt; [--context &lt;graph IRI&gt;]]... [--json] [--strict-vocabulary] | &lt;exe&gt; classify [&lt;file&gt; [--context &lt;graph IRI&gt;]]... [--json] | &lt;exe&gt; query [&lt;query name or number&gt; [&lt;file&gt; [--context &lt;graph IRI&gt;]]...] | &lt;exe&gt; quads (&lt;file&gt; [--context &lt;graph IRI&gt;])... | &lt;exe&gt; shacl &lt;dir&gt; [--view [&lt;file&gt; [--context &lt;graph IRI&gt;]]...] | &lt;exe&gt; run &lt;step&gt; [--then &lt;step&gt;]... [&lt;file&gt; [--context &lt;graph IRI&gt;]]... [--json], where &lt;step&gt; is &lt;action&gt; [&lt;name&gt;=&lt;value&gt;]..., commit &lt;event IRI&gt; or abort &lt;event IRI&gt;</code></pre></div><p><code>check</code>의 종료 코드는 다음과 같다.</p><div class="table-wrap"><table><thead><tr><th>종료 코드</th><th>조건</th></tr></thead><tbody><tr><td>0</td><td>보고서에 위반이 없다. 미정 자리와 알 수 없는 어휘는 종료 코드를 변경하지 않는다</td></tr><tr><td>1</td><td>보고서에 위반이 있다. <code class="nw">--strict-vocabulary</code>가 있으면 알 수 없는 어휘도 위반으로 센다</td></tr><tr><td>2</td><td>명령이 작업을 수행할 수 없다. 보고서는 출력되지 않는다</td></tr></tbody></table></div><p>표준 오류의 경고는 종료 코드와 표준 출력을 변경하지 않는다. 따라서 <code>check --json</code>의 출력은 경고가 있어도 유효한 JSON이다.</p><figure class="fig" id="f-exit"><div class="fig-scroll" style="--minw:700px"><svg class="sv" viewBox="0 0 842 352" style="max-width:842px" role="img" aria-labelledby="f-exit-t f-exit-d" xmlns="http://www.w3.org/2000/svg"><title id="f-exit-t">check의 종료 코드가 정해지는 과정</title><desc id="f-exit-d">명령이 작업을 수행할 수 없으면 종료 코드는 2이며 보고서는 출력되지 않는다. 사용법 오류, 구문 오류, 읽을 수 없는 파일, 알 수 없는 --context 그래프, 온톨로지 문제가 이에 해당한다. 작업을 수행하면 위반이 있을 때 1, 없을 때 0이다. --strict-vocabulary는 알 수 없는 어휘도 위반으로 센다. 미정 자리, 알 수 없는 어휘, 경고는 종료 코드를 변경하지 않는다.</desc><defs><marker id="ah-f-exit" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="128" width="130" height="60" rx="8" class="box"/><text x="32" y="163.0" class="b">명령 실행</text><path d="M146,158 H180" class="edge" marker-end="url(#ah-f-exit)"/><path d="M280,92 L380,158 L280,224 L180,158 Z" class="box"/><text x="280" y="153" class="sm" text-anchor="middle">작업을 수행할</text><text x="280" y="173" class="sm" text-anchor="middle">수 있는가</text><path d="M280,224 V262" class="edge" marker-end="url(#ah-f-exit)"/><text x="290" y="248" class="sub">아니요</text><rect x="216" y="262" width="128" height="66" rx="8" class="box box-ink"/><text x="236" y="304" class="code-big">2</text><text x="266" y="290" class="sub">보고서</text><text x="266" y="310" class="sub">없음</text><rect x="16" y="252" width="186" height="86" rx="8" class="note"/><text x="28" y="276" class="sub">사용법 오류, 구문 오류</text><text x="28" y="298" class="sub">읽을 수 없는 파일</text><text x="28" y="320" class="sub">--context, 온톨로지 문제</text><path d="M380,158 H436" class="edge" marker-end="url(#ah-f-exit)"/><text x="408" y="148" class="sub" text-anchor="middle">예</text><path d="M520,104 L604,158 L520,212 L436,158 Z" class="box"/><text x="520" y="153" class="sm" text-anchor="middle">위반이</text><text x="520" y="173" class="sm" text-anchor="middle">있는가</text><rect x="420" y="14" width="200" height="56" rx="8" class="note"/><text x="434" y="37" class="mono sub">--strict-vocabulary</text><text x="434" y="58" class="sub">알 수 없는 어휘도 위반</text><path d="M520,70 V102" class="edge" marker-end="url(#ah-f-exit)"/><path d="M604,158 H632 V111 H676" class="edge" marker-end="url(#ah-f-exit)"/><text x="624" y="128" class="sub" text-anchor="end">예</text><rect x="676" y="80" width="150" height="62" rx="8" class="box box-crit"/><text x="696" y="121" class="code-big">1</text><text x="726" y="116" class="sm">위반 있음</text><path d="M632,158 V207 H676" class="edge" marker-end="url(#ah-f-exit)"/><text x="624" y="196" class="sub" text-anchor="end">아니요</text><rect x="676" y="176" width="150" height="62" rx="8" class="box box-good"/><text x="696" y="217" class="code-big">0</text><text x="726" y="212" class="sm">위반 없음</text><rect x="486" y="270" width="340" height="66" rx="8" class="note"/><text x="500" y="295" class="b sm">종료 코드를 변경하지 않는 것</text><text x="500" y="319" class="sub">미정 자리, 알 수 없는 어휘, 경고</text></svg></div><p class="scroll-hint">가로로 스크롤하면 그림 전체를 볼 수 있다.</p><figcaption><span class="fig-n">그림 7.</span> <code>check</code>의 종료 코드. 2는 모든 명령에 공통이며, 1은 위반이 있을 때만 반환된다.</figcaption></figure></section><section id="s6" aria-labelledby="s6-h"><h2 id="s6-h"><span class="sec-n">6</span><span class="sec-t">자리 상태</span></h2><p>자리는 개체의 한 속성 값이 놓이는 위치와 그 상태이다. 자리 상태는 네 가지이며, RDF에서는 H-RDF 어휘(이름공간 <code>http://example.org/hrdf-core#</code>)로 기록한다. Lean 데이터에서는 <code>docs/api/data.md</code>의 도우미 함수로 작성한다.</p><div class="table-wrap"><table><thead><tr><th>상태</th><th>의미</th><th>RDF 표기</th><th>Lean 도우미</th></tr></thead><tbody><tr><td>채워짐</td><td>값이 기록된 상태</td><td>값</td><td><code>has p x</code></td></tr><tr><td>알 수 없음</td><td>값이 있으나 그 값을 알지 못하는 상태</td><td><code class="nw">hrdf:Unknown</code> 타입의 노드. 예: <code>[ a hrdf:Unknown ]</code></td><td><code>unknown p</code></td></tr><tr><td>없음</td><td>값이 없다는 것이 확인된 상태</td><td>IRI <code class="nw">hrdf:Absent</code></td><td><code>absent p</code></td></tr><tr><td>미정</td><td>사건이 나중에 채울 값</td><td><code class="nw">hrdf:Void</code> 타입의 IRI. 선택적으로 <code>hrdf:accepts &lt;class&gt;</code></td><td><code>void p v</code></td></tr></tbody></table></div><p><code>examples/plant/line3.trig</code>의 두 이상은 진동 자리에 알 수 없음과 없음을 기록한다.</p><div class="code" data-kind="src"><div class="code-head"><span class="code-l">TriG</span></div><pre><code>ex:anomaly_85 a plant:Anomaly ;
+    plant:onEquipment ex:press_1 ;
+    plant:temperature [ qudt:numericValue 85.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ a hrdf:Unknown ] .
+
+ex:anomaly_80 a plant:Anomaly ;
+    plant:onEquipment ex:press_1 ;
+    plant:temperature [ qudt:numericValue 80.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration hrdf:Absent .</code></pre></div><p><code>examples/library/library.ttl</code>의 미정 자리 <code>ex:next_book_1</code>은 회원만 받으며, 예약의 수령자 자리와 대출의 대출자 자리가 이 미정 자리를 공유한다.</p><div class="code" data-kind="src"><div class="code-head"><span class="code-l">TriG</span></div><pre><code>ex:reservation_1 a lib:Reservation ; lib:item ex:book_1 ; lib:reservedBy ex:bob ;
+    lib:recipient ex:next_book_1 .
+ex:loan_2 a lib:Loan ; lib:item ex:book_1 ; lib:borrower ex:next_book_1 ;
+    lib:dueDate &quot;2026-04-01&quot;^^xsd:date .
+ex:next_book_1 a hrdf:Void ; hrdf:accepts lib:Member .</code></pre></div><p>다섯 번째 경우는 자리가 기록되지 않은 경우이다. 이 경우에는 그 개체와 속성에 대한 사실이 저장되지 않는다. 스키마가 그 속성을 <code>slots</code>에 선언하였으면 <code>slot(p)</code> 규칙이 <code>slot missing without a marker</code>로 보고한다.</p><p>자리 규칙 <code>slot(p)</code>, 사용자가 작성하는 필수 규칙(<code>minCount 1</code>), 범위 규칙 <code>range(p)</code>는 각 상태를 다음과 같이 판정한다.</p><div class="table-wrap"><table><thead><tr><th>상태</th><th>자리 규칙</th><th>필수 규칙</th><th>범위 규칙</th></tr></thead><tbody><tr><td>채워짐</td><td>만족</td><td>만족</td><td>값으로 판정</td></tr><tr><td>알 수 없음</td><td>만족</td><td>만족</td><td>만족</td></tr><tr><td>없음</td><td>만족</td><td>위반</td><td>만족</td></tr><tr><td>미정</td><td>만족</td><td>만족, 미정 절에 보고</td><td>만족</td></tr><tr><td>표시 없이 누락</td><td>위반</td><td>위반</td><td>대상 아님</td></tr></tbody></table></div><figure class="fig" id="f-slots"><div class="fig-scroll" style="--minw:760px"><svg class="sv" viewBox="0 0 920 360" style="max-width:920px" role="img" aria-labelledby="f-slots-t f-slots-d" xmlns="http://www.w3.org/2000/svg"><title id="f-slots-t">자리 상태별 자리 규칙, 필수 규칙, 범위 규칙의 판정</title><desc id="f-slots-d">채워짐은 값으로 기록하며 자리 규칙과 필수 규칙을 만족하고 범위 규칙은 값으로 판정한다. 알 수 없음은 [ a hrdf:Unknown ]으로 기록하며 세 규칙을 만족한다. 없음은 hrdf:Absent로 기록하며 필수 규칙만 위반한다. 미정은 hrdf:Void 타입의 IRI로 기록하며 세 규칙을 만족하고 미정 절에 보고된다. 표시 없이 누락된 자리는 자리 규칙과 필수 규칙을 위반하며 범위 규칙의 대상이 아니다.</desc><defs><marker id="ah-f-slots" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><text x="28" y="34" class="b">상태</text><text x="180" y="34" class="b">RDF 표기</text><text x="432" y="34" class="b">자리 규칙</text><text x="432" y="54" class="mono sub">slot(p)</text><text x="592" y="34" class="b">필수 규칙</text><text x="592" y="54" class="mono sub">minCount 1</text><text x="756" y="34" class="b">범위 규칙</text><text x="756" y="54" class="mono sub">range(p)</text><path d="M16,66 H904" class="rule-line"/><text x="28" y="99" class="b">채워짐</text><text x="180" y="99" class="sub">값</text><circle cx="442" cy="94" r="8" class="ic-good"/><path d="M437.8,94.2 l3,3.2 l5.6,-6.4" class="ic-mark"/><text x="458" y="99" class="sm">만족</text><circle cx="602" cy="94" r="8" class="ic-good"/><path d="M597.8,94.2 l3,3.2 l5.6,-6.4" class="ic-mark"/><text x="618" y="99" class="sm">만족</text><circle cx="766" cy="94" r="8" class="ic-ring"/><path d="M766,86 a8,8 0 0 1 0,16 z" class="ic-half"/><text x="782" y="99" class="sm">값으로 판정</text><rect x="16" y="122" width="888" height="56" class="band"/><text x="28" y="155" class="b">알 수 없음</text><text x="180" y="155" class="mono sub">[ a hrdf:Unknown ]</text><circle cx="442" cy="150" r="8" class="ic-good"/><path d="M437.8,150.2 l3,3.2 l5.6,-6.4" class="ic-mark"/><text x="458" y="155" class="sm">만족</text><circle cx="602" cy="150" r="8" class="ic-good"/><path d="M597.8,150.2 l3,3.2 l5.6,-6.4" class="ic-mark"/><text x="618" y="155" class="sm">만족</text><circle cx="766" cy="150" r="8" class="ic-good"/><path d="M761.8,150.2 l3,3.2 l5.6,-6.4" class="ic-mark"/><text x="782" y="155" class="sm">만족</text><text x="28" y="211" class="b">없음</text><text x="180" y="211" class="mono sub">hrdf:Absent</text><circle cx="442" cy="206" r="8" class="ic-good"/><path d="M437.8,206.2 l3,3.2 l5.6,-6.4" class="ic-mark"/><text x="458" y="211" class="sm">만족</text><circle cx="602" cy="206" r="8" class="ic-crit"/><path d="M598.4,202.4 l7.2,7.2 M605.6,202.4 l-7.2,7.2" class="ic-mark"/><text x="618" y="211" class="sm">위반</text><circle cx="766" cy="206" r="8" class="ic-good"/><path d="M761.8,206.2 l3,3.2 l5.6,-6.4" class="ic-mark"/><text x="782" y="211" class="sm">만족</text><rect x="16" y="234" width="888" height="56" class="band"/><text x="28" y="267" class="b">미정</text><text x="180" y="267" class="mono sub">hrdf:Void 타입의 IRI</text><circle cx="442" cy="262" r="8" class="ic-good"/><path d="M437.8,262.2 l3,3.2 l5.6,-6.4" class="ic-mark"/><text x="458" y="267" class="sm">만족</text><circle cx="602" cy="252" r="8" class="ic-good"/><path d="M597.8,252.2 l3,3.2 l5.6,-6.4" class="ic-mark"/><text x="618" y="257" class="sm">만족</text><circle cx="602" cy="274" r="8" class="ic-warn"/><path d="M602,269 v5.4 l3.8,2.6" class="ic-mark-dark"/><text x="618" y="279" class="sm">미정 절에 보고</text><circle cx="766" cy="262" r="8" class="ic-good"/><path d="M761.8,262.2 l3,3.2 l5.6,-6.4" class="ic-mark"/><text x="782" y="267" class="sm">만족</text><text x="28" y="323" class="b">표시 없이 누락</text><text x="180" y="323" class="sub">기록 없음</text><circle cx="442" cy="318" r="8" class="ic-crit"/><path d="M438.4,314.4 l7.2,7.2 M445.6,314.4 l-7.2,7.2" class="ic-mark"/><text x="458" y="323" class="sm">위반</text><circle cx="602" cy="318" r="8" class="ic-crit"/><path d="M598.4,314.4 l7.2,7.2 M605.6,314.4 l-7.2,7.2" class="ic-mark"/><text x="618" y="323" class="sm">위반</text><path d="M759,318 h14" class="ic-dash"/><text x="782" y="323" class="sm">대상 아님</text></svg></div><p class="scroll-hint">가로로 스크롤하면 그림 전체를 볼 수 있다.</p><figcaption><span class="fig-n">그림 8.</span> 자리 상태와 규칙의 판정. 표시 없이 누락된 자리는 다섯 번째 경우이며 생성자가 없다.</figcaption></figure><p>자리 규칙은 자리의 상태가 기록되었는지를 판정하고, 필수 규칙은 값이 있는지를 판정한다. 따라서 없음 표시는 자리 규칙을 만족하지만 필수 규칙은 위반한다. 알 수 없음은 모르는 값이 있다는 기록이므로 필수 규칙을 만족한다.</p><p>미정 자리는 사건이 채울 값으로 해석하여 필수 규칙의 개수에 포함하고, 위반과 별도로 미정 절에 보고한다. 범위 규칙은 채워진 값에만 적용한다. 검사기는 알 수 없음과 미정 자리가 어떤 값이 되더라도 규칙이 성립하지 않을 때만 위반을 보고한다.</p><p><code>slots</code>의 자리는 값이나 어느 표시(알 수 없음, 없음, 미정)로도 만족된다. 즉 <code>slots</code>는 필수 속성을 의미하지 않는다. 값을 요구하려면 <code>test := .minCount 1</code>인 규칙을 추가한다.</p></section><section id="s7" aria-labelledby="s7-h"><h2 id="s7-h"><span class="sec-n">7</span><span class="sec-t">명령과 종료 코드</span></h2><p><code>Leanonia.cli</code>는 모든 실행 파일에 같은 명령을 제공한다. 파일 인수는 8절의 입력 형식 가운데 하나인 파일이다. 파일을 지정하지 않으면 명령은 <code>App.data</code>의 Lean 데이터를 사용한다.</p><div class="table-wrap"><table><thead><tr><th>명령</th><th>출력</th><th>종료 코드</th></tr></thead><tbody><tr><td><code class="nw">vocab</code></td><td>모든 클래스와 속성의 IRI. 한 줄에 맥락, <code class="nw">class</code> 또는 <code class="nw">property</code>, IRI</td><td>0</td></tr><tr><td><code>check [&lt;file&gt;...] [--json] [--strict-vocabulary]</code></td><td>위반, 미정 자리, 알 수 없는 어휘. 표 또는 JSON</td><td>위반이 없으면 0, 있으면 1</td></tr><tr><td><code>classify [&lt;file&gt;...] [--json]</code></td><td>정의식이 도출한 클래스 소속</td><td>0</td></tr><tr><td><code>quads &lt;file&gt;...</code></td><td>가져온 쿼드. N-Quads 형식</td><td>0</td></tr><tr><td><code>shacl &lt;dir&gt; [--view [&lt;file&gt;...]]</code></td><td>맥락마다 <code class="nw">&lt;context&gt;.shapes.ttl</code>, <code class="nw">--view</code>가 있으면 <code class="nw">&lt;context&gt;.view.nt</code></td><td>0</td></tr><tr><td><code>run &lt;step&gt; [--then &lt;step&gt;]... [&lt;file&gt;...] [--json]</code></td><td>각 단계의 결과, 검사한 규칙, 사건, 변경</td><td>모든 단계가 수락되면 0, 거부된 단계가 있으면 1</td></tr><tr><td><code>query [&lt;name or number&gt; [&lt;file&gt;...]]</code></td><td>질의 목록, 또는 질의 하나의 행. CSV</td><td>0</td></tr></tbody></table></div><p>모든 명령은 작업을 수행할 수 없을 때 2를 반환한다. 사용법 오류, 읽을 수 없는 파일, 파일 이름과 줄을 포함한 구문 오류, 알 수 없는 <code>--context</code> 그래프, 온톨로지 자체의 문제가 이에 해당한다. <code>run</code>은 알 수 없는 액션이나 사건에서, <code>query</code>는 알 수 없는 질의 이름에서도 2를 반환한다. 2를 반환하는 명령은 보고서를 출력하지 않는다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe library check missing.ttl
+missing.ttl: cannot read the file: no such file or directory (error code: 4058)
+  file: missing.ttl
+$ lake exe library run lend item=ex:book_2
+unknown action lend; library has checkout, handOver, return
+$ lake exe plant query no-such-query
+unknown query no-such-query; plant has 1 temperatures, 2 vibrations, 3 hazards, 4 equipment-units
+$ lake exe plant check examples/plant/equipment.csv --context http://example.org/plant/graph/finance
+--context http://example.org/plant/graph/finance names no context of plant; use one of: http://example.org/plant/graph/maintenance, http://example.org/plant/graph/quality, http://example.org/plant/graph/safety</code></pre></div><p>네 명령의 종료 코드는 모두 2이다. 읽을 수 없는 파일의 메시지는 운영 체제의 메시지이며, Windows에서는 두 줄이다.</p><p><code>vocab</code>은 맥락, 종류, IRI를 탭으로 구분하여 출력한다. 다음은 <code>lab</code>의 출력이다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe lab vocab
+default	class	http://example.org/lab#Run
+default	property	http://example.org/lab#label
+default	property	http://example.org/lab#temperature
+chem	class	http://example.org/lab/chem#Reaction
+chem	property	http://example.org/lab/chem#product</code></pre></div><p><code>quads</code>는 스키마를 사용하지 않으므로 검사 전에 파일의 내용을 확인할 때 사용한다. 다음은 41줄 가운데 처음 4줄이다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe library quads examples/library/library.ttl
+&lt;http://example.org/library/data#alice&gt; &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#type&gt; &lt;http://example.org/library#Member&gt; .
+&lt;http://example.org/library/data#alice&gt; &lt;http://example.org/library#name&gt; &quot;Alice&quot; .
+&lt;http://example.org/library/data#bob&gt; &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#type&gt; &lt;http://example.org/library#Member&gt; .
+&lt;http://example.org/library/data#bob&gt; &lt;http://example.org/library#name&gt; &quot;Bob&quot; .
+...</code></pre></div><p>파일을 읽는 명령은 표준 오류에 경고를 출력할 수 있다. 경고의 형식은 <code>&lt;file&gt;:&lt;line&gt;:&lt;column&gt;: warning: &lt;message&gt;</code>이다. 다음 예에서는 표준 출력을 파일로 보냈으므로 터미널에는 경고만 표시된다. 종료 코드는 0이다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe plant quads evals/cases/import/jsonld/dropped.jsonld &gt; dropped.nq
+evals/cases/import/jsonld/dropped.jsonld:15:3: warning: ignored the key &quot;inspecter&quot;: it does not expand to an IRI (define it in the context or set @vocab)
+evals/cases/import/jsonld/dropped.jsonld:16:3: warning: ignored the key &quot;@comment&quot;: it has the form of a keyword, and JSON-LD has no keyword @comment</code></pre></div><p>경고는 다음 규칙을 따른다.</p><ul><li>경고는 종료 코드와 표준 출력을 변경하지 않는다.</li><li>파일 안의 키, 키워드, 속성, 열마다 처음 사용한 위치에서 한 번 경고한다.</li><li>CSVW가 허용하지 않는 속성 값과 leanonia가 적용하지 않는 CSVW 기능은 파일 안의 속성과 위치(예: 열의 <code>required</code>)마다 한 번 경고한다. 열 30개가 반복하는 값이나 표 스키마가 모든 열에 주는 값은 경고 하나를 받는다. 두 열이 한 속성에 허용되지 않는 서로 다른 값을 주면(예: <code>&quot;titles&quot;: [&quot;id&quot;, 1]</code>과 <code>&quot;titles&quot;: 5</code>) 첫 값만 경고를 받는다.</li><li>경고는 파일별로 분류되어 줄과 열의 순서로 출력된다.</li><li>명령은 읽기 오류보다 경고를 먼저 출력하며, 종료 코드 2로 중단할 때도 경고를 출력한다. <code>tableschema</code> 같은 오기가 다음 오류의 원인인 경우가 많기 때문이다.</li><li>키나 셀 안의 줄바꿈은 <code>\n</code>으로 표시되므로 경고는 한 줄이다.</li></ul><p>모든 메시지는 <a href="../api/commands.md">docs/api/commands.md</a>에 있다. 경고를 출력하는 입력은 8절에 있다.</p></section><section id="s8" aria-labelledby="s8-h"><h2 id="s8-h"><span class="sec-n">8</span><span class="sec-t">입력 형식</span></h2><p><code>check</code>, <code>classify</code>, <code>quads</code>, <code>shacl --view</code>, <code>run</code>, <code>query</code>는 같은 형식을 읽는다. 파일의 확장자가 형식을 정하며, 확장자의 대소문자는 구분하지 않는다.</p><div class="table-wrap"><table><thead><tr><th>형식</th><th>확장자</th><th>맥락</th></tr></thead><tbody><tr><td>N-Triples</td><td><code class="nw">.nt</code></td><td>기본 맥락만</td></tr><tr><td>N-Quads</td><td><code class="nw">.nq</code></td><td>그래프 IRI가 관점을 정한다</td></tr><tr><td>Turtle</td><td><code class="nw">.ttl</code></td><td>기본 맥락만</td></tr><tr><td>TriG</td><td><code class="nw">.trig</code></td><td>그래프 IRI가 관점을 정한다</td></tr><tr><td>JSON-LD 1.1</td><td><code class="nw">.jsonld</code>, <code class="nw">.json</code></td><td>이름 있는 그래프(<code class="nw">@id</code>를 가진 노드의 <code class="nw">@graph</code>)가 관점을 정한다</td></tr><tr><td>CSVW</td><td><code class="nw">.csv</code>와 <code class="nw">&lt;name&gt;.csv-metadata.json</code> 또는 <code class="nw">csv-metadata.json</code></td><td>파일 뒤의 <code>--context &lt;graph IRI&gt;</code>가 관점을 정한다</td></tr></tbody></table></div><figure class="fig" id="f-formats"><div class="fig-scroll" style="--minw:760px"><svg class="sv" viewBox="0 0 980 396" style="max-width:980px" role="img" aria-labelledby="f-formats-t f-formats-d" xmlns="http://www.w3.org/2000/svg"><title id="f-formats-t">입력 형식별 확장자와 맥락을 정하는 방법</title><desc id="f-formats-d">N-Triples(.nt)와 Turtle(.ttl)은 기본 맥락만 가진다. N-Quads(.nq)와 TriG(.trig)는 그래프 IRI가 관점을 정한다. JSON-LD 1.1(.jsonld, .json)은 @id를 가진 노드의 @graph가 관점을 정한다. CSVW(.csv와 csv-metadata.json)는 파일 뒤의 --context &lt;graph IRI&gt;가 관점을 정한다.</desc><defs><marker id="ah-f-formats" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><text x="28" y="34" class="b">형식</text><text x="208" y="34" class="b">확장자</text><text x="488" y="34" class="b">맥락을 정하는 것</text><path d="M16,48 H964" class="rule-line"/><text x="28" y="79" class="b">N-Triples</text><rect x="208" y="61" width="43.8" height="24" rx="5" class="chip"/><text x="217" y="78" class="mono sm">.nt</text><rect x="488" y="65" width="16" height="16" rx="3" class="g-base"/><text x="518" y="79" class="sm">기본 맥락만</text><rect x="16" y="98" width="948" height="50" class="band"/><text x="28" y="129" class="b">N-Quads</text><rect x="208" y="111" width="43.8" height="24" rx="5" class="chip"/><text x="217" y="128" class="mono sm">.nq</text><rect x="486" y="117" width="14" height="14" rx="3" class="g-base"/><rect x="492" y="113" width="14" height="14" rx="3" class="g-aspect"/><text x="518" y="129" class="sm">그래프 IRI</text><text x="28" y="179" class="b">Turtle</text><rect x="208" y="161" width="52.4" height="24" rx="5" class="chip"/><text x="217" y="178" class="mono sm">.ttl</text><rect x="488" y="165" width="16" height="16" rx="3" class="g-base"/><text x="518" y="179" class="sm">기본 맥락만</text><rect x="16" y="198" width="948" height="50" class="band"/><text x="28" y="229" class="b">TriG</text><rect x="208" y="211" width="61.0" height="24" rx="5" class="chip"/><text x="217" y="228" class="mono sm">.trig</text><rect x="486" y="217" width="14" height="14" rx="3" class="g-base"/><rect x="492" y="213" width="14" height="14" rx="3" class="g-aspect"/><text x="518" y="229" class="sm">그래프 IRI</text><text x="28" y="279" class="b">JSON-LD 1.1</text><rect x="208" y="261" width="78.19999999999999" height="24" rx="5" class="chip"/><text x="217" y="278" class="mono sm">.jsonld</text><rect x="294.2" y="261" width="61.0" height="24" rx="5" class="chip"/><text x="303.2" y="278" class="mono sm">.json</text><rect x="486" y="267" width="14" height="14" rx="3" class="g-base"/><rect x="492" y="263" width="14" height="14" rx="3" class="g-aspect"/><text x="518" y="279" class="sm"><tspan class="mono">@id</tspan>를 가진 노드의 <tspan class="mono">@graph</tspan></text><rect x="16" y="298" width="948" height="50" class="band"/><text x="28" y="329" class="b">CSVW</text><rect x="208" y="311" width="52.4" height="24" rx="5" class="chip"/><text x="217" y="328" class="mono sm">.csv</text><rect x="268.4" y="311" width="164.2" height="24" rx="5" class="chip"/><text x="277.4" y="328" class="mono sm">csv-metadata.json</text><rect x="486" y="317" width="14" height="14" rx="3" class="g-base"/><rect x="492" y="313" width="14" height="14" rx="3" class="g-aspect"/><text x="518" y="329" class="sm">파일 뒤의 <tspan class="mono">--context &lt;graph IRI&gt;</tspan></text><rect x="28" y="365" width="16" height="16" rx="3" class="g-base"/><text x="52" y="378" class="sub">기본 맥락만 가지는 형식</text><rect x="246" y="367" width="14" height="14" rx="3" class="g-base"/><rect x="252" y="363" width="14" height="14" rx="3" class="g-aspect"/><text x="276" y="378" class="sub">기본 맥락과 관점을 가지는 형식</text></svg></div><p class="scroll-hint">가로로 스크롤하면 그림 전체를 볼 수 있다.</p><figcaption><span class="fig-n">그림 9.</span> 입력 형식, 확장자, 맥락. CSV 메타데이터는 <code>&lt;name&gt;.csv-metadata.json</code>에서 읽고, 이 파일이 없으면 같은 폴더의 <code>csv-metadata.json</code>에서 읽는다.</figcaption></figure><p>관점의 그래프 IRI는 <code>Ontology.graphIri</code>의 값이며, 기본 그래프는 기본 맥락이다. CSV 파일에는 그래프 이름이 없으므로, 관점의 그래프에 넣으려면 파일 뒤에 <code>--context &lt;graph IRI&gt;</code>를 작성한다. <code>--context</code>가 없는 파일은 기본 맥락에 들어간다. 다음 명령은 CSV 파일 다섯 개를 네 맥락에 넣어 plant 데이터를 검사한다. 종료 코드는 1이다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe plant check examples/plant/equipment.csv examples/plant/anomalies.csv examples/plant/failures.csv --context http://example.org/plant/graph/maintenance examples/plant/defects.csv --context http://example.org/plant/graph/quality examples/plant/hazards.csv --context http://example.org/plant/graph/safety
+read: 40 quads, 4 contexts (default, maintenance, quality, safety)
+checked: 6 entities in 4 contexts (default, maintenance, quality, safety)
+violations: 1
+  context  entity         rule                           detail
+  -        ex:anomaly_80  binding(DefectCause ~ Hazard)  Hazard in safety but no DefectCause in quality (when temperature &gt;= 80.0 DEG_C)
+pending: 0
+unknown vocabulary: 0</code></pre></div><p>CSV 파일 <code>&lt;name&gt;.csv</code>의 메타데이터는 <code>&lt;name&gt;.csv-metadata.json</code>에서 읽고, 그 파일이 없으면 같은 폴더의 <code>csv-metadata.json</code>이 그 CSV 파일을 기술할 때 그 파일에서 읽는다. TriG, N-Quads, JSON-LD 파일 뒤의 <code>--context</code>는 오류이다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe plant check examples/plant/line3.trig --context http://example.org/plant/graph/quality
+examples/plant/line3.trig: --context applies to CSV files; name the graph inside a TriG, N-Quads or JSON-LD file</code></pre></div><p>leanonia는 명령의 모든 파일을 읽은 뒤 변환하며, 파일 사이의 중복 쿼드를 제거한다. 따라서 한 파일이 선언한 미정 자리를 다른 파일의 사건이 채울 수 있다. Lean 데이터의 형태는 <a href="../api/data.md">docs/api/data.md</a>에 있다.</p><p>사건은 H-RDF 어휘로 기록한다.</p><div class="table-wrap"><table><thead><tr><th>데이터</th><th>RDF</th></tr></thead><tbody><tr><td>사건</td><td><code class="nw">hrdf:Event</code> 타입의 노드. <code>hrdf:fills &lt;void&gt;</code>, <code>hrdf:with &lt;value&gt;</code>, <code>hrdf:begins &lt;entity&gt;</code>, <code>hrdf:ends &lt;entity&gt;</code>를 가진다</td></tr><tr><td>사건의 상태</td><td><code>hrdf:status hrdf:Committed</code> 또는 <code>hrdf:status hrdf:Aborted</code>. 상태가 없는 사건은 미확정이다</td></tr></tbody></table></div><p>수량은 <code>qudt:numericValue</code>와 <code>qudt:unit</code>을 가진 값 노드이며, <code>qudt:</code>는 <code>http://qudt.org/schema/qudt/</code>이다. <code>qudt:numericValue</code>는 <code>xsd:integer</code>, <code>xsd:decimal</code>, <code>xsd:double</code>을 받고, leanonia는 각 값을 정확한 십진수로 해석한다. 단위는 변환하지 않는다. 스키마가 그 속성에 나열하지 않은 단위는 위반이다.</p><div class="table-wrap"><table><thead><tr><th>RDF 리터럴</th><th>Lean 값</th></tr></thead><tbody><tr><td><code class="nw">xsd:string</code> 또는 datatype이 없는 문자열</td><td><code class="nw">Literal.string</code></td></tr><tr><td>언어 태그가 있는 문자열</td><td><code class="nw">Literal.langString</code></td></tr><tr><td><code class="nw">xsd:boolean</code>(<code class="nw">true</code>, <code class="nw">false</code>, <code class="nw">1</code>, <code class="nw">0</code>)</td><td><code class="nw">Literal.boolean</code></td></tr><tr><td><code class="nw">xsd:integer</code></td><td><code class="nw">Literal.integer</code></td></tr><tr><td><code class="nw">xsd:decimal</code></td><td><code class="nw">Literal.decimal</code>. 소수점 아래 자릿수를 유지한다</td></tr><tr><td>시간대가 없는 <code class="nw">xsd:date</code></td><td><code class="nw">Literal.date</code></td></tr><tr><td>열의 datatype과 일치하지 않는 CSV 셀(예: <code class="nw">integer</code> 열의 <code class="nw">twelve</code>)</td><td>경고와 함께 <code class="nw">Literal.string</code>. 정수 속성의 <code class="nw">range</code> 규칙을 위반한다</td></tr><tr><td>다른 datatype, 다른 잘못된 어휘 형식, <code class="nw">xsd:double</code>, 시간대가 있는 날짜</td><td><code class="nw">Literal.raw</code>. <code class="nw">range</code> 규칙을 위반한다</td></tr></tbody></table></div><h3 id="s8-1">표준과 다르게 처리하는 항목</h3><p>가져오기는 다음 항목에서 표준과 다르게 동작한다.</p><ul><li>원격 JSON-LD 컨텍스트를 내려받지 않는다. 컨텍스트를 문서 옆에 저장하고 상대 경로로 참조한다.</li><li>leanonia가 지원하지 않는 JSON-LD 기능은 사용한 위치에서 <code>not supported</code> 오류로 가져오기를 중단한다. <code>@propagate: false</code>, <code>@import</code>, <code>@included</code>, <code>@json</code>, 타입 범위 컨텍스트가 이에 해당한다. <code>@nest</code>를 의미하는 용어의 범위 컨텍스트, <code>@id</code>와 <code>@type</code>과 <code>@graph</code> 컨테이너, 속성 기반 <code>@index</code> 컨테이너도 해당한다. <code>@nest</code> 키의 값인 중첩 객체가 <code>@context</code>, <code>@id</code>, <code>@reverse</code>, <code>@graph</code>, <code>@included</code>를 포함하여도 같은 오류로 중단한다.</li><li>CSVW가 허용하지만 leanonia의 해석을 변경하는 값은 그 값에서 <code>not supported</code> 오류로 중단한다. URL로 지정한 <code>tableSchema</code>나 <code>dialect</code>가 이에 해당한다. 다음 dialect 값도 해당한다.<ul><li>Encoding Standard의 UTF-8 레이블이 아닌 <code>encoding</code> 문자열(예: <code>latin1</code>)</li><li>ASCII 문자 하나가 아닌 <code>delimiter</code> 문자열</li><li><code>0</code>이나 <code>1</code>이 아닌 정수 <code>headerRowCount</code></li><li><code>null</code>이거나 <code>&quot;</code>가 아닌 문자열인 <code>quoteChar</code></li><li><code>&quot;doubleQuote&quot;: false</code>, <code>trim</code>이 없는 <code>&quot;skipInitialSpace&quot;: true</code></li><li><code>0</code>이 아닌 정수 <code>skipColumns</code></li><li><code>[&quot;\r\n&quot;, &quot;\n&quot;]</code>이 아닌 <code>lineTerminators</code> 문자열 또는 문자열 배열</li><li><code>&quot;trim&quot;: &quot;start&quot;</code> 또는 <code>&quot;end&quot;</code></li></ul></li><li>CSVW 기본값과 같은 dialect 값(예: <code>&quot;skipColumns&quot;: 0</code>)은 읽는다. <code>utf-8</code>, <code>utf8</code>처럼 UTF-8의 레이블인 <code>encoding</code>도 대소문자와 무관하게 읽는다. CSVW가 허용하지 않는 종류의 dialect 값(예: <code>&quot;header&quot;: &quot;yes&quot;</code>)은 경고를 출력하고 기본값을 사용한다.</li><li>datatype 제약 <code>format</code>, <code>length</code>, <code>minLength</code>, <code>maxLength</code>, <code>minimum</code>, <code>maximum</code>, <code>minInclusive</code>, <code>maxInclusive</code>, <code>minExclusive</code>, <code>maxExclusive</code>는 적용하지 않는다. 표 그룹과 표의 <code>transformations</code>, 표 스키마의 <code>foreignKeys</code>도 적용하지 않으며, 각각 경고를 출력한다.</li><li>제약을 위반한 셀은 datatype을 유지한다. CSVW는 이 셀을 문자열로 해석한다(W3C test 204). 가져오기는 이 셀을 보고하지 않으며, 스키마에 그 값의 규칙(예: 비교)이 있으면 <code>check</code>가 보고한다.</li><li><code>format</code>을 적용하지 않으므로 각 셀은 datatype의 표준 형식으로 해석된다. 예를 들어 <code>&quot;format&quot;: &quot;Y|N&quot;</code>인 boolean 열의 <code>Y</code>는 경고와 함께 문자열이 된다.</li><li><code>xsd:decimal</code>로 변환한 JSON 수는 작성한 자릿수를 유지한다(예: <code>&quot;79.9&quot;^^xsd:decimal</code>). JSON-LD 1.1은 유효한 decimal이 아닌 <code>&quot;7.99E1&quot;^^xsd:decimal</code>로 기록한다.</li><li>JSON-LD 1.1이 거부하는 일부 JSON-LD를 읽고, 오류의 원인인 키워드를 무시한다. JSON-LD 1.1은 <code>@type</code> 이외의 키워드(예: <code>@index</code>)가 노드 객체와 그 중첩 객체에 함께 있으면 <code>colliding keywords</code>를 보고한다.</li><li><code>@nest</code> 키의 값인 중첩 객체가 <code>@list</code>나 <code>@set</code>을 포함하면 <code>invalid @nest value</code> 오류로 중단한다. JSON-LD 1.1은 이 위치에서 <code>@value</code>만 거부하고, <code>@list</code>와 <code>@set</code>을 <code>@nest</code> 키를 가진 맵의 항목으로 센다. 따라서 <code>&quot;ex:p&quot;: {&quot;@nest&quot;: {&quot;@list&quot;: [&quot;a&quot;]}}</code>를 리스트 <code>&quot;a&quot;</code>로 해석한다.</li><li>위의 경우에 그 맵이 <code>@index</code> 이외의 항목(예: <code>@id</code>)을 가지면 JSON-LD 1.1은 <code>invalid set or list object</code>를 보고한다. 그 맵이 최상위나 <code>@graph</code> 안에 있으면 JSON-LD 1.1은 오류 대신 <code>@list</code>를 제거한다.</li><li>JSON-LD 1.1이 받아들이는 일부 JSON-LD에서 오류로 중단한다. <code>@type</code>과 그 별칭(예: <code>&quot;type&quot;: &quot;@type&quot;</code>)을 함께 가진 노드 객체는 <code>colliding keywords</code> 오류이며, JSON-LD 1.1은 두 타입을 통합한다. <code>@list</code>와 함께 <code>@set</code>이나 <code>@value</code>를 가진 최상위 맵은 <code>invalid set object</code>나 <code>invalid value object</code> 오류이며, JSON-LD 1.1은 먼저 <code>@list</code>를 제거한다.</li><li><code>@list</code>와 <code>@graph</code>를 가진 최상위 맵(예: <code>{&quot;@list&quot;: [1], &quot;@graph&quot;: [...]}</code>)은 <code>@graph</code>의 쿼드를 빈 노드가 이름인 그래프에 넣고, <code>@list</code>에서 경고를 출력한다. JSON-LD 1.1은 먼저 <code>@list</code>를 제거하므로 맵은 <code>@graph</code>만 가지며, 쿼드는 기본 그래프에 들어간다.</li><li><code>@nest</code> 값을 자기 항목으로 세었을 때 <code>@language</code>만 가진 맵(예: <code>{&quot;@language&quot;: &quot;en&quot;, &quot;@nest&quot;: {}}</code>)은 경고와 함께 빈 노드로의 연결을 만든다. JSON-LD 1.1은 <code>{&quot;@language&quot;: &quot;en&quot;}</code>과 같이 이 맵을 제거한다.</li><li><code>&quot;@container&quot;: &quot;@list&quot;</code>인 키 아래에서 JSON-LD 1.1은 배열 안의 <code>@set</code> 객체와 <code>@set</code> 객체 안의 배열을 중첩 리스트로 만든다. leanonia는 그 항목을 바깥 리스트에 추가하므로, <code>&quot;lst&quot;: [{&quot;@set&quot;: [&quot;a&quot;, &quot;b&quot;]}]</code>는 리스트 <code>&quot;a&quot;</code>, <code>&quot;b&quot;</code>가 된다.</li><li>CSVW가 허용하지 않는 CSVW 속성 값(예: <code>&quot;required&quot;: &quot;yes&quot;</code>)은 경고를 받는다. CSVW의 요구에 따라 leanonia는 속성의 기본값을 사용하고, 기본값이 없으면 속성이 없는 것으로 처리한다. 이러한 값에서 leanonia는 다음 여섯 항목 가운데 다섯 항목에서 CSVW와 다르다. 두 번째 항목은 W3C 시험이 확인하지 않는 leanonia의 CSVW 해석이다.<ul><li>상속되는 CSVW 속성(예: <code>lang</code>)은 열에서 바깥쪽으로 찾고, 값을 결정하는 첫 수준에서 멈춘다. 더 바깥 수준의 잘못된 값은 경고하지 않는다. 모든 열이 자기 <code>lang</code>을 가지면 표의 <code>&quot;lang&quot;: 1</code>은 경고를 받지 않으며, CSVW는 모든 잘못된 값을 경고한다.</li><li>기본값이 있는 상속 속성의 잘못된 값은 자기 수준에서 그 기본값을 주므로, 바깥 수준의 값이 적용되지 않는다. <code>&quot;lang&quot;: &quot;en&quot;</code>인 표 스키마 안에서 <code>&quot;lang&quot;: 1</code>인 열은 언어 태그가 없는 문자열을 만든다. W3C의 잘못된 값 시험에는 바깥 수준이 없으므로, 이 해석과 바깥 값이 적용되는 해석을 구분하지 않는다.</li><li>dialect의 <code>&quot;encoding&quot;: &quot;foo&quot;</code>는 <code>not supported</code> 오류이다. CSVW는 경고를 출력하고 파일을 UTF-8로 해석한다. leanonia는 알 수 없는 인코딩 이름과 leanonia가 읽지 않는 실제 인코딩(예: <code>latin1</code>)을 구분하지 못한다.</li><li>문자열이 아닌 CSVW <code>@id</code>는 없는 것으로 처리되므로, 그런 <code>@id</code>를 가진 datatype은 <code>base</code>의 IRI를 가진다. CSVW는 이 값을 빈 링크로 해석하며, 빈 링크는 메타데이터 파일의 URL로 해석된다.</li><li><code>lang</code>이나 <code>titles</code> 맵의 언어 태그는 BCP 47의 형태만 검사한다. 하위 태그를 레지스트리에서 확인하지 않으므로 <code>english</code>도 통과한다.</li><li>대체 후 열이 없는 표 스키마(예: <code>&quot;columns&quot;: {&quot;name&quot;: &quot;id&quot;}</code>)는 <code>the table schema has no columns</code> 오류로 중단한다. CSVW는 표를 읽고 열 이름을 <code>_col.&lt;n&gt;</code>으로 정한다.</li></ul></li><li>CSVW 메타데이터의 <code>@context</code> 객체는 <code>@base</code>와 <code>@language</code>만 가질 수 있다(예: <code>&quot;@context&quot;: [&quot;http://www.w3.org/ns/csvw&quot;, {&quot;@language&quot;: &quot;en&quot;}]</code>). CSVW는 이 두 속성만 허용하고 다른 속성(예: <code>@vocab</code>)에 오류를 요구하므로, 이 오류는 표준을 따른다.</li><li>CSV 셀의 어휘 형식은 datatype <code>boolean</code>, <code>integer</code>, <code>decimal</code>, <code>date</code>, <code>number</code>, <code>double</code>, <code>float</code>과, 이 가운데 하나를 <code>base</code>로 가진 datatype에서만 검사한다. 다른 datatype(예: <code>dateTime</code>)의 잘못된 셀은 datatype을 유지한다. <code>format</code>을 적용하지 않으므로 셀은 datatype의 표준 형식과 비교한다.</li><li>CSVW 속성 <code>required</code>, <code>primaryKey</code>, <code>rowTitles</code>의 값은 검사하지만 셀에 적용하지 않는다. 누락된 값은 스키마의 자리와 규칙이 보고한다.</li><li><code>--context</code>는 CSV 파일 뒤에만 사용할 수 있다. TriG, N-Quads, JSON-LD는 파일 안에서 그래프 이름을 정한다.</li><li>RDF 1.2 구문은 읽지 않는다. <code>@base</code>가 없는 상대 IRI는 파일의 위치를 기준으로 해석된다.</li><li>이 형식들의 W3C 시험 모음 전체를 통과하지는 않는다.</li></ul><h3 id="s8-2">rdflib과의 차이</h3><p>rdflib 7.6.0은 다음 경우에 JSON-LD 1.1과 다르며, leanonia는 JSON-LD 1.1을 따른다. <code>quads</code>의 출력을 rdflib과 비교하면 다음 차이가 나타난다.</p><ul><li>빈 노드로 확장되는 키(예: <code>&quot;rel&quot;: &quot;_:rel&quot;</code>로 정의한 용어)는 트리플을 만들지 않는다. rdflib은 키 값 안의 노드의 트리플도 제거하지만, leanonia는 그 트리플을 유지하고 경고를 출력한다.</li><li>상대 IRI로 확장되는 키(예: <code>a/b:c</code>)는 leanonia에서 경고와 함께 트리플을 만들지 않는다. rdflib은 키를 파일 위치 기준으로 해석하여 그 술어의 트리플을 만든다.</li><li>역방향 속성의 값인 리스트는 <code>invalid reverse property value</code> 오류이며, <code>@reverse</code> 안의 역방향 용어의 값인 리터럴도 같은 오류이다. rdflib은 리스트 노드를 역방향 속성의 주어로 한 리스트의 트리플을 만들고, 리터럴에서는 정방향 트리플을 만든다.</li><li>값이 <code>{&quot;@value&quot;: null}</code>이거나 <code>@language</code>만 가진 맵(예: <code>{&quot;@language&quot;: &quot;en&quot;}</code>)인 <code>@list</code> 용어는 트리플을 만들지 않는다. JSON-LD 1.1은 이러한 값을 null로 바꾸고 값이 null인 키를 제거하기 때문이다. leanonia는 <code>@language</code> 맵에 경고도 출력하며, rdflib은 객체가 <code>rdf:nil</code>인 트리플을 만든다.</li><li><code>@value</code> 없이 <code>@language</code>와 다른 항목을 가진 맵(예: <code>{&quot;@language&quot;: &quot;en&quot;, &quot;@id&quot;: &quot;http://example.org/x&quot;}</code>)은 JSON-LD 1.1에서 노드 객체이다. leanonia는 경고와 함께 <code>@language</code>를 무시하고, 그 노드로의 연결을 포함한 노드의 트리플을 만든다. rdflib은 <code>@language</code>를 가진 모든 맵을 값 객체로 해석하므로, <code>@value</code>가 없으면 트리플을 만들지 않는다.</li><li><code>@list</code> 객체 안의 배열(예: <code>&quot;ex:p&quot;: {&quot;@list&quot;: [[&quot;a&quot;, [&quot;b&quot;]], &quot;c&quot;]}</code>)은 키에 <code>@list</code> 컨테이너가 없으면 JSON-LD 1.1의 요구에 따라 바깥 리스트에 포함된다. leanonia는 리스트 <code>&quot;a&quot;</code>, <code>&quot;b&quot;</code>, <code>&quot;c&quot;</code>를 만들고, rdflib은 안쪽 배열마다 문자열 항목 하나(예: <code>&quot;[&#x27;a&#x27;, [&#x27;b&#x27;]]&quot;</code>)를 만든다.</li><li><code>@id</code> 없이 <code>@graph</code>와 다른 항목(속성이나 <code>&quot;@language&quot;: &quot;en&quot;</code>)을 가진 최상위 맵은 JSON-LD 1.1에서 노드 객체이므로, 그 <code>@graph</code>는 빈 노드가 이름인 그래프이다. leanonia는 <code>@graph</code>의 쿼드를 그 그래프에 넣고 <code>check</code>는 이를 알 수 없는 그래프로 보고한다. rdflib은 쿼드를 기본 그래프에 넣는다.</li></ul><h3 id="s8-3">경고를 출력하는 입력</h3><p>가져오기는 다음 입력마다 표준 오류에 경고를 출력한다. JSON-LD 1.1과 CSVW는 leanonia가 적용하지 않는 CSVW 기능을 제외한 각 입력을 무시하거나 대체하도록 요구한다.</p><ul><li>IRI로 확장되지 않는 JSON-LD 키(예: <code>@vocab</code>이 없을 때의 <code>temprature</code>), JSON-LD가 정의하지 않는 키워드 형태의 키(예: <code>@comment</code>)</li><li>빈 노드나 상대 IRI로 확장되는 JSON-LD 키. 키는 트리플을 만들지 않고, 값 안의 노드는 유지된다</li><li>키워드 형태를 가진 JSON-LD 용어, 또는 키워드 형태를 가진 용어의 <code>@id</code>나 <code>@reverse</code>. leanonia는 그 용어를 정의하지 않는다</li><li><code>@language</code>만 가진 JSON-LD 맵(예: <code>&quot;ex:p&quot;: {&quot;@language&quot;: &quot;en&quot;}</code>). <code>@value</code>가 없으므로 트리플을 만들지 않는다</li><li>JSON-LD 1.1이 노드 객체에서 무시하는 키워드(예: <code>{&quot;@language&quot;: &quot;en&quot;, &quot;@id&quot;: &quot;http://example.org/x&quot;}</code>의 <code>@language</code>, 컨텍스트 밖의 <code>@vocab</code>). 노드는 다른 항목을 유지하며, <code>@nest</code> 키의 값인 중첩 객체의 키워드는 노드의 키워드로 센다. 문자열이 아닌 <code>@language</code> 값과 <code>&quot;ltr&quot;</code>, <code>&quot;rtl&quot;</code> 이외의 <code>@direction</code> 값은 오류이다</li><li>그 위치에서 CSVW가 정의하지 않는 CSVW 속성(예: 열의 <code>titel</code>). <code>dc:title</code> 같은 공통 속성은 dialect에서만 경고를 받는다</li><li>CSVW가 허용하지 않는 CSVW 속성 값(예: <code>&quot;required&quot;: &quot;yes&quot;</code>). leanonia는 속성의 기본값(이 예에서는 <code>false</code>)을 사용하고, 기본값이 없으면 속성이 없는 것으로 처리한다. 허용되지 않는 배열 항목(예: <code>&quot;null&quot;: [&quot;-&quot;, 0]</code>의 <code>0</code>)은 제거되고 다른 항목은 유지된다. 허용되지 않는 <code>titles</code>의 언어 맵 항목도 같은 방식으로 제거된다</li><li>leanonia가 적용하지 않는 CSVW 기능(예: datatype의 <code>minimum</code>, 표 스키마의 <code>foreignKeys</code>)</li><li>열의 datatype과 일치하지 않는 CSV 셀. leanonia는 그 셀을 문자열로 해석한다</li></ul></section><section id="s9" aria-labelledby="s9-h"><h2 id="s9-h"><span class="sec-n">9</span><span class="sec-t">사건과 액션</span></h2><p><code>run</code>은 단계의 나열을 메모리의 데이터에 적용하고, 첫 번째로 거부된 단계에서 멈춘다. 결과는 저장하지 않는다. 단계는 다음 세 종류이다.</p><div class="table-wrap"><table><thead><tr><th>단계</th><th>효과</th></tr></thead><tbody><tr><td><code>&lt;action&gt; [&lt;name&gt;=&lt;value&gt;]...</code></td><td><code class="nw">App.actions</code>의 액션을 이 인수로 제출한다</td></tr><tr><td><code>commit &lt;event IRI&gt;</code></td><td>미확정 사건을 확정한다</td></tr><tr><td><code>abort &lt;event IRI&gt;</code></td><td>미확정 사건을 취소한다</td></tr></tbody></table></div><p><code>--then</code>은 단계를 구분한다. 파일과 <code>--json</code>은 마지막 단계 뒤에 작성한다. 파일이 없으면 <code>run</code>은 Lean 데이터에서 시작한다. 수량 인수는 <code>&quot;2.5 MilliM-PER-SEC&quot;</code>와 같이 따옴표 안에 작성한다.</p><p>단계의 결과는 수락(<code>accepted</code>), 거부(<code>rejected</code>), 오류 가운데 하나이다. 오류는 인수, 기록의 구조, 사건의 상태 같은 입력의 문제이고, 거부는 입력에 문제가 없으나 규칙을 위반하는 경우이다. 각 단계는 그 단계가 변경할 수 있는 규칙만 다시 검사한다. 이 국소 검사는 새로 생긴 실패만 보고한다.</p><div class="table-wrap"><table><thead><tr><th>종료 코드</th><th>조건</th></tr></thead><tbody><tr><td>0</td><td>모든 단계가 수락되었다</td></tr><tr><td>1</td><td>거부된 단계가 있다. 마지막 줄은 <code>run: rejected at step &lt;k&gt; of &lt;n&gt;</code>이다</td></tr><tr><td>2</td><td>사용법 오류, 모든 명령을 중단하는 오류, 실행할 수 없는 단계. 보고서는 출력되지 않는다</td></tr></tbody></table></div><p>다음은 <code>library</code> 예제에서 대출 액션 <code>checkout</code>을 제출하고 그 사건을 확정한 출력이다. 종료 코드는 0이다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe library run checkout event=ex:ev_checkout_3 loan=ex:loan_3 member=ex:alice item=ex:book_2 due=2026-05-01 --then commit ex:ev_checkout_3
+step 1: checkout event=ex:ev_checkout_3 loan=ex:loan_3 member=ex:alice item=ex:book_2 due=2026-05-01
+result: accepted
+checked: 11 rules (default: slot(item), consistent(item), range(item), slot(borrower), consistent(borrower), range(borrower), slot(dueDate), consistent(dueDate), range(dueDate), loan-limit, item-one-loan)
+events: 1
+  event             status   fills  begins     ends
+  ex:ev_checkout_3  pending  -      ex:loan_3  -
+changes: 0
+step 2: commit ex:ev_checkout_3
+result: accepted
+checked: 11 rules (default: slot(item), consistent(item), range(item), slot(borrower), consistent(borrower), range(borrower), slot(dueDate), consistent(dueDate), range(dueDate), loan-limit, item-one-loan)
+events: 1
+  event             status     fills  begins     ends
+  ex:ev_checkout_3  committed  -      ex:loan_3  -
+changes: 4
+  context  entity     slot      before  after
+  default  ex:loan_3  type      -       lib:Loan
+  default  ex:loan_3  item      -       ex:book_2
+  default  ex:loan_3  borrower  -       ex:alice
+  default  ex:loan_3  dueDate   -       2026-05-01
+run: accepted, 2 steps</code></pre></div><p>1단계의 제출은 대출 <code>ex:loan_3</code>을 시작하는 미확정 사건 <code>ex:ev_checkout_3</code>을 기록한다. 미확정 사건만 시작한 개체는 현재 상태에 포함되지 않으므로 변경은 0개이다. 2단계에서 사건이 확정되면 <code>ex:loan_3</code>이 현재 상태에 포함되고, 타입과 세 자리의 변경 4개가 보고된다.</p><figure class="fig" id="f-events"><div class="fig-scroll" style="--minw:780px"><svg class="sv" viewBox="0 0 980 378" style="max-width:980px" role="img" aria-labelledby="f-events-t f-events-d" xmlns="http://www.w3.org/2000/svg"><title id="f-events-t">library 예제에서 checkout 제출과 commit의 두 단계</title><desc id="f-events-d">처음 상태에는 사건 ex:ev_checkout_3이 없고 ex:loan_3도 현재 상태에 없다. 1단계에서 checkout을 제출하면 사건이 pending 상태로 기록되며, ex:loan_3은 아직 현재 상태에 없으므로 변경은 0개이다. 2단계에서 commit하면 사건이 committed가 되고 ex:loan_3이 현재 상태에 포함되어 type, item, borrower, dueDate의 변경 4개가 보고된다.</desc><defs><marker id="ah-f-events" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="16" width="300" height="176" rx="8" class="panel"/><text x="32" y="42" class="b">처음 상태</text><text x="32" y="76" class="mono sm">ex:ev_checkout_3</text><text x="32" y="105" class="sub">기록 없음</text><text x="32" y="136" class="mono sm">ex:loan_3</text><circle cx="42" cy="160" r="8" class="ic-ring"/><text x="58" y="165" class="sm">현재 상태에 없음</text><text x="300" y="165" class="b sm" text-anchor="end">변경 0</text><rect x="340" y="16" width="300" height="176" rx="8" class="panel"/><text x="356" y="42" class="b">1단계 후</text><text x="624" y="42" class="mono sub" text-anchor="end">checkout 제출</text><text x="356" y="76" class="mono sm">ex:ev_checkout_3</text><circle cx="366" cy="100" r="8" class="ic-warn"/><path d="M366,95 v5.4 l3.8,2.6" class="ic-mark-dark"/><text x="382" y="105" class="mono sm">pending</text><text x="356" y="136" class="mono sm">ex:loan_3</text><circle cx="366" cy="160" r="8" class="ic-ring"/><text x="382" y="165" class="sm">현재 상태에 없음</text><text x="624" y="165" class="b sm" text-anchor="end">변경 0</text><rect x="664" y="16" width="300" height="176" rx="8" class="panel"/><text x="680" y="42" class="b">2단계 후</text><text x="948" y="42" class="mono sub" text-anchor="end">commit</text><text x="680" y="76" class="mono sm">ex:ev_checkout_3</text><circle cx="690" cy="100" r="8" class="ic-good"/><path d="M685.8,100.2 l3,3.2 l5.6,-6.4" class="ic-mark"/><text x="706" y="105" class="mono sm">committed</text><text x="680" y="136" class="mono sm">ex:loan_3</text><circle cx="690" cy="160" r="8" class="ic-dot"/><text x="706" y="165" class="sm">현재 상태에 있음</text><text x="948" y="165" class="b sm" text-anchor="end">변경 4</text><path d="M316,104 H340" class="edge" marker-end="url(#ah-f-events)"/><path d="M640,104 H664" class="edge" marker-end="url(#ah-f-events)"/><rect x="16" y="212" width="948" height="150" rx="8" class="panel"/><text x="32" y="240" class="b">2단계의 변경 4개</text><text x="32" y="266" class="sub">자리</text><text x="200" y="266" class="sub">변경 전</text><text x="360" y="266" class="sub">변경 후</text><text x="32" y="290" class="mono sm">type</text><text x="200" y="290" class="mono sm">-</text><path d="M222,285 H344" class="edge" marker-end="url(#ah-f-events)"/><text x="360" y="290" class="mono sm">lib:Loan</text><text x="32" y="310" class="mono sm">item</text><text x="200" y="310" class="mono sm">-</text><path d="M222,305 H344" class="edge" marker-end="url(#ah-f-events)"/><text x="360" y="310" class="mono sm">ex:book_2</text><text x="32" y="330" class="mono sm">borrower</text><text x="200" y="330" class="mono sm">-</text><path d="M222,325 H344" class="edge" marker-end="url(#ah-f-events)"/><text x="360" y="330" class="mono sm">ex:alice</text><text x="32" y="350" class="mono sm">dueDate</text><text x="200" y="350" class="mono sm">-</text><path d="M222,345 H344" class="edge" marker-end="url(#ah-f-events)"/><text x="360" y="350" class="mono sm">2026-05-01</text><text x="560" y="266" class="sub">개체</text><text x="560" y="290" class="mono sm">ex:loan_3</text><text x="560" y="314" class="sub">맥락</text><text x="560" y="338" class="mono sm">default</text></svg></div><p class="scroll-hint">가로로 스크롤하면 그림 전체를 볼 수 있다.</p><figcaption><span class="fig-n">그림 10.</span> <code>library</code>의 <code>run</code> 두 단계. 미확정 사건이 시작한 개체는 확정될 때 현재 상태에 포함된다.</figcaption></figure><p>같은 제출 뒤에 <code>abort</code>로 사건을 취소하면 사건의 상태는 <code>aborted</code>가 된다. 취소된 사건은 현재 상태에 영향을 미치지 않으므로 변경은 0개이다. 종료 코드는 0이다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe library run checkout event=ex:ev_checkout_3 loan=ex:loan_3 member=ex:alice item=ex:book_2 due=2026-05-01 --then abort ex:ev_checkout_3
+...
+step 2: abort ex:ev_checkout_3
+result: accepted
+checked: 0 rules
+events: 1
+  event             status   fills  begins     ends
+  ex:ev_checkout_3  aborted  -      ex:loan_3  -
+changes: 0
+run: accepted, 2 steps</code></pre></div><p>기록은 추가만 되므로 확정된 효과는 유지된다. 효과를 되돌리려면 새 사건을 기록한다. 예를 들어 <code>library</code>의 반납 액션 <code>return</code>은 대출을 삭제하지 않고, 대출을 종료하는 사건을 기록한다. 액션 이름이 <code>App.actions</code>에 없으면 단계를 실행할 수 없으므로 종료 코드는 2이다(7절의 <code>lend</code> 예).</p><p><a href="../api/actions.md">docs/api/actions.md</a>는 범위별 인수의 해석, 국소 검사, JSON 출력을 설명한다.</p></section><section id="s10" aria-labelledby="s10-h"><h2 id="s10-h"><span class="sec-n">10</span><span class="sec-t">맥락과 대응 규칙</span></h2><p>기본 맥락은 관측 사실을 기록하고, 관점 맥락은 같은 현상을 특정 분야의 어휘로 해석한다. RDF에서 기본 맥락은 기본 그래프이고, 관점 맥락은 관점마다 하나의 이름 있는 그래프이다. 관점마다 별도의 스키마가 있으므로, 관점의 기록과 규칙은 그 관점의 클래스와 속성만 사용한다.</p><p><code>plant</code> 예제는 같은 설비 이상을 정비 관점에서 고장(<code>Failure</code>), 품질 관점에서 결함 원인(<code>DefectCause</code>), 안전 관점에서 위험(<code>Hazard</code>)으로 기록한다. 세 관점의 그래프 IRI는 <code>http://example.org/plant/graph/maintenance</code>, <code>http://example.org/plant/graph/quality</code>, <code>http://example.org/plant/graph/safety</code>이다.</p><p>대응 규칙은 조건이 성립하는 기본 맥락의 개체가 두 관점의 클래스에 함께 속하거나 함께 속하지 않아야 한다는 규칙이다. <code>examples/plant/Plant.lean</code>은 대응 규칙 두 개를 선언한다.</p><div class="code" data-kind="src"><div class="code-head"><span class="code-l">Lean</span></div><pre><code>  bindings := [
+    { left := .maintenance, leftClass := .failure, right := .quality, rightClass := .defectCause },
+    { left := .quality, leftClass := .defectCause, right := .safety, rightClass := .hazard,
+      when := .some (.prop .temperature) (.atLeast (.quantity ⟨80.0, degC⟩)) } ]</code></pre></div><p>첫 번째 대응 규칙은 정비의 <code>Failure</code>와 품질의 <code>DefectCause</code>가 항상 대응해야 한다는 규칙이다. 두 번째 대응 규칙은 온도가 80.0 ℃ 이상일 때 품질의 <code>DefectCause</code>와 안전의 <code>Hazard</code>가 대응해야 한다는 규칙이다.</p><p><code>examples/plant/line3.trig</code>의 세 이상은 다음과 같다.</p><div class="table-wrap"><table><thead><tr><th>개체</th><th>온도</th><th>정비 <code class="nw">Failure</code></th><th>품질 <code class="nw">DefectCause</code></th><th>안전 <code class="nw">Hazard</code></th><th>판정</th></tr></thead><tbody><tr><td><code class="nw">ex:anomaly_85</code></td><td>85.0 ℃</td><td>있음</td><td>있음</td><td>있음</td><td>두 대응 규칙을 만족</td></tr><tr><td><code class="nw">ex:anomaly_80</code></td><td>80.0 ℃</td><td>없음</td><td>없음</td><td>있음</td><td><code>binding(DefectCause ~ Hazard)</code> 위반</td></tr><tr><td><code class="nw">ex:anomaly_79</code></td><td>79.9 ℃</td><td>없음</td><td>없음</td><td>있음</td><td>조건이 성립하지 않으므로 두 번째 대응 규칙은 비활성</td></tr></tbody></table></div><figure class="fig" id="f-contexts"><div class="fig-scroll" style="--minw:800px"><svg class="sv" viewBox="0 0 1030 398" style="max-width:1030px" role="img" aria-labelledby="f-contexts-t f-contexts-d" xmlns="http://www.w3.org/2000/svg"><title id="f-contexts-t">plant 예제의 기본 맥락, 관점 세 개, 대응 규칙 두 개</title><desc id="f-contexts-d">기본 맥락에는 온도가 85.0, 80.0, 79.9 ℃인 이상 세 개가 있다. anomaly_85는 정비의 Failure, 품질의 DefectCause, 안전의 Hazard를 모두 가지며 두 대응 규칙을 만족한다. anomaly_80은 Hazard만 가지며 온도가 80.0 ℃ 이상이므로 DefectCause ~ Hazard 대응 규칙을 위반한다. anomaly_79는 Hazard만 가지지만 온도가 80.0 ℃ 미만이므로 이 대응 규칙은 비활성이다. Failure ~ DefectCause는 항상 대응해야 한다.</desc><defs><marker id="ah-f-contexts" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="122" width="300" height="262" rx="8" class="panel"/><text x="32" y="150" class="b">기본 맥락</text><text x="116" y="150" class="sub">기본 그래프</text><rect x="356" y="122" width="148" height="262" rx="8" class="panel"/><text x="430" y="150" class="b" text-anchor="middle">정비</text><text x="430" y="169" class="mono sub" text-anchor="middle">maintenance</text><text x="430" y="190" class="mono b sm" text-anchor="middle">Failure</text><rect x="536" y="122" width="148" height="262" rx="8" class="panel"/><text x="610" y="150" class="b" text-anchor="middle">품질</text><text x="610" y="169" class="mono sub" text-anchor="middle">quality</text><text x="610" y="190" class="mono b sm" text-anchor="middle">DefectCause</text><rect x="716" y="122" width="148" height="262" rx="8" class="panel"/><text x="790" y="150" class="b" text-anchor="middle">안전</text><text x="790" y="169" class="mono sub" text-anchor="middle">safety</text><text x="790" y="190" class="mono b sm" text-anchor="middle">Hazard</text><path d="M430,118 Q520,70 610,118" class="bind"/><text x="600" y="52" class="sub" text-anchor="end">항상</text><text x="600" y="72" class="mono sub" text-anchor="end">Failure ~ DefectCause</text><path d="M610,118 Q700,70 790,118" class="bind"/><text x="620" y="52" class="sub">온도 ≥ 80.0 ℃</text><text x="620" y="72" class="mono sub">DefectCause ~ Hazard</text><text x="890" y="150" class="b">판정</text><text x="32" y="232" class="mono b">ex:anomaly_85</text><text x="32" y="252" class="sub">온도 85.0 ℃</text><circle cx="416" cy="235" r="8" class="ic-dot"/><text x="430" y="240" class="sub">있음</text><circle cx="596" cy="235" r="8" class="ic-dot"/><text x="610" y="240" class="sub">있음</text><circle cx="776" cy="235" r="8" class="ic-dot"/><text x="790" y="240" class="sub">있음</text><circle cx="898" cy="235" r="8" class="ic-good"/><path d="M893.8,235.2 l3,3.2 l5.6,-6.4" class="ic-mark"/><text x="914" y="240" class="sm">만족</text><rect x="20" y="268" width="1000" height="50" rx="6" class="tint-crit"/><text x="32" y="290" class="mono b">ex:anomaly_80</text><text x="32" y="310" class="sub">온도 80.0 ℃</text><circle cx="416" cy="293" r="8" class="ic-ring"/><text x="430" y="298" class="sub">없음</text><circle cx="596" cy="293" r="8" class="ic-ring"/><text x="610" y="298" class="sub">없음</text><circle cx="776" cy="293" r="8" class="ic-dot"/><text x="790" y="298" class="sub">있음</text><circle cx="898" cy="293" r="8" class="ic-crit"/><path d="M894.4,289.4 l7.2,7.2 M901.6,289.4 l-7.2,7.2" class="ic-mark"/><text x="914" y="298" class="sm">위반</text><text x="32" y="348" class="mono b">ex:anomaly_79</text><text x="32" y="368" class="sub">온도 79.9 ℃</text><circle cx="416" cy="351" r="8" class="ic-ring"/><text x="430" y="356" class="sub">없음</text><circle cx="596" cy="351" r="8" class="ic-ring"/><text x="610" y="356" class="sub">없음</text><circle cx="776" cy="351" r="8" class="ic-dot"/><text x="790" y="356" class="sub">있음</text><path d="M891,351 h14" class="ic-dash"/><text x="914" y="356" class="sm">비활성</text></svg></div><p class="scroll-hint">가로로 스크롤하면 그림 전체를 볼 수 있다.</p><figcaption><span class="fig-n">그림 11.</span> <code>plant</code>의 맥락과 대응 규칙. 채워진 원은 그 관점의 클래스에 속함을, 빈 원은 속하지 않음을 의미한다.</figcaption></figure><p>보고서는 대응 규칙의 위반을 맥락 <code>-</code>로 보고한다. 대응 규칙은 두 관점 맥락을 함께 참조하므로 한 맥락에 속하지 않기 때문이다. 내용은 개체가 속한 클래스, 속하지 않은 클래스, 활성 조건의 순서이다.</p><div class="code" data-kind="src"><div class="code-head"><span class="code-l">텍스트</span></div><pre><code>  -        ex:anomaly_80  binding(DefectCause ~ Hazard)  Hazard in safety but no DefectCause in quality (when temperature &gt;= 80.0 DEG_C)</code></pre></div><p>대응 규칙의 활성 여부는 저장하지 않고, 현재 기본 맥락의 사실에서 계산한다. 조건은 채워진 값만 확인한다. 기본 맥락의 온도 자리에 따른 <code>binding(DefectCause ~ Hazard)</code>의 판정은 다음과 같다(해설 6장).</p><div class="table-wrap"><table><thead><tr><th>기본 맥락의 온도</th><th>활성 여부</th><th>보고</th></tr></thead><tbody><tr><td>80.0 ℃ 이상의 채워진 값</td><td>활성</td><td>두 소속이 다르면 대응 규칙 위반</td></tr><tr><td>80.0 ℃ 미만의 채워진 값</td><td>비활성</td><td>없음</td></tr><tr><td>다른 단위의 채워진 값</td><td>비활성</td><td><code class="nw">unit(temperature)</code> 위반</td></tr><tr><td>미정 자리</td><td>비활성</td><td>미정 행</td></tr><tr><td>알 수 없음, 없음</td><td>비활성</td><td>없음</td></tr></tbody></table></div><p>관점 그래프에 다른 관점의 어휘가 있으면 위반이다. 관점이 없는 온톨로지는 <code>Ontology.single</code>로 작성하며, <code>library</code>와 <code>caffeine</code> 예제가 이 형태이다.</p></section><section id="s11" aria-labelledby="s11-h"><h2 id="s11-h"><span class="sec-n">11</span><span class="sec-t">정의식 분류</span></h2><p>정의식은 클래스의 충분조건이며, 스키마의 <code>defs</code> 필드에 기록한다. 클래스 식은 클래스 <code>cls</code>, 교집합 <code>and</code>, 존재 제한 <code>some path e</code>로 구성된다. <code>classify</code>는 정의식이 도출한 소속을 출력하며, 정의식은 서로를 참조할 수 있다. 분류의 결과는 기록된 타입에서 시작한 정의식의 최소 고정점과 같다.</p><p><code>plant</code>의 <code>AnomalousEquipment</code>는 이상(<code>Anomaly</code>)이 <code>onEquipment</code>로 연결된 설비이다.</p><div class="code" data-kind="src"><div class="code-head"><span class="code-l">Lean</span></div><pre><code>    { cls := .anomalousEquipment,
+      expr := .and (.cls .equipment) (.some (.inv .onEquipment) (.cls .anomaly)) },</code></pre></div><p><code>line3.trig</code>의 세 이상은 모두 <code>ex:press_1</code>에서 발생하였으므로 <code>ex:press_1</code>만 분류된다. <code>ex:line_3</code>과 <code>ex:site_1</code>은 설비이지만 연결된 이상이 없다. 다음 출력의 종료 코드는 0이다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe plant classify examples/plant/line3.trig
+read: 40 quads, 4 contexts (default, maintenance, quality, safety)
+classified: 6 entities in 4 contexts (default, maintenance, quality, safety)
+memberships: 1
+  context  class               entity      basis
+  default  AnomalousEquipment  ex:press_1  definition(AnomalousEquipment)</code></pre></div><figure class="fig" id="f-classify"><div class="fig-scroll" style="--minw:760px"><svg class="sv" viewBox="0 0 940 352" style="max-width:940px" role="img" aria-labelledby="f-classify-t f-classify-d" xmlns="http://www.w3.org/2000/svg"><title id="f-classify-t">plant의 정의식 AnomalousEquipment에 의한 분류</title><desc id="f-classify-d">정의식은 Equipment이면서 onEquipment의 역방향으로 Anomaly에 도달하는 개체를 AnomalousEquipment로 분류한다. 이상 세 개가 모두 ex:press_1에 연결되어 있으므로 ex:press_1만 분류된다. ex:line_3과 ex:site_1은 연결된 이상이 없어 분류되지 않는다.</desc><defs><marker id="ah-f-classify" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="70" width="190" height="50" rx="8" class="box"/><text x="30" y="92" class="mono b sm">ex:anomaly_85</text><text x="30" y="110" class="mono sub">Anomaly</text><path d="M206,95 C262,95 262,121 316,121" class="edge" marker-end="url(#ah-f-classify)"/><rect x="16" y="136" width="190" height="50" rx="8" class="box"/><text x="30" y="158" class="mono b sm">ex:anomaly_80</text><text x="30" y="176" class="mono sub">Anomaly</text><path d="M206,161 C262,161 262,121 316,121" class="edge" marker-end="url(#ah-f-classify)"/><rect x="16" y="202" width="190" height="50" rx="8" class="box"/><text x="30" y="224" class="mono b sm">ex:anomaly_79</text><text x="30" y="242" class="mono sub">Anomaly</text><path d="M206,227 C262,227 262,121 316,121" class="edge" marker-end="url(#ah-f-classify)"/><text x="262" y="60" class="mono sub" text-anchor="middle">onEquipment</text><rect x="316" y="96" width="190" height="50" rx="8" class="box"/><text x="330" y="118" class="mono b sm">ex:press_1</text><text x="330" y="136" class="mono sub">Equipment</text><rect x="316" y="206" width="190" height="50" rx="8" class="box"/><text x="330" y="228" class="mono b sm">ex:line_3</text><text x="330" y="246" class="mono sub">Equipment</text><rect x="316" y="286" width="190" height="50" rx="8" class="box"/><text x="330" y="308" class="mono b sm">ex:site_1</text><text x="330" y="326" class="mono sub">Equipment</text><path d="M506,121 H566" class="edge" marker-end="url(#ah-f-classify)"/><rect x="566" y="92" width="360" height="58" rx="8" class="box box-good"/><circle cx="588" cy="121" r="8" class="ic-good"/><path d="M583.8,121.2 l3,3.2 l5.6,-6.4" class="ic-mark"/><text x="606" y="117" class="mono b sm">AnomalousEquipment</text><text x="606" y="137" class="mono sub">definition(AnomalousEquipment)</text><path d="M581,231 h14" class="ic-dash"/><text x="606" y="236" class="sub">연결된 이상이 없으므로 분류되지 않음</text><path d="M581,311 h14" class="ic-dash"/><text x="606" y="316" class="sub">연결된 이상이 없으므로 분류되지 않음</text><text x="16" y="30" class="b sm">정의식</text><text x="76" y="30" class="mono sub">.and (.cls .equipment) (.some (.inv .onEquipment) (.cls .anomaly))</text></svg></div><p class="scroll-hint">가로로 스크롤하면 그림 전체를 볼 수 있다.</p><figcaption><span class="fig-n">그림 12.</span> <code>classify</code>가 도출한 소속. 근거 열 <code>definition(AnomalousEquipment)</code>은 소속을 만든 정의식이다.</figcaption></figure><p><code>caffeine</code>의 Lean 데이터에서는 두 분석이 <code>CaffeineAssay</code>로 분류된다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe caffeine classify
+classified: 42 entities in 1 context (default)
+memberships: 2
+  context  class          entity                                         basis
+  default  CaffeineAssay  https://example.org/caffeine-kg/assay_decaf    definition(CaffeineAssay)
+  default  CaffeineAssay  https://example.org/caffeine-kg/assay_regular  definition(CaffeineAssay)</code></pre></div><p>분류된 소속은 규칙의 대상에 포함되지 않는다. 규칙은 데이터가 기록한 클래스에 적용되며, 이는 SHACL의 <code>sh:targetClass</code>와 같다. <code>--json</code>은 소속을 JSON으로 출력한다. <a href="../api/classification.md">docs/api/classification.md</a>는 보고서를 설명한다.</p></section><section id="s12" aria-labelledby="s12-h"><h2 id="s12-h"><span class="sec-n">12</span><span class="sec-t">질의</span></h2><p>질의는 실행 파일의 <code>App.queries</code>에 Lean 값으로 작성한다. 질의는 한 맥락 안의 트리플 원자와 클래스 원자로 구성되며, 경로에는 <code>prop</code>, <code>inv</code>, <code>seq</code>, <code>plus</code>를 사용할 수 있다. 인수 없는 <code>query</code>는 질의 목록을 출력한다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe plant query
+queries: 4
+  1  temperatures  default  pattern  anomaly, equipment, temperature
+     ?anomaly a Anomaly . ?anomaly onEquipment ?e . ?e label ?equipment . ?anomaly temperature ?temperature
+  2  vibrations  default  pattern  anomaly, temperature, vibration
+     ?anomaly a Anomaly . ?anomaly temperature ?temperature . ?anomaly vibration ?vibration
+  3  hazards  safety  pattern  anomaly, severity
+     ?anomaly a Hazard . ?anomaly severity ?severity
+  4  equipment-units  default  path  equipment, unit, label
+     ?equipment a Equipment . ?equipment (partOf)+ ?unit . ?unit label ?label</code></pre></div><p>질의 <code>equipment-units</code>는 경로 <code>(partOf)+</code>를 사용한다. <code>ex:press_1</code>의 <code>partOf</code>는 <code>ex:line_3</code>이고 <code>ex:line_3</code>의 <code>partOf</code>는 <code>ex:site_1</code>이므로, 결과는 다음 세 행이다. 종료 코드는 0이다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe plant query equipment-units
+equipment,unit,label
+http://example.org/plant/data#line_3,http://example.org/plant/data#site_1,&quot;Site 1&quot;
+http://example.org/plant/data#press_1,http://example.org/plant/data#line_3,&quot;Line 3&quot;
+http://example.org/plant/data#press_1,http://example.org/plant/data#site_1,&quot;Site 1&quot;</code></pre></div><figure class="fig" id="f-query"><div class="fig-scroll" style="--minw:720px"><svg class="sv" viewBox="0 0 900 318" style="max-width:900px" role="img" aria-labelledby="f-query-t f-query-d" xmlns="http://www.w3.org/2000/svg"><title id="f-query-t">질의 equipment-units의 경로 (partOf)+와 결과 세 행</title><desc id="f-query-d">ex:press_1의 partOf는 ex:line_3이고, ex:line_3의 partOf는 ex:site_1이다. (partOf)+ 경로는 한 단계 또는 두 단계로 도달하는 쌍 세 개를 만든다. 결과는 line_3과 site_1(Site 1), press_1과 line_3(Line 3), press_1과 site_1(Site 1)이다.</desc><defs><marker id="ah-f-query" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="60" y="114" width="160" height="60" rx="8" class="box"/><text x="76" y="140" class="mono b">ex:press_1</text><text x="76" y="161" class="mono sub">label &quot;Press 1&quot;</text><rect x="380" y="114" width="160" height="60" rx="8" class="box"/><text x="396" y="140" class="mono b">ex:line_3</text><text x="396" y="161" class="mono sub">label &quot;Line 3&quot;</text><rect x="700" y="114" width="160" height="60" rx="8" class="box"/><text x="716" y="140" class="mono b">ex:site_1</text><text x="716" y="161" class="mono sub">label &quot;Site 1&quot;</text><path d="M220,144 H380" class="edge" marker-end="url(#ah-f-query)"/><text x="300" y="136" class="mono sub" text-anchor="middle">partOf</text><path d="M540,144 H700" class="edge" marker-end="url(#ah-f-query)"/><text x="620" y="136" class="mono sub" text-anchor="middle">partOf</text><path d="M480,114 Q620,48 760,114" class="plus" marker-end="url(#ah-f-query)"/><circle cx="620" cy="72" r="10" class="numdot-c1"/><text x="620" y="76.3" class="numtx" text-anchor="middle">1</text><path d="M160,114 Q300,48 440,114" class="plus" marker-end="url(#ah-f-query)"/><circle cx="300" cy="72" r="10" class="numdot-c1"/><text x="300" y="76.3" class="numtx" text-anchor="middle">2</text><path d="M120,114 Q470,-20 820,114" class="plus" marker-end="url(#ah-f-query)"/><circle cx="470" cy="39" r="10" class="numdot-c1"/><text x="470" y="43.3" class="numtx" text-anchor="middle">3</text><text x="60" y="214" class="sub">equipment</text><text x="240" y="214" class="sub">unit</text><text x="420" y="214" class="sub">label</text><circle cx="40" cy="235" r="9" class="numdot-c1"/><text x="40" y="239.3" class="numtx" text-anchor="middle">1</text><text x="60" y="240" class="mono sm">ex:line_3</text><text x="240" y="240" class="mono sm">ex:site_1</text><text x="420" y="240" class="mono sm">&quot;Site 1&quot;</text><circle cx="40" cy="261" r="9" class="numdot-c1"/><text x="40" y="265.3" class="numtx" text-anchor="middle">2</text><text x="60" y="266" class="mono sm">ex:press_1</text><text x="240" y="266" class="mono sm">ex:line_3</text><text x="420" y="266" class="mono sm">&quot;Line 3&quot;</text><circle cx="40" cy="287" r="9" class="numdot-c1"/><text x="40" y="291.3" class="numtx" text-anchor="middle">3</text><text x="60" y="292" class="mono sm">ex:press_1</text><text x="240" y="292" class="mono sm">ex:site_1</text><text x="420" y="292" class="mono sm">&quot;Site 1&quot;</text></svg></div><p class="scroll-hint">가로로 스크롤하면 그림 전체를 볼 수 있다.</p><figcaption><span class="fig-n">그림 13.</span> 질의 <code>equipment-units</code>의 경로 <code>(partOf)+</code>. 호마다 결과의 행 하나에 해당하며, 번호는 CSV 출력의 순서이다.</figcaption></figure><p>질의 번호는 <code>App.queries</code>에서 질의의 위치이며, 질의를 추가하거나 순서를 변경하면 함께 변경된다. 따라서 스크립트에서는 이름을 사용한다. 행이 없는 질의의 종료 코드도 0이고, 알 수 없는 질의 이름의 종료 코드는 2이다.</p><p>질의 변수는 채워진 값에만 대응하며, 알 수 없음, 없음, 미정인 자리에는 대응하지 않는다. 예를 들어 질의 <code>vibrations</code>의 결과에는 진동이 알 수 없음인 <code>anomaly_85</code>와 없음인 <code>anomaly_80</code>이 포함되지 않는다. <code>query</code>는 가져오기 진단과 알 수 없는 어휘를 출력하지 않으므로, 먼저 <code>check</code>를 실행한다. <a href="../api/queries.md">docs/api/queries.md</a>는 질의의 작성과 CSV 형식을 설명한다.</p></section><section id="s13" aria-labelledby="s13-h"><h2 id="s13-h"><span class="sec-n">13</span><span class="sec-t">SHACL 내보내기</span></h2><p><code>shacl &lt;dir&gt;</code>은 맥락마다 SHACL Core shape 파일 <code>&lt;context&gt;.shapes.ttl</code> 하나를 작성한다. 스키마의 각 규칙은 이름 있는 shape 하나가 된다. leanonia가 스키마에서 도출하는 규칙 <code>slot(p)</code>, <code>consistent(p)</code>, <code>range(p)</code>, <code>unit(p)</code>도 각각 shape 하나가 된다. 자리 상태는 H-RDF 어휘와 <code>sh:or</code>, <code>sh:not</code>으로 표현한다.</p><p><code>--view [&lt;file&gt;...]</code>를 추가하면 현재 상태의 렌더링을 맥락마다 <code>&lt;context&gt;.view.nt</code>로 작성한다. 다음 명령의 종료 코드는 0이며, 경로 구분자는 운영 체제의 구분자이다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake exe plant shacl out --view examples/plant/line3.trig
+wrote out\default.shapes.ttl
+wrote out\maintenance.shapes.ttl
+wrote out\quality.shapes.ttl
+wrote out\safety.shapes.ttl
+wrote out\default.view.nt
+wrote out\maintenance.view.nt
+wrote out\quality.view.nt
+wrote out\safety.view.nt</code></pre></div><p><code>lab</code>의 <code>default.shapes.ttl</code>에서 자리 규칙 <code>slot(temperature)</code>는 다음 shape가 된다.</p><div class="code" data-kind="src"><div class="code-head"><span class="code-l">텍스트</span></div><pre><code>&lt;http://example.org/lab/shapes/default#slot(temperature)&gt; a sh:PropertyShape ;
+  sh:targetClass lab:Run ;
+  sh:path lab:temperature ;
+  sh:minCount 1 .</code></pre></div><figure class="fig" id="f-shacl"><div class="fig-scroll" style="--minw:780px"><svg class="sv" viewBox="0 0 980 548" style="max-width:980px" role="img" aria-labelledby="f-shacl-t f-shacl-d" xmlns="http://www.w3.org/2000/svg"><title id="f-shacl-t">SHACL 내보내기의 두 파일과 일치 정리</title><desc id="f-shacl-d">shacl &lt;dir&gt;은 스키마 규칙과 파생 규칙 slot(p), consistent(p), range(p), unit(p)를 맥락마다 &lt;context&gt;.shapes.ttl로 작성한다. --view는 입력 데이터의 현재 상태를 &lt;context&gt;.view.nt로 렌더링한다. 일치 정리는 렌더링에서 SHACL Core 모형이 찾는 shape 위반과 check가 보고하는 위반이 같음을 보인다. 대응 규칙, 미정 자리, 사건 위반, 다른 관점의 어휘와 알 수 없는 어휘, 정의식이 도출한 소속은 내보내지 않는다.</desc><defs><marker id="ah-f-shacl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="24" width="236" height="112" rx="8" class="box"/><text x="32" y="50" class="b">스키마 규칙</text><text x="32" y="71" class="sub">사용자 규칙과 파생 규칙</text><text x="32" y="92" class="mono sub">slot(p), consistent(p),</text><text x="32" y="113" class="mono sub">range(p), unit(p)</text><rect x="16" y="230" width="236" height="76" rx="8" class="box"/><text x="32" y="256" class="b">입력 데이터</text><text x="32" y="277" class="mono sub">--view [&lt;file&gt;...]</text><path d="M252,80 H356" class="edge" marker-end="url(#ah-f-shacl)"/><text x="304" y="70" class="mono sub" text-anchor="middle">shacl &lt;dir&gt;</text><rect x="356" y="46" width="236" height="68" rx="8" class="box"/><rect x="356" y="54" width="4" height="52" rx="2" class="acc-c2"/><text x="372" y="72" class="b mono">&lt;context&gt;.shapes.ttl</text><text x="372" y="93" class="sub">이름 있는 shape</text><path d="M252,268 H356" class="edge" marker-end="url(#ah-f-shacl)"/><text x="304" y="258" class="mono sub" text-anchor="middle">--view</text><rect x="356" y="234" width="236" height="68" rx="8" class="box"/><rect x="356" y="242" width="4" height="52" rx="2" class="acc-c2"/><text x="372" y="260" class="b mono">&lt;context&gt;.view.nt</text><text x="372" y="281" class="sub">현재 상태의 렌더링</text><path d="M592,80 C628,80 628,150 660,150" class="edge" marker-end="url(#ah-f-shacl)"/><path d="M592,268 C628,268 628,190 660,190" class="edge" marker-end="url(#ah-f-shacl)"/><rect x="660" y="136" width="196" height="68" rx="8" class="box"/><rect x="660" y="144" width="4" height="52" rx="2" class="acc-c2"/><text x="676" y="162" class="b">SHACL Core 모형</text><text x="676" y="183" class="sub">shape의 위반</text><path d="M136,306 V362 H660" class="edge" marker-end="url(#ah-f-shacl)"/><rect x="660" y="330" width="196" height="64" rx="8" class="box"/><rect x="660" y="338" width="4" height="48" rx="2" class="acc-c1"/><text x="676" y="356" class="b mono">check</text><text x="676" y="377" class="sub">같은 데이터의 위반</text><path d="M864,170 h14 V362 h-14" class="bracket"/><text x="890" y="252" class="b sm">같은</text><text x="890" y="272" class="b sm">위반</text><text x="890" y="296" class="sub">일치 정리</text><rect x="16" y="418" width="948" height="116" rx="8" class="panel"/><text x="32" y="446" class="b">내보내지 않는 항목</text><path d="M33,469 h14" class="ic-dash"/><text x="56" y="474" class="sm">관점 사이의 대응 규칙</text><path d="M33,493 h14" class="ic-dash"/><text x="56" y="498" class="sm">미정 자리</text><path d="M33,517 h14" class="ic-dash"/><text x="56" y="522" class="sm">사건 위반<tspan class="mono sub" dx="10">void(p), fill-conflict, fill-type, status-conflict</tspan></text><path d="M613,469 h14" class="ic-dash"/><text x="636" y="474" class="sm">다른 관점의 어휘, 알 수 없는 어휘</text><path d="M613,493 h14" class="ic-dash"/><text x="636" y="498" class="sm">정의식이 도출한 소속</text></svg></div><p class="scroll-hint">가로로 스크롤하면 그림 전체를 볼 수 있다.</p><figcaption><span class="fig-n">그림 14.</span> SHACL 내보내기. 일치 정리의 대상은 <code>--view</code>가 작성한 렌더링이며, 입력 파일은 대상이 아니다.</figcaption></figure><p>내보내기는 검사 보고서의 다음 항목을 제외한다. SHACL Core는 맥락 사이의 조건이나 사건 기록에 대한 조건을 표현할 수 없기 때문이다.</p><ul><li>관점 사이의 대응 규칙</li><li>미정 자리</li><li>사건 위반 <code>void(p)</code>, <code>fill-conflict</code>, <code>fill-type</code>, <code>status-conflict</code></li><li>관점 그래프의 다른 관점 어휘와 알 수 없는 어휘</li><li>정의식이 도출한 소속. 규칙은 <code>sh:targetClass</code>와 같이 데이터가 기록한 클래스에 적용된다</li></ul><p><code>shacl</code>은 SHACL Core가 규칙의 의미를 표현할 수 없으면 규칙의 이름을 출력하고 종료 코드 2로 내보내기를 거부한다.</p><ul><li>표시로 끝날 수 있는 단계 뒤의 역방향 단계(예: 경로 <code>madeBy/^madeBy</code>)</li><li>언어 태그가 있는 문자열을 나열한 <code>oneOf</code></li><li>내보내기가 예약한 규칙 이름이나 IRI, 파일 이름이 될 수 없는 맥락 이름</li></ul><p>수량을 나열한 <code>oneOf</code>는 <code>Schema.problems</code>가 모든 명령에서 거부한다. <code>shacl --view</code>는 출력 후 다른 값으로 해석되는 리터럴을 가진 Lean 데이터도 거부한다.</p><p>일치 정리 <code>Leanonia.Shacl.shacl_agreement</code>는 렌더링된 현재 상태, 즉 <code>shacl &lt;dir&gt; --view [&lt;file&gt;...]</code>가 작성한 <code>&lt;context&gt;.view.nt</code>를 대상으로 하며, 입력 파일은 대상이 아니다. pySHACL에서 <code>check</code>와 같은 위반을 얻으려면 <code>.view.nt</code> 파일을 <code>inference=&quot;none&quot;</code>으로 검증하고, rdflib의 리터럴 정규화를 사용하지 않는다(<code>rdflib.NORMALIZE_LITERALS = False</code>).</p><p>렌더링 대신 입력 파일을 검증하면 pySHACL은 다음 경우에 <code>check</code>와 다르게 판정한다.</p><div class="table-wrap"><table><thead><tr><th>경우</th><th>입력 파일</th><th>렌더링</th></tr></thead><tbody><tr><td>확정된 사건이 개체를 종료함(예: 반납된 대출)</td><td>pySHACL은 종료된 개체도 검사한다</td><td><code class="nw">check</code>와 같다</td></tr><tr><td><code class="nw">sh:in</code>은 항을 비교하므로 <code class="nw">&quot;007&quot;</code>, <code class="nw">&quot;1&quot;</code>, <code class="nw">&quot;05.34&quot;</code>는 7, true, 5.34와 다르다</td><td>추가 위반</td><td><code class="nw">check</code>와 같다</td></tr><tr><td>한 자리의 빈 노드 알 수 없음 표시 두 개</td><td>pySHACL은 값 두 개로 센다</td><td><code class="nw">check</code>와 같다</td></tr><tr><td>수량의 값 <code class="nw">&quot;INF&quot;</code>, <code class="nw">&quot;1e5&quot;</code>, <code>&quot; 2.5&quot;</code></td><td>rdflib 정규화가 일부 위반을 제거한다</td><td>정규화를 사용하지 않으면 <code class="nw">check</code>와 같다</td></tr><tr><td>자기 사실을 가진 미정 노드</td><td>경로가 미정 노드를 통과한다</td><td><code class="nw">check</code>와 같다</td></tr><tr><td>리터럴의 시간대, 지수, 공백</td><td>rdflib 정규화가 위반을 제거한다</td><td>정규화를 사용하지 않으면 <code class="nw">check</code>와 같다</td></tr><tr><td>연도가 1부터 9999 밖인 날짜</td><td>추가 위반</td><td>추가 위반</td></tr><tr><td><code class="nw">100.0000000000000001</code> 같은 <code class="nw">xsd:double</code> 값</td><td>rdflib이 반올림한다</td><td><code class="nw">check</code>와 같다</td></tr><tr><td>대소문자가 다른 언어 태그</td><td>rdflib은 대소문자를 무시한다</td><td>rdflib은 대소문자를 무시한다</td></tr><tr><td>데이터의 <code class="nw">rdfs:subClassOf</code> 트리플</td><td><code class="nw">sh:targetClass</code>와 <code class="nw">sh:class</code>의 범위를 확장한다</td><td><code class="nw">check</code>와 같다</td></tr></tbody></table></div><p>이 차이를 피하려면 <code>--view</code>의 출력을 검증하고, 리터럴 정규화를 사용하지 않으며, 데이터 그래프에 <code>rdfs:subClassOf</code>를 포함하지 않는다. 연도가 1부터 9999 밖인 날짜와 언어 태그가 있는 문자열의 <code>oneOf</code> 목록도 사용하지 않는다. <a href="../api/shacl.md">docs/api/shacl.md</a>는 각 규칙 형태가 생성하는 shape를 나열한다.</p></section><section id="s14" aria-labelledby="s14-h"><h2 id="s14-h"><span class="sec-n">14</span><span class="sec-t">정리와 공리 확인</span></h2><p><code>evals/Statements.lean</code>은 각 정리의 문장을 고정하며, <code>lake env lean evals/Statements.lean</code>은 라이브러리가 그 문장을 증명하는지 확인한다. 라이브러리가 고정된 문장을 모두 증명하면 이 명령은 아무것도 출력하지 않고 종료 코드 0으로 끝난다. 증명은 <code>sorry</code>, <code>admit</code>, <code>native_decide</code>를 사용하지 않는다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake env lean evals/Statements.lean</code></pre></div><div class="table-wrap"><table><thead><tr><th>정리</th><th>내용</th></tr></thead><tbody><tr><td><code class="nw">Leanonia.check_sound</code>, <code class="nw">check_complete</code></td><td><code>check d</code>가 위반을 보고하지 않는 것은 <code class="nw">d.Satisfies</code>가 성립하는 것과 동치이다. <code class="nw">d.Satisfies</code>는 모든 스키마 규칙이 성립하고, 값과 미정 자리를 함께 가진 자리가 없고, 모든 사건 규칙과 대응 규칙이 성립한다는 의미이다</td></tr><tr><td><code class="nw">Leanonia.Graph.mem_instances</code>, <code class="nw">classified_fixpoint</code>, <code class="nw">classified_least</code></td><td>분류기가 개체를 클래스에 나열하는 것은, 기록된 타입에서 시작한 정의식의 최소 고정점이 그 소속을 포함하는 것과 동치이다</td></tr><tr><td><code class="nw">Leanonia.apply_preserves</code>, <code class="nw">localCheck_sound</code></td><td><code class="nw">d.Satisfies</code>가 성립하고 <code>d.apply step</code>이 단계를 수락하면, 새 데이터셋 <code class="nw">d&#x27;</code>에서도 <code class="nw">d&#x27;.Satisfies</code>가 성립한다</td></tr><tr><td><code class="nw">Leanonia.Shacl.shacl_agreement</code></td><td><code class="nw">shacl</code>이 받아들이는 스키마와 데이터에서, SHACL Core 모형이 내보낸 규칙의 shape 위반을 노드에서 찾는 것은 <code class="nw">check</code>가 그 개체의 그 규칙을 보고하는 것과 동치이다</td></tr></tbody></table></div><p><code>Leanonia.apply_preserves_rules</code>와 <code>localCheck_rules_sound</code>는 고정된 네 문장 밖의 라이브러리 정리이다. 이 정리들은 스키마 규칙과 대응 규칙만 가정한 경우의 보존을 보인다. <code>d.RulesHold</code>와 <code>d.BindingsHold</code>가 성립하고 <code>d.apply step</code>이 단계를 수락하면, 데이터가 미정 자리나 사건의 조건을 위반하여도 새 데이터셋 <code>d&#x27;</code>에서 두 조건이 성립한다.</p><p><code>Leanonia/QuerySound.lean</code>은 질의 평가가 건전하고 완전함을 증명한다. 이 정리들도 고정된 문장 밖의 라이브러리 정리이다.</p><div class="table-wrap"><table><thead><tr><th>정리</th><th>내용</th></tr></thead><tbody><tr><td><code class="nw">Leanonia.Query.mem_run</code>, <code class="nw">Query.nodup_run</code></td><td>행이 <code>q.run d</code>에 있는 것은 <code>q.Answers d row</code>가 성립하는 것과 동치이며, <code>q.run d</code>는 각 행을 한 번 나열한다</td></tr><tr><td><code class="nw">Leanonia.Query.mem_lines</code>, <code class="nw">Query.nodup_lines</code></td><td><code class="nw">query</code>가 머리글 아래에 출력하는 CSV 줄은 <code>q.run d</code>의 행이며, 각 행은 한 번 출력된다</td></tr></tbody></table></div><p>정리의 공리를 출력하려면 <code>Leanonia</code>를 <code>import</code>하는 Lean 파일에 <code>#print axioms Leanonia.check_sound</code> 같은 줄을 추가하고, 그 파일을 <code>lake env lean &lt;file&gt;</code>로 실행한다. 다음은 주요 정리 9개의 공리를 출력한 결과이다.</p><div class="code" data-kind="src"><div class="code-head"><span class="code-l">Lean</span></div><pre><code>import Leanonia
+
+#print axioms Leanonia.check_sound
+#print axioms Leanonia.check_complete
+#print axioms Leanonia.Graph.mem_instances
+#print axioms Leanonia.Graph.classified_fixpoint
+#print axioms Leanonia.Graph.classified_least
+#print axioms Leanonia.apply_preserves
+#print axioms Leanonia.localCheck_sound
+#print axioms Leanonia.Shacl.shacl_agreement
+#print axioms Leanonia.Query.mem_run</code></pre></div><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">터미널</span></div><pre><code>$ lake env lean Axioms.lean
+&#x27;Leanonia.check_sound&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Leanonia.check_complete&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Leanonia.Graph.mem_instances&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Leanonia.Graph.classified_fixpoint&#x27; depends on axioms: [propext]
+&#x27;Leanonia.Graph.classified_least&#x27; depends on axioms: [propext]
+&#x27;Leanonia.apply_preserves&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Leanonia.localCheck_sound&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Leanonia.Shacl.shacl_agreement&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Leanonia.Query.mem_run&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]</code></pre></div><p>모든 정리는 Lean의 표준 공리 <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code> 이외의 공리를 사용하지 않는다. <code>classified_fixpoint</code>와 <code>classified_least</code>는 <code>propext</code>만 사용한다. <code>sorry</code>를 사용한 증명의 공리에는 <code>sorryAx</code>가 포함된다. <a href="../api/theorems.md">docs/api/theorems.md</a>는 정리의 전체 문장을 제시한다.</p><h3 id="s14-1">평가 하네스</h3><p>평가 하네스는 프로젝트의 수용 기준을 검사한다. Python 3.12가 필요하며, <code>taskkill</code>과 <code>tools/.venv/Scripts</code> 폴더를 사용하므로 Windows에서 실행한다. 검사 세 개는 가상 환경의 rdflib과 pySHACL도 사용한다.</p><div class="code" data-kind="cmd"><div class="code-head"><span class="code-l">명령</span></div><pre><code>python -m venv tools/.venv
+tools/.venv/Scripts/python -m pip install -r tools/requirements.txt
+python -I -X utf8 evals/run.py</code></pre></div><p>하네스는 <code>lake clean</code>과 <code>lake build</code>를 실행한 뒤 관문과 모든 수용 기준을 검사하고, 점수를 출력하며 <code>evals/last.json</code>을 작성한다. <code>--only ac-13</code>은 증분 빌드 뒤에 기준 하나를 검사하고, <code>--gate forbidden</code>은 <code>sorry</code>, <code>admit</code>, <code>native_decide</code>의 검사만 실행한다.</p><p>2026-12-15 12:57(KST)에 커밋 <code>36820e4</code>에서 실행한 전체 평가의 점수는 100.00이다. 관문 4개(G1 <code>build</code>, G2 <code>forbidden</code>, G3 <code>statements</code>, G4 <code>tools</code>)는 모두 통과하였다. 수용 기준 13개는 가중치 3인 기준 9개와 가중치 2인 기준 4개이며, 모두 통과하여 35점 가운데 35점을 얻었다. 처음부터 실행한 <code>lake build</code>의 시간(Q1)은 27.5 s이며 목표는 300 s이다.</p><div class="table-wrap"><table><thead><tr><th>기준</th><th>가중치</th><th>결과</th><th>하네스의 기록</th></tr></thead><tbody><tr><td>ac-01</td><td>3</td><td>통과</td><td><code>0 of 68 expected vocabulary lines missing, 0 internal imports</code></td></tr><tr><td>ac-02</td><td>3</td><td>통과</td><td><code>3 cases fail with the expected message</code></td></tr><tr><td>ac-03</td><td>3</td><td>통과</td><td><code>17 of 17 cases match; nt 2 of 2, nq 2 of 2, ttl 2 of 2, trig 2 of 2, jsonld 3 of 3, csvw 6 of 6</code></td></tr><tr><td>ac-04</td><td>3</td><td>통과</td><td><code>3 of 3 cases match</code></td></tr><tr><td>ac-05</td><td>3</td><td>통과</td><td><code>3 of 3 cases match, G3 passed</code></td></tr><tr><td>ac-06</td><td>3</td><td>통과</td><td><code>4 of 4 cases match; ac06_prefix uses standard axioms only</code></td></tr><tr><td>ac-07</td><td>3</td><td>통과</td><td><code>1 of 1 cases match; ac07_activation uses standard axioms only</code></td></tr><tr><td>ac-08</td><td>3</td><td>통과</td><td><code>20 of 20 cases match; passing runs: 9 with violations, 9 without</code></td></tr><tr><td>ac-09</td><td>3</td><td>통과</td><td><code>4 of 4 parts use standard axioms only, copy compiles, G2 passed</code></td></tr><tr><td>ac-10</td><td>2</td><td>통과</td><td><code>10 of 10 cases match</code></td></tr><tr><td>ac-11</td><td>2</td><td>통과</td><td><code>3 of 3 cases match</code></td></tr><tr><td>ac-12</td><td>2</td><td>통과</td><td><code>12 of 12 cases match</code></td></tr><tr><td>ac-13</td><td>2</td><td>통과</td><td><code>14 of 14 cases match; 11 commentary files, 23 quotes</code></td></tr></tbody></table></div><figure class="fig" id="f-verification"><div class="ver"><div class="tiles"><div class="tile hero"><div class="tile-l">수용 기준의 가중 점수</div><div class="tile-v">35<span class="tile-of"> / 35</span></div><div class="tile-s">기준 13개 가운데 13개 통과</div></div><div class="tile"><div class="tile-l">전체 점수</div><div class="tile-v sm">100.00</div></div><div class="tile"><div class="tile-l">관문</div><div class="tile-v sm">4 / 4</div><div class="tile-s">G1 G2 G3 G4</div></div></div><div class="ver-block"><div class="sm-title">수용 기준 13개</div><div class="units" role="img" aria-labelledby="f-ver-units-t f-ver-units-d"><span class="vh" id="f-ver-units-t">수용 기준 13개의 가중치와 결과</span><span class="vh" id="f-ver-units-d">ac-01부터 ac-09까지 가중치 3, ac-10부터 ac-13까지 가중치 2이며, 13개 가운데 13개가 통과하였다.</span><span class="ug mark" tabindex="0" data-tip="통과|ac-01, 가중치 3: 0 of 68 expected vocabulary lines missing, 0 internal imports"><span class="ucells"><span class="u u-pass"></span><span class="u u-pass"></span><span class="u u-pass"></span></span><span class="ulab"><code>ac-01</code><span>×3</span></span></span><span class="ug mark" tabindex="0" data-tip="통과|ac-02, 가중치 3: 3 cases fail with the expected message"><span class="ucells"><span class="u u-pass"></span><span class="u u-pass"></span><span class="u u-pass"></span></span><span class="ulab"><code>ac-02</code><span>×3</span></span></span><span class="ug mark" tabindex="0" data-tip="통과|ac-03, 가중치 3: 17 of 17 cases match; nt 2 of 2, nq 2 of 2, ttl 2 of 2, trig 2 of 2, jsonld 3 of 3, csvw 6 of 6"><span class="ucells"><span class="u u-pass"></span><span class="u u-pass"></span><span class="u u-pass"></span></span><span class="ulab"><code>ac-03</code><span>×3</span></span></span><span class="ug mark" tabindex="0" data-tip="통과|ac-04, 가중치 3: 3 of 3 cases match"><span class="ucells"><span class="u u-pass"></span><span class="u u-pass"></span><span class="u u-pass"></span></span><span class="ulab"><code>ac-04</code><span>×3</span></span></span><span class="ug mark" tabindex="0" data-tip="통과|ac-05, 가중치 3: 3 of 3 cases match, G3 passed"><span class="ucells"><span class="u u-pass"></span><span class="u u-pass"></span><span class="u u-pass"></span></span><span class="ulab"><code>ac-05</code><span>×3</span></span></span><span class="ug mark" tabindex="0" data-tip="통과|ac-06, 가중치 3: 4 of 4 cases match; ac06_prefix uses standard axioms only"><span class="ucells"><span class="u u-pass"></span><span class="u u-pass"></span><span class="u u-pass"></span></span><span class="ulab"><code>ac-06</code><span>×3</span></span></span><span class="ug mark" tabindex="0" data-tip="통과|ac-07, 가중치 3: 1 of 1 cases match; ac07_activation uses standard axioms only"><span class="ucells"><span class="u u-pass"></span><span class="u u-pass"></span><span class="u u-pass"></span></span><span class="ulab"><code>ac-07</code><span>×3</span></span></span><span class="ug mark" tabindex="0" data-tip="통과|ac-08, 가중치 3: 20 of 20 cases match; passing runs: 9 with violations, 9 without"><span class="ucells"><span class="u u-pass"></span><span class="u u-pass"></span><span class="u u-pass"></span></span><span class="ulab"><code>ac-08</code><span>×3</span></span></span><span class="ug mark" tabindex="0" data-tip="통과|ac-09, 가중치 3: 4 of 4 parts use standard axioms only, copy compiles, G2 passed"><span class="ucells"><span class="u u-pass"></span><span class="u u-pass"></span><span class="u u-pass"></span></span><span class="ulab"><code>ac-09</code><span>×3</span></span></span><span class="ug mark" tabindex="0" data-tip="통과|ac-10, 가중치 2: 10 of 10 cases match"><span class="ucells"><span class="u u-pass"></span><span class="u u-pass"></span></span><span class="ulab"><code>ac-10</code><span>×2</span></span></span><span class="ug mark" tabindex="0" data-tip="통과|ac-11, 가중치 2: 3 of 3 cases match"><span class="ucells"><span class="u u-pass"></span><span class="u u-pass"></span></span><span class="ulab"><code>ac-11</code><span>×2</span></span></span><span class="ug mark" tabindex="0" data-tip="통과|ac-12, 가중치 2: 12 of 12 cases match"><span class="ucells"><span class="u u-pass"></span><span class="u u-pass"></span></span><span class="ulab"><code>ac-12</code><span>×2</span></span></span><span class="ug mark" tabindex="0" data-tip="통과|ac-13, 가중치 2: 14 of 14 cases match; 11 commentary files, 23 quotes"><span class="ucells"><span class="u u-pass"></span><span class="u u-pass"></span></span><span class="ulab"><code>ac-13</code><span>×2</span></span></span></div><p class="legend"><span class="key key-pass" aria-hidden="true"></span>통과한 기준. 칸 하나는 가중치 1에 해당한다. 각 기준에 포인터를 올리거나 초점을 두면 하네스의 기록이 나타난다.</p></div><div class="ver-block"><div class="sm-title">처음부터 실행한 <code>lake build</code>의 시간(Q1)</div><div class="meter" role="img" aria-labelledby="f-ver-q1-t f-ver-q1-d"><span class="vh" id="f-ver-q1-t">Q1 빌드 시간 27.5 s와 목표 300 s</span><span class="vh" id="f-ver-q1-d">처음부터 실행한 lake build에 27.5 s가 소요되었다. 목표는 300 s이다.</span><div class="m-track"><span class="m-target" style="left:100%"><span>목표 300 s</span></span><span class="m-bar mark" tabindex="0" style="width:9.167%" data-tip="27.5 s|Q1 처음부터 실행한 lake build, 목표 300 s"></span><span class="m-val" style="left:9.167%">27.5 s</span></div><div class="m-axis"><span class="mt" style="left:0%">0 s</span><span class="mt" style="left:33.33%">100 s</span><span class="mt" style="left:66.67%">200 s</span><span class="mt" style="left:100%">300 s</span></div></div></div><p class="source">자료: <code>evals/last.json</code>, 전체 평가 하네스의 실행 기록 (2026-12-15T12:57:07+09:00, 커밋 <code>36820e4</code>).</p><div class="tableview"><table><thead><tr><th>기준</th><th class="n">가중치</th><th>결과</th><th>하네스의 기록</th></tr></thead><tbody><tr><td><code>ac-01</code></td><td class="n">3</td><td>통과</td><td><code>0 of 68 expected vocabulary lines missing, 0 internal imports</code></td></tr><tr><td><code>ac-02</code></td><td class="n">3</td><td>통과</td><td><code>3 cases fail with the expected message</code></td></tr><tr><td><code>ac-03</code></td><td class="n">3</td><td>통과</td><td><code>17 of 17 cases match; nt 2 of 2, nq 2 of 2, ttl 2 of 2, trig 2 of 2, jsonld 3 of 3, csvw 6 of 6</code></td></tr><tr><td><code>ac-04</code></td><td class="n">3</td><td>통과</td><td><code>3 of 3 cases match</code></td></tr><tr><td><code>ac-05</code></td><td class="n">3</td><td>통과</td><td><code>3 of 3 cases match, G3 passed</code></td></tr><tr><td><code>ac-06</code></td><td class="n">3</td><td>통과</td><td><code>4 of 4 cases match; ac06_prefix uses standard axioms only</code></td></tr><tr><td><code>ac-07</code></td><td class="n">3</td><td>통과</td><td><code>1 of 1 cases match; ac07_activation uses standard axioms only</code></td></tr><tr><td><code>ac-08</code></td><td class="n">3</td><td>통과</td><td><code>20 of 20 cases match; passing runs: 9 with violations, 9 without</code></td></tr><tr><td><code>ac-09</code></td><td class="n">3</td><td>통과</td><td><code>4 of 4 parts use standard axioms only, copy compiles, G2 passed</code></td></tr><tr><td><code>ac-10</code></td><td class="n">2</td><td>통과</td><td><code>10 of 10 cases match</code></td></tr><tr><td><code>ac-11</code></td><td class="n">2</td><td>통과</td><td><code>3 of 3 cases match</code></td></tr><tr><td><code>ac-12</code></td><td class="n">2</td><td>통과</td><td><code>12 of 12 cases match</code></td></tr><tr><td><code>ac-13</code></td><td class="n">2</td><td>통과</td><td><code>14 of 14 cases match; 11 commentary files, 23 quotes</code></td></tr></tbody></table><table><thead><tr><th>관문</th><th>이름</th><th>결과</th><th>하네스의 기록</th></tr></thead><tbody><tr><td><code>G1</code></td><td><code>build</code></td><td>통과</td><td><code>lake build succeeded</code></td></tr><tr><td><code>G2</code></td><td><code>forbidden</code></td><td>통과</td><td><code>39 files clean</code></td></tr><tr><td><code>G3</code></td><td><code>statements</code></td><td>통과</td><td><code>evals/Statements.lean checks</code></td></tr><tr><td><code>G4</code></td><td><code>tools</code></td><td>통과</td><td><code>pytest passed</code></td></tr></tbody></table><table><thead><tr><th>지표</th><th class="n">측정값</th><th class="n">목표</th><th>하네스의 기록</th></tr></thead><tbody><tr><td><code>Q1</code></td><td class="n">27.5 s</td><td class="n">300 s</td><td><code>clean lake build</code></td></tr></tbody></table></div></div><figcaption><span class="fig-n">그림 15.</span> 평가 하네스의 결과. 수용 기준 13개가 모두 통과하였고, 빌드 시간은 목표의 10분의 1 이하이다.</figcaption></figure></section><section id="s15" aria-labelledby="s15-h"><h2 id="s15-h"><span class="sec-n">15</span><span class="sec-t">제한과 가정</span></h2><h3 id="s15-1">스키마와 빌드</h3><ul><li>Lean의 오류 메시지는 영어이며 길 수 있다.</li><li>원소가 32개를 초과하는 리스트 리터럴에서는 Lean이 원소에 기대 타입을 전달하지 않으므로, <code>.hplcRun</code> 같은 점 표기가 <code>Unknown constant</code>로 실패한다. <code>examples/caffeine/Caffeine.lean</code>의 <code>analyses</code>, <code>preparation</code>, <code>validation</code>처럼 타입을 가진 하위 리스트로 나눈다.</li><li>정의식은 자기 맥락만 읽는다.</li></ul><h3 id="s15-2">검사</h3><ul><li>leanonia는 모든 데이터를 메모리에 읽은 뒤 검사한다. 한 번에 수만 개의 객체를 처리하는 용도이다.</li><li>현재 상태만 검사한다. 확정된 사건이 종료한 개체(예: 반납된 대출)는 검사하지 않는다.</li><li><code>not</code>을 가진 조건은 미정이거나 알 수 없는 자리에서 활성이다. 조건은 현재 값을 두 진릿값으로 판정하기 때문이다.</li><li>대응 규칙에는 미정 상태가 없다. 미정 자리는 대응 규칙의 판정을 연기하지 않는다.</li></ul><h3 id="s15-3">사건과 액션</h3><ul><li><code>run</code>은 결과를 저장하지 않는다. 각 명령은 파일이나 Lean 데이터에서 다시 시작한다.</li><li><code>run</code>은 가져오기 진단을 보고하지 않으며, 경고만 표준 오류에 출력한다. <code>run</code>의 입력에 있는 다른 관점의 어휘는 행 없이 제외된다.</li><li>단계의 국소 검사는 새 실패만 보고한다. 단계 전에 이미 실패한 규칙은 단계가 상태를 악화시켜도 다시 보고하지 않는다.</li><li><code>fill-type</code>(미정 자리가 받지 않는 값)은 확정된 채움에서만 판정한다.</li><li><code>commit</code>이나 <code>abort</code> 단계 하나는 사건 하나를 결정한다. 사건 여러 개를 기록하는 액션은 중간 상태에서 거부될 수 있다.</li><li>미확정 사건이 같은 미정 자리를 이미 채우고 있어도 제출은 수락되며, 두 번째 <code>commit</code>이 거부된다.</li><li>기본 맥락의 타입을 변경하는 단계는 국소 검사에서 모든 대응 규칙을 선택한다.</li><li><code>abort</code>도 국소 검사를 실행한다. 사건 10,000개와 개체 51,010개에서 단계 하나에 133 ms가 소요되었다.</li></ul><h3 id="s15-4">분류와 질의</h3><ul><li><code>classify</code>와 <code>query</code>는 가져오기 진단과 알 수 없는 어휘를 출력하지 않으며, 경고만 표준 오류에 출력한다. <code>@vocab</code>이 없을 때의 JSON-LD 키 <code>temprature</code>처럼 가져오기가 무시한 오기는 경고를 받는다. <code>plant:temperature</code> 대신 <code>plant:temprature</code>를 사용한 경우처럼 IRI로 확장되는 오기는 메시지 없이 결과의 행을 감소시킨다. 따라서 먼저 <code>check</code>를 실행한다.</li><li><code>classify</code>는 정의식이 있는 클래스의 소속만 출력하며, 도출된 클래스의 상위 클래스는 출력하지 않는다.</li><li>긴 사슬의 <code>plus</code> 경로에는 길이의 제곱에 비례하는 시간이 소요된다. 설비 4,000개의 라인을 분류하는 데 7 s, 시작점이 정해지지 않은 <code>p+</code> 질의에 약 3.6 s가 소요되었다.</li><li>질의 번호는 <code>App.queries</code>에서 질의의 위치이며, 질의를 추가하거나 순서를 변경하면 함께 변경된다. 스크립트에서는 이름을 사용한다.</li><li>원자의 결합에만 사용하는 변수의 오타는 빌드 오류가 아니다. 그 변수는 아무것도 결합하지 않으므로 질의가 더 많은 행을 반환한다. 선택한 변수의 오타는 빌드에서 <code>decide</code>가 실패한다.</li><li>쉼표나 따옴표를 포함한 IRI는 RFC 4180에 따라 CSV에서 따옴표로 감싼다. 따라서 CSV 판독기는 그 IRI를 문자열로 해석한다.</li><li>상수로 작성한 질의는 <code>selected</code>의 증명을 <code>by decide</code>에서 얻는다. 질의를 생성하는 프로그램은 <code>selected</code>를 직접 증명해야 한다.</li></ul><h3 id="s15-5">가져오기</h3><ul><li>가져오기는 시험으로 검증되며, 정리의 대상에 포함되지 않는다. 정리는 가져오기가 만든 데이터셋에서 시작하며, 구문 분석기는 Lean이 종료를 증명하지 않는 <code>partial</code> 함수이다.</li><li>JSON-LD 속성 범위 컨텍스트는 사용할 때마다 다시 처리되므로, 처리 시간은 사용 횟수와 컨텍스트 크기의 곱에 비례하여 증가한다.</li><li>읽을 수 없는 파일은 운영 체제의 메시지를 그대로 출력한다. Windows에서는 메시지가 두 줄이다.</li><li><code>_:a:b</code>처럼 콜론을 포함한 빈 노드 레이블은 모든 형식에서 구문 오류이다. RDF 1.1 N-Triples와 N-Quads는 콜론을 허용하며, RDF 1.2는 이를 허용하지 않는다.</li></ul><h3 id="s15-6">가정한 동작</h3><p>명세는 다음 질문을 결정하지 않았다. 0.1.0 공개 전의 검토는 자리, caffeine 데이터, SHACL 일치, <code>shacl</code>의 거부, 질의에 대한 선택을 유지하였다. 가져오기는 JSON-LD 1.1과 CSVW를 따르도록 변경하였으며, 현재의 차이는 8절에 정리하였다.</p><p>검토는 그 차이 가운데 일부를 선택하였다. 아래의 decimal 변환, leanonia가 적용하지 않는 CSVW 기능, <code>not supported</code>로 유지하는 CSVW 값, 셀을 검사하는 datatype이 이에 해당한다. leanonia는 이 선택을 따르며, 이후의 0.x 버전은 다른 검토를 거쳐 선택을 변경할 수 있다.</p><ul><li><code>slots</code>의 자리는 값이나 어느 표시(알 수 없음, 없음, 미정)로도 만족된다. 필수 속성을 의미하지 않으며, 값을 요구하려면 <code>test := .minCount 1</code>인 규칙을 추가한다.</li><li>caffeine 예제의 RDF 데이터는 각 측정을 QUDT 값 노드로 기록한다. 가져오기는 OBI 방식의 값과 단위 진술을 읽지 않는다.</li><li><code>xsd:decimal</code>로 변환한 JSON 수는 rdflib 7.6.0과 같이 작성한 자릿수를 유지하므로, leanonia와 rdflib은 같은 값을 읽는다. JSON-LD 1.1은 <code>79.9</code>를 <code>&quot;7.99E1&quot;^^xsd:decimal</code>로 기록한다.</li><li>SHACL 일치는 입력 파일 대신 렌더링(<code>--view</code>)에서 확인한다.</li><li><code>shacl</code>은 SHACL Core가 표현할 수 없는 규칙을 거부하며, <code>check</code>는 그 규칙을 받아들인다.</li><li>질의 경로는 모든 <code>Path</code> 형태(<code>prop</code>, <code>inv</code>, <code>seq</code>, <code>plus</code>)를 사용할 수 있다. 질의 변수는 채워진 값에만 대응하며, 표시에는 대응하지 않는다.</li></ul></section><section id="s16" aria-labelledby="s16-h"><h2 id="s16-h"><span class="sec-n">16</span><span class="sec-t">더 읽을 문서</span></h2><ul><li><a href="../../README.md">README.md</a>. 영문 사용 안내이며, 이 문서와 같은 사실을 다룬다.</li><li><a href="../api/schema.md">docs/api/schema.md</a>. <code>Schema</code>, <code>Rule</code>, <code>Ontology</code>, <code>Binding</code>을 포함한 스키마의 이름</li><li><a href="../api/data.md">docs/api/data.md</a>. <code>Records</code>, 자리 표시의 도우미 함수, 사건, <code>Dataset</code></li><li><a href="../api/checker.md">docs/api/checker.md</a>. <code>check</code>, 위반의 종류, 표 보고서와 JSON 보고서</li><li><a href="../api/actions.md">docs/api/actions.md</a>. <code>Action</code>, <code>Step</code>, <code>Dataset.apply</code>, 국소 검사</li><li><a href="../api/classification.md">docs/api/classification.md</a>. <code>classify</code>와 분류의 정의</li><li><a href="../api/shacl.md">docs/api/shacl.md</a>. 규칙 형태별 shape, 거부되는 규칙, 일치 정리</li><li><a href="../api/queries.md">docs/api/queries.md</a>. <code>Query</code>, CSV 형식, 질의의 메시지</li><li><a href="../api/commands.md">docs/api/commands.md</a>. <code>App</code>, <code>cli</code>, 모든 명령의 인수와 출력, 경고 메시지</li><li><a href="../api/theorems.md">docs/api/theorems.md</a>. 정리의 문장과 공리 확인 방법</li><li><a href="../commentary/README.md">docs/commentary/README.md</a>. 한국어 설계 해설이며, 선언이 현재의 형태를 가지는 이유를 설명한다.</li><li><a href="../../CHANGELOG.md">CHANGELOG.md</a>. 버전별 변경 내역</li></ul></section>
+</main>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script>
+(function () {
+  "use strict";
+  var doc = document;
+  var L = doc.body.dataset;
+  doc.documentElement.classList.add("js");
+
+  doc.querySelectorAll(".code").forEach(function (block) {
+    var text = block.querySelector("pre").textContent;
+    var cmds = text.split("\n").filter(function (l) { return l.indexOf("$ ") === 0; })
+      .map(function (l) { return l.slice(2); });
+    var label = cmds.length ? L.copyCmd : L.copy;
+    var btn = doc.createElement("button");
+    btn.type = "button";
+    btn.className = "copy";
+    btn.textContent = label;
+    btn.addEventListener("click", function () {
+      var payload = cmds.length ? cmds.join("\n") : text;
+      var done = function (msg) {
+        btn.textContent = msg;
+        setTimeout(function () { btn.textContent = label; }, 1600);
+      };
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(payload).then(function () { done(L.copied); }, function () { done(L.copyFailed); });
+      } else {
+        done(L.copyFailed);
+      }
+    });
+    block.querySelector(".code-head").appendChild(btn);
+  });
+
+  doc.querySelectorAll(".tabs").forEach(function (box, i) {
+    var panels = Array.prototype.slice.call(box.querySelectorAll(":scope > .tab-panel"));
+    var list = doc.createElement("div");
+    list.className = "tablist";
+    list.setAttribute("role", "tablist");
+    var tabs = panels.map(function (panel, j) {
+      var label = panel.querySelector(".tab-label");
+      var tab = doc.createElement("button");
+      tab.type = "button";
+      tab.id = "tab-" + i + "-" + j;
+      tab.setAttribute("role", "tab");
+      tab.textContent = label.textContent;
+      panel.id = "panel-" + i + "-" + j;
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", tab.id);
+      tab.setAttribute("aria-controls", panel.id);
+      label.hidden = true;
+      list.appendChild(tab);
+      return tab;
+    });
+    var select = function (k, focus) {
+      tabs.forEach(function (tab, j) {
+        var on = j === k;
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+        tab.tabIndex = on ? 0 : -1;
+        panels[j].hidden = !on;
+      });
+      if (focus) { tabs[k].focus(); }
+    };
+    tabs.forEach(function (tab, j) {
+      tab.addEventListener("click", function () { select(j, false); });
+      tab.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          var step = e.key === "ArrowRight" ? 1 : tabs.length - 1;
+          select((j + step) % tabs.length, true);
+          e.preventDefault();
+        }
+      });
+    });
+    box.insertBefore(list, box.firstChild);
+    select(0, false);
+  });
+
+  doc.querySelectorAll(".tableview").forEach(function (view, i) {
+    view.id = view.id || "tableview-" + i;
+    view.hidden = true;
+    var btn = doc.createElement("button");
+    btn.type = "button";
+    btn.className = "tv-toggle";
+    btn.textContent = L.showTable;
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-controls", view.id);
+    btn.addEventListener("click", function () {
+      view.hidden = !view.hidden;
+      btn.textContent = view.hidden ? L.showTable : L.hideTable;
+      btn.setAttribute("aria-expanded", view.hidden ? "false" : "true");
+    });
+    view.parentNode.insertBefore(btn, view);
+  });
+
+  var tip = doc.getElementById("tip");
+  var show = function (mark, x, y) {
+    var parts = mark.getAttribute("data-tip").split("|");
+    var strong = doc.createElement("strong");
+    strong.textContent = parts[0];
+    var span = doc.createElement("span");
+    span.textContent = parts.slice(1).join("|");
+    tip.replaceChildren(strong, span);
+    tip.hidden = false;
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = Math.min(x + 14, window.innerWidth - w - 8);
+    var top = y - h - 12 < 8 ? y + 18 : y - h - 12;
+    tip.style.left = Math.max(8, left) + "px";
+    tip.style.top = top + "px";
+  };
+  var hide = function () { tip.hidden = true; };
+  doc.querySelectorAll("[data-tip]").forEach(function (mark) {
+    mark.addEventListener("pointermove", function (e) { show(mark, e.clientX, e.clientY); });
+    mark.addEventListener("pointerleave", hide);
+    mark.addEventListener("focus", function () {
+      var r = mark.getBoundingClientRect();
+      show(mark, r.left + r.width / 2, r.top);
+    });
+    mark.addEventListener("blur", hide);
+  });
+  doc.addEventListener("keydown", function (e) { if (e.key === "Escape") { hide(); } });
+
+  var links = {};
+  doc.querySelectorAll(".toc a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+  var current = null;
+  var mark = function (id) {
+    if (current === id || !links[id]) { return; }
+    if (current) { links[current].removeAttribute("aria-current"); }
+    links[id].setAttribute("aria-current", "true");
+    current = id;
+  };
+  var sections = Array.prototype.slice.call(doc.querySelectorAll("main > section"));
+  var update = function () {
+    var line = window.innerHeight * 0.3;
+    var id = sections[0].id;
+    sections.forEach(function (s) { if (s.getBoundingClientRect().top <= line) { id = s.id; } });
+    mark(id);
+  };
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(update, { rootMargin: "0px 0px -60% 0px", threshold: [0, 1] });
+    sections.forEach(function (s) { io.observe(s); });
+  }
+  window.addEventListener("scroll", update, { passive: true });
+  update();
+
+  window.addEventListener("beforeprint", function () {
+    doc.querySelectorAll(".tableview").forEach(function (v) { v.dataset.wasHidden = v.hidden ? "1" : ""; v.hidden = false; });
+  });
+  window.addEventListener("afterprint", function () {
+    doc.querySelectorAll(".tableview").forEach(function (v) { v.hidden = v.dataset.wasHidden === "1"; });
+  });
+})();
+
+</script>
+</body>
+</html>

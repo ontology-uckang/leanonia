@@ -1,0 +1,6 @@
+@prefix s:    <http://example.org/ac08/slots#> .
+@prefix ex:   <http://example.org/ac08/slots/data#> .
+@prefix hrdf: <http://example.org/hrdf-core#> .
+
+ex:s_dup a s:Sample ; s:mass 1.0 ; s:batch [ a hrdf:Unknown ] , [ a hrdf:Unknown ] .
+ex:s_one a s:Sample ; s:mass 1.0 ; s:batch [ a hrdf:Unknown ] .

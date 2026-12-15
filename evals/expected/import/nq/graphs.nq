@@ -1,0 +1,9 @@
+<http://example.org/nq/s> <http://example.org/nq/p> "5.0"^^<http://www.w3.org/2001/XMLSchema#decimal> _:b1 .
+<http://example.org/nq/s> <http://example.org/nq/p> "in g1" .
+<http://example.org/nq/s> <http://example.org/nq/p> "in g1" <http://example.org/nq/g1> .
+<http://example.org/nq/s> <http://example.org/nq/p> "in g1" <http://example.org/nq/g2> .
+<http://example.org/nq/s> <http://example.org/nq/p> <http://example.org/nq/o> .
+<http://example.org/nq/s> <http://example.org/nq/p> <http://example.org/nq/o> <http://example.org/nq/g1> .
+_:b2 <http://example.org/nq/p> "blank subject in g1" <http://example.org/nq/g1> .
+_:b2 <http://example.org/nq/p> "the same blank node in a blank graph" _:b1 .
+_:b3 <http://example.org/nq/p> "another blank graph" _:b4 .

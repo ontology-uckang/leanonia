@@ -1,0 +1,24 @@
+<http://example.org/도서관#건네기_1> <http://example.org/hrdf-core#begins> <http://example.org/도서관#대출_10> <http://example.org/도서관/그래프/사건> .
+<http://example.org/도서관#건네기_1> <http://example.org/hrdf-core#fills> <http://example.org/도서관#자리_9> <http://example.org/도서관/그래프/사건> .
+<http://example.org/도서관#건네기_1> <http://example.org/hrdf-core#status> <http://example.org/hrdf-core#Committed> <http://example.org/도서관/그래프/사건> .
+<http://example.org/도서관#건네기_1> <http://example.org/hrdf-core#with> <http://example.org/도서관/회원/최> <http://example.org/도서관/그래프/사건> .
+<http://example.org/도서관#건네기_1> <http://example.org/도서관#메모> "예약 순서대로\n\"최\" 회원에게 건넸다."@ko <http://example.org/도서관/그래프/사건> .
+<http://example.org/도서관#건네기_1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/hrdf-core#Event> <http://example.org/도서관/그래프/사건> .
+<http://example.org/도서관#대출_10> <http://example.org/도서관#반납일> <http://example.org/hrdf-core#Absent> .
+<http://example.org/도서관#대출_10> <http://example.org/도서관#연체료> _:b1 .
+<http://example.org/도서관#대출_10> <http://example.org/도서관#자료> <http://example.org/도서관#책_42> .
+<http://example.org/도서관#대출_10> <http://example.org/도서관#회원> <http://example.org/도서관/회원/최> .
+<http://example.org/도서관#대출_10> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/도서관#대출> .
+<http://example.org/도서관#대출_9> <http://example.org/도서관#다음_회원> <http://example.org/도서관#자리_9> <http://example.org/도서관/그래프/대출> .
+<http://example.org/도서관#대출_9> <http://example.org/도서관#자료> <http://example.org/도서관#책_42> <http://example.org/도서관/그래프/대출> .
+<http://example.org/도서관#대출_9> <http://example.org/도서관#회원> <http://example.org/도서관/회원/박> <http://example.org/도서관/그래프/대출> .
+<http://example.org/도서관#대출_9> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/도서관#대출> <http://example.org/도서관/그래프/대출> .
+<http://example.org/도서관#반납_1> <http://example.org/hrdf-core#ends> <http://example.org/도서관#대출_9> <http://example.org/도서관/그래프/사건> .
+<http://example.org/도서관#반납_1> <http://example.org/hrdf-core#status> <http://example.org/hrdf-core#Committed> <http://example.org/도서관/그래프/사건> .
+<http://example.org/도서관#반납_1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/hrdf-core#Event> <http://example.org/도서관/그래프/사건> .
+<http://example.org/도서관#자리_9> <http://example.org/hrdf-core#accepts> <http://example.org/도서관#회원> <http://example.org/도서관/그래프/대출> .
+<http://example.org/도서관#자리_9> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/hrdf-core#Void> <http://example.org/도서관/그래프/대출> .
+<http://example.org/도서관#책_42> <http://example.org/도서관#제목> "한국어 형태론"@ko .
+<http://example.org/도서관#책_42> <http://example.org/도서관#청구기호> "411.2 김42"@ko .
+<http://example.org/도서관#책_42> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/도서관#자료> .
+_:b1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/hrdf-core#Unknown> .

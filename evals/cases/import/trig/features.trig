@@ -1,0 +1,17 @@
+# AC-03 TriG grammar: triples outside any block, default graph blocks, GRAPH blocks, labelled
+# blocks without GRAPH, blank graph labels and [], a graph named twice, prefixes between blocks.
+@prefix ex: <http://example.org/trig/ns#> .
+@prefix g: <http://example.org/trig/graph/> .
+
+ex:top ex:p "default graph, no braces" .
+{ ex:inBraces ex:p "default graph, braces" . ex:second ex:p 2 }
+GRAPH g:one { ex:a ex:p ex:b ; ex:q [ ex:r "nested in one" ] . ex:c ex:p ( 1 2 ) }
+g:two { ex:a ex:p "label without GRAPH" }
+PREFIX h: <http://example.org/trig/other#>
+GRAPH g:three { h:x h:y h:z . }
+_:bg { ex:x ex:p ex:y . }
+GRAPH _:bg { ex:x ex:p "the same blank graph again" }
+[] { ex:anon ex:p "an anonymous graph" }
+g:one { ex:more ex:p "the first graph again" . }
+@prefix later: <http://example.org/trig/later#> .
+{ later:s later:p later:o }

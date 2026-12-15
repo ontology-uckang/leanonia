@@ -1,0 +1,18 @@
+@prefix c:    <http://example.org/ac08/conditions#> .
+@prefix ex:   <http://example.org/ac08/conditions/data#> .
+@prefix hrdf: <http://example.org/hrdf-core#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+
+ex:d1 a c:Pump ; c:pressure [ qudt:numericValue 12 ; qudt:unit unit:BAR ] ; c:inspected true ;
+    c:rating 4 .
+ex:d2 a c:Pump ; c:pressure [ qudt:numericValue 15 ; qudt:unit unit:BAR ] .
+ex:d3 a c:Valve ; c:pressure [ qudt:numericValue 5 ; qudt:unit unit:BAR ] .
+ex:d4 a c:Valve ; c:pressure [ qudt:numericValue 11 ; qudt:unit unit:BAR ] ;
+    c:inspected [ a hrdf:Unknown ] ; c:rating 2 .
+ex:d5 a c:Device ; c:pressure [ qudt:numericValue 11 ; qudt:unit unit:PSI ] .
+ex:s1 a c:Sensor ; c:monitors ex:d1 .
+ex:s2 a c:Sensor ; c:monitors ex:s1 .
+ex:d6 a c:Valve ; c:pressure [ qudt:numericValue 3 ; qudt:unit unit:BAR ] ; c:inspected true ;
+    c:rating 5 .
+ex:d7 a c:Valve ; c:inspected true ; c:rating 2 .

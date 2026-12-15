@@ -1,0 +1,3 @@
+run	check data.trig
+exit	1
+violation	-	http://example.org/plant/data#anomaly_63	binding(DefectCause ~ Hazard)

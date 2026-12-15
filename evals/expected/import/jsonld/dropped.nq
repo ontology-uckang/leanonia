@@ -1,0 +1,5 @@
+<http://example.org/plant/data#failure_41> <http://example.org/plant/maintenance#downtimeHours> "3.5"^^<http://www.w3.org/2001/XMLSchema#decimal> .
+<http://example.org/plant/data#failure_41> <http://example.org/plant/maintenance#failureMode> "seal leak" .
+<http://example.org/plant/data#failure_41> <http://example.org/plant/maintenance#repair> <http://example.org/plant/data#repair_41> .
+<http://example.org/plant/data#failure_41> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/plant/maintenance#Failure> .
+<http://example.org/plant/data#repair_41> <http://example.org/plant/maintenance#crew> "B" .

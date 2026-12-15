@@ -1,0 +1,37 @@
+{
+  "shacl_exit": 0,
+  "export": "shacl --view",
+  "checker": [],
+  "rendering": {
+    "missing": [],
+    "extra": []
+  },
+  "input": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_flag",
+        "active-flag"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_grade",
+        "grade-scale"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_size",
+        "size-scale"
+      ]
+    ]
+  },
+  "rendering_default_normalisation": {
+    "missing": [],
+    "extra": []
+  },
+  "input_default_normalisation": {
+    "missing": [],
+    "extra": []
+  }
+}

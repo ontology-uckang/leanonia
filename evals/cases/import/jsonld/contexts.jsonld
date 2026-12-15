@@ -1,0 +1,42 @@
+{
+  "@context": [
+    "contexts/plant.jsonld",
+    {
+      "@base": "http://example.org/plant/data",
+      "installed": {"@id": "plant:installed", "@type": "xsd:date"},
+      "manual": {"@id": "plant:manual", "@type": "@id"},
+      "note": "plant:note"
+    }
+  ],
+  "@graph": [
+    {
+      "id": "#press_7",
+      "type": "plant:Equipment",
+      "label": ["Press 7", {"@value": "프레스 7", "@language": "ko"}],
+      "installed": "2019-04-01",
+      "manual": "manuals/press-7.pdf",
+      "plant:shifts": 2,
+      "plant:inService": true
+    },
+    {
+      "id": "#anomaly_71",
+      "type": "plant:Anomaly",
+      "onEquipment": "#press_7",
+      "temperature": {"value": 85.0, "unit": "DEG_C"},
+      "vibration": {"value": 3, "unit": "qunit:MilliM-PER-SEC"},
+      "note": {
+        "@context": [null, {"@vocab": "http://example.org/notes#"}],
+        "@id": "http://example.org/notes/71",
+        "label": "inspected after the night shift",
+        "inspector": "Kim"
+      }
+    },
+    {
+      "id": "#anomaly_72",
+      "type": "plant:Anomaly",
+      "onEquipment": "#press_7",
+      "temperature": {"value": 79.9, "unit": "DEG_C"},
+      "vibration": {"type": "hrdf:Unknown"}
+    }
+  ]
+}

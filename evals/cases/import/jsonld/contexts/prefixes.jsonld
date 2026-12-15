@@ -1,0 +1,9 @@
+{
+  "@context": {
+    "plant": "http://example.org/plant#",
+    "hrdf": "http://example.org/hrdf-core#",
+    "qudt": "http://qudt.org/schema/qudt/",
+    "qunit": "http://qudt.org/vocab/unit/",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  }
+}

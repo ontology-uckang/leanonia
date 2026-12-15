@@ -1,0 +1,9 @@
+@prefix l:   <http://example.org/ac08/literals#> .
+@prefix ex:  <http://example.org/ac08/literals/data#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:g_zone a l:Item ; l:since "2024-01-01Z"^^xsd:date .
+ex:g_exp a l:Item ; l:price "1e5"^^xsd:decimal .
+ex:g_space a l:Item ; l:price " 2.5"^^xsd:decimal .
+ex:g_trailing a l:Item ; l:size "5.340"^^xsd:decimal .
+ex:g_plus a l:Item ; l:count "+3"^^xsd:integer .

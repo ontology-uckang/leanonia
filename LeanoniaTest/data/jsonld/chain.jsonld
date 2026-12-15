@@ -1,0 +1,6 @@
+{
+  "@context": "context/terms.jsonld",
+  "@id": "#press",
+  "name": "Press 1",
+  "owner": {"@id": "ex:kim", "name": "Kim"}
+}

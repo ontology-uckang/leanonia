@@ -1,0 +1,40 @@
+{
+  "gap": "sh:in compares RDF terms: \"007\", \"1\" and \"05.34\" are other terms than the listed 7, true and 5.34 when literals keep their lexical form. The rendering writes the canonical form; rdflib's default normalisation also rewrites the input to it.",
+  "schema": "literals",
+  "data": "data.ttl",
+  "export": "shacl --view",
+  "shacl_exit": 0,
+  "checker": [],
+  "rendering": {
+    "missing": [],
+    "extra": []
+  },
+  "input": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_grade",
+        "grade-scale"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_flag",
+        "active-flag"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_size",
+        "size-scale"
+      ]
+    ]
+  },
+  "rendering_default_normalisation": {
+    "missing": [],
+    "extra": []
+  },
+  "input_default_normalisation": {
+    "missing": [],
+    "extra": []
+  }
+}

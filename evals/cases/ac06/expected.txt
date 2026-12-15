@@ -1,0 +1,38 @@
+run	run checkout event=ex:ev_checkout_3 loan=ex:loan_3 member=ex:alice item=ex:book_2 due=2026-05-01 --then commit ex:ev_checkout_3
+exit	0
+step	1	checkout	accepted
+step	2	commit	accepted
+rule	1	default	loan-limit
+rule	2	default	loan-limit
+event	1	http://example.org/library/data#ev_checkout_3	pending	-	http://example.org/library/data#loan_3	-
+event	2	http://example.org/library/data#ev_checkout_3	committed	-	http://example.org/library/data#loan_3	-
+change	2	default	http://example.org/library/data#loan_3	http://www.w3.org/1999/02/22-rdf-syntax-ns#type	-	http://example.org/library#Loan
+change	2	default	http://example.org/library/data#loan_3	http://example.org/library#item	-	http://example.org/library/data#book_2
+change	2	default	http://example.org/library/data#loan_3	http://example.org/library#borrower	-	http://example.org/library/data#alice
+change	2	default	http://example.org/library/data#loan_3	http://example.org/library#dueDate	-	2026-05-01
+run	run checkout event=ex:ev_checkout_3 loan=ex:loan_3 member=ex:alice item=ex:book_2 due=2026-05-01 --then abort ex:ev_checkout_3
+exit	0
+step	1	checkout	accepted
+step	2	abort	accepted
+rule	1	default	loan-limit
+event	1	http://example.org/library/data#ev_checkout_3	pending	-	http://example.org/library/data#loan_3	-
+event	2	http://example.org/library/data#ev_checkout_3	aborted	-	http://example.org/library/data#loan_3	-
+run	run checkout event=ex:ev_checkout_5 loan=ex:loan_5 member=ex:alice item=ex:book_2 due=2026-06-01 data.ttl
+exit	1
+step	1	checkout	rejected
+rule	1	default	loan-limit
+event	1	http://example.org/library/data#ev_checkout_5	rejected	-	http://example.org/library/data#loan_5	-
+reason	1	default	http://example.org/library/data#alice	loan-limit
+run	run handOver event=ex:ev_handover_2 loan=ex:loan_2 reservation=ex:reservation_1 member=ex:bob due=2026-04-01 --then commit ex:ev_handover_2 data.ttl
+exit	0
+step	1	handOver	accepted
+step	2	commit	accepted
+rule	1	default	loan-limit
+rule	2	default	range(recipient)
+event	1	http://example.org/library/data#ev_handover_2	pending	http://example.org/library/data#next_book_1=http://example.org/library/data#bob	http://example.org/library/data#loan_2	-
+event	2	http://example.org/library/data#ev_handover_2	committed	http://example.org/library/data#next_book_1=http://example.org/library/data#bob	http://example.org/library/data#loan_2	-
+change	2	default	http://example.org/library/data#loan_2	http://www.w3.org/1999/02/22-rdf-syntax-ns#type	-	http://example.org/library#Loan
+change	2	default	http://example.org/library/data#loan_2	http://example.org/library#item	-	http://example.org/library/data#book_1
+change	2	default	http://example.org/library/data#loan_2	http://example.org/library#borrower	-	http://example.org/library/data#bob
+change	2	default	http://example.org/library/data#loan_2	http://example.org/library#dueDate	-	2026-04-01
+change	2	default	http://example.org/library/data#reservation_1	http://example.org/library#recipient	void http://example.org/library/data#next_book_1	http://example.org/library/data#bob

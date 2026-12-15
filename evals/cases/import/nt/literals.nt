@@ -1,0 +1,24 @@
+# AC-03 N-Triples: every string escape, language tags and datatypes on one subject.
+<http://example.org/nt/note> <http://example.org/nt/tab> "a\tb" .
+<http://example.org/nt/note> <http://example.org/nt/backspace> "a\bb" .
+<http://example.org/nt/note> <http://example.org/nt/newline> "line 1\nline 2" .
+<http://example.org/nt/note> <http://example.org/nt/return> "a\rb" .
+<http://example.org/nt/note> <http://example.org/nt/formfeed> "a\fb" .
+<http://example.org/nt/note> <http://example.org/nt/quote> "say \"hi\"" .
+<http://example.org/nt/note> <http://example.org/nt/apostrophe> "it\'s" .
+<http://example.org/nt/note> <http://example.org/nt/backslash> "C:\\data\\x" .
+<http://example.org/nt/note> <http://example.org/nt/u4> "caf\u00E9 \u0041" .
+<http://example.org/nt/note> <http://example.org/nt/u8> "face \U0001F600" .
+<http://example.org/nt/note> <http://example.org/nt/raw> "한글 그대로, ü and 😀" .
+<http://example.org/nt/note> <http://example.org/nt/empty> "" .
+<http://example.org/nt/note> <http://example.org/nt/lang> "chat"@fr .
+<http://example.org/nt/note> <http://example.org/nt/lang> "colour"@en-GB .
+<http://example.org/nt/note> <http://example.org/nt/lang> "카페인"@ko .
+<http://example.org/nt/note> <http://example.org/nt/typed> "12"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/nt/note> <http://example.org/nt/typed> "85.00"^^<http://www.w3.org/2001/XMLSchema#decimal> .
+<http://example.org/nt/note> <http://example.org/nt/typed> "1.5E3"^^<http://www.w3.org/2001/XMLSchema#double> .
+<http://example.org/nt/note> <http://example.org/nt/typed> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<http://example.org/nt/note> <http://example.org/nt/typed> "2026-12-13"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/nt/note> <http://example.org/nt/typed> "typed string"^^<http://www.w3.org/2001/XMLSchema#string> .
+<http://example.org/nt/note> <http://example.org/nt/typed> "twelve"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/nt/note> <http://example.org/nt/typed> "R-12"^^<http://example.org/nt/Code> .

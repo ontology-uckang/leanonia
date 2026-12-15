@@ -1,0 +1,3 @@
+id,failure mode,parts replaced,downtime
+anomaly_61,  belt slip  ,2,1.5
+anomaly_62,motor overheat,6,-

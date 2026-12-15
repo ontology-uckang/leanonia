@@ -1,0 +1,4 @@
+{
+  "@context": "context/cycle-a.jsonld",
+  "@id": "http://example.org/a"
+}

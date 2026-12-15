@@ -1,0 +1,50 @@
+@prefix cfo:  <https://example.org/caffeine-ontology#> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix hrdf: <http://example.org/hrdf-core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/caffeine-kg-case/> .
+
+ex:decaf a obo:FOODON_03543417 .
+ex:regular a obo:FOODON_03543416 .
+ex:sample1 a obo:OBI_0000747 .
+
+ex:mf1 a cfo:CaffeineMassFraction ; obo:IAO_0000136 ex:decaf ;
+    obo:IAO_0000004 [ qudt:numericValue 0.5 ; qudt:unit cfo:milligram_per_gram ] .
+ex:mf2 a cfo:CaffeineMassFraction ; obo:IAO_0000136 ex:decaf ;
+    obo:IAO_0000004 [ qudt:numericValue 1.5 ; qudt:unit cfo:milligram_per_gram ] .
+ex:mf3 a cfo:CaffeineMassFraction ; obo:IAO_0000136 ex:regular ;
+    obo:IAO_0000004 [ qudt:numericValue 1.5 ; qudt:unit cfo:milligram_per_gram ] .
+ex:mf4 a cfo:CaffeineMassFraction ; obo:IAO_0000136 ex:decaf ;
+    obo:IAO_0000004 [ qudt:numericValue 0.5 ; qudt:unit obo:UO_0000273 ] .
+ex:mf5 a cfo:CaffeineMassFraction ; obo:IAO_0000136 [ a hrdf:Unknown ] ;
+    obo:IAO_0000004 [ qudt:numericValue 1.5 ; qudt:unit cfo:milligram_per_gram ] .
+ex:mf6 a cfo:CaffeineMassFraction ; obo:IAO_0000136 ex:decaf ;
+    obo:IAO_0000004 "0.5" .
+ex:mf7 a cfo:CaffeineMassFraction ; obo:IAO_0000136 ex:decaf ;
+    obo:IAO_0000004 [ qudt:numericValue "5e-1"^^xsd:double ; qudt:unit cfo:milligram_per_gram ] .
+ex:mf8 a cfo:CaffeineMassFraction ; obo:IAO_0000136 ex:decaf, ex:regular ;
+    obo:IAO_0000004 hrdf:Absent .
+
+ex:c1 a cfo:CaffeineConcentration ; obo:IAO_0000136 ex:sample1 ;
+    obo:IAO_0000004 [ qudt:numericValue 2.0 ; qudt:unit obo:UO_0000273 ] .
+ex:run1 obo:OBI_0000299 ex:c1 ; obo:OBI_0000293 ex:sample1 .
+ex:c2 a cfo:CaffeineConcentration ; obo:IAO_0000136 ex:sample1 ;
+    obo:IAO_0000004 [ qudt:numericValue 2.0 ; qudt:unit obo:UO_0000273 ] .
+ex:c3 a cfo:CaffeineConcentration ; obo:IAO_0000136 ex:sample1 ;
+    obo:IAO_0000004 [ qudt:numericValue 2.0 ; qudt:unit obo:UO_0000273 ] .
+ex:run3 obo:OBI_0000299 ex:c3 ; obo:OBI_0000293 hrdf:Absent .
+ex:c4 a cfo:CaffeineConcentration ; obo:IAO_0000136 ex:sample1 ;
+    obo:IAO_0000004 [ qudt:numericValue 2.0 ; qudt:unit obo:UO_0000273 ] .
+ex:run4 obo:OBI_0000299 ex:c4 ; obo:OBI_0000293 [ a hrdf:Unknown ] .
+ex:c5 a cfo:CaffeineConcentration ; obo:IAO_0000136 ex:sample1 ;
+    obo:IAO_0000004 [ qudt:numericValue -1 ; qudt:unit obo:UO_0000273 ] .
+ex:run5 obo:OBI_0000299 ex:c5 ; obo:OBI_0000293 ex:sample1 .
+
+ex:mf9 a cfo:CaffeineMassFraction ; obo:IAO_0000136 "decaf coffee" ;
+    obo:IAO_0000004 [ qudt:numericValue 0.5 ; qudt:unit cfo:milligram_per_gram ] .
+ex:mf10 a cfo:CaffeineMassFraction ;
+    obo:IAO_0000136 [ qudt:numericValue 1 ; qudt:unit cfo:milligram_per_gram ] .
+ex:mf11 a cfo:CaffeineMassFraction ; obo:IAO_0000136 ex:regular ;
+    obo:IAO_0000004 [ qudt:numericValue 0.5 ; qudt:unit cfo:milligram_per_gram ] ,
+      [ qudt:numericValue 0.6 ; qudt:unit cfo:milligram_per_gram ] .

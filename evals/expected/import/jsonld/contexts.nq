@@ -1,0 +1,25 @@
+<http://example.org/notes/71> <http://example.org/notes#inspector> "Kim" .
+<http://example.org/notes/71> <http://example.org/notes#label> "inspected after the night shift" .
+<http://example.org/plant/data#anomaly_71> <http://example.org/plant#note> <http://example.org/notes/71> .
+<http://example.org/plant/data#anomaly_71> <http://example.org/plant#onEquipment> <http://example.org/plant/data#press_7> .
+<http://example.org/plant/data#anomaly_71> <http://example.org/plant#temperature> _:b1 .
+<http://example.org/plant/data#anomaly_71> <http://example.org/plant#vibration> _:b2 .
+<http://example.org/plant/data#anomaly_71> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/plant#Anomaly> .
+<http://example.org/plant/data#anomaly_72> <http://example.org/plant#onEquipment> <http://example.org/plant/data#press_7> .
+<http://example.org/plant/data#anomaly_72> <http://example.org/plant#temperature> _:b3 .
+<http://example.org/plant/data#anomaly_72> <http://example.org/plant#vibration> _:b4 .
+<http://example.org/plant/data#anomaly_72> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/plant#Anomaly> .
+<http://example.org/plant/data#press_7> <http://example.org/plant#inService> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<http://example.org/plant/data#press_7> <http://example.org/plant#installed> "2019-04-01"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/plant/data#press_7> <http://example.org/plant#label> "Press 7" .
+<http://example.org/plant/data#press_7> <http://example.org/plant#label> "프레스 7"@ko .
+<http://example.org/plant/data#press_7> <http://example.org/plant#manual> <http://example.org/plant/manuals/press-7.pdf> .
+<http://example.org/plant/data#press_7> <http://example.org/plant#shifts> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/plant/data#press_7> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/plant#Equipment> .
+_:b1 <http://qudt.org/schema/qudt/numericValue> "85.0"^^<http://www.w3.org/2001/XMLSchema#decimal> .
+_:b1 <http://qudt.org/schema/qudt/unit> <http://qudt.org/vocab/unit/DEG_C> .
+_:b2 <http://qudt.org/schema/qudt/numericValue> "3"^^<http://www.w3.org/2001/XMLSchema#decimal> .
+_:b2 <http://qudt.org/schema/qudt/unit> <http://qudt.org/vocab/unit/MilliM-PER-SEC> .
+_:b3 <http://qudt.org/schema/qudt/numericValue> "79.9"^^<http://www.w3.org/2001/XMLSchema#decimal> .
+_:b3 <http://qudt.org/schema/qudt/unit> <http://qudt.org/vocab/unit/DEG_C> .
+_:b4 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/hrdf-core#Unknown> .

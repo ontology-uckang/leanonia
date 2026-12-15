@@ -1,0 +1,116 @@
+{
+  "shacl_exit": 0,
+  "export": "shacl --view",
+  "checker": [
+    [
+      "default",
+      "http://example.org/ac08/literals/data#g_neg",
+      "since-recent"
+    ],
+    [
+      "default",
+      "http://example.org/ac08/literals/data#g_zero",
+      "since-recent"
+    ]
+  ],
+  "rendering": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_far",
+        "range(since)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_far",
+        "since-recent"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_neg",
+        "range(since)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_zero",
+        "range(since)"
+      ]
+    ]
+  },
+  "input": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_far",
+        "range(since)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_far",
+        "since-recent"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_neg",
+        "range(since)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_zero",
+        "range(since)"
+      ]
+    ]
+  },
+  "rendering_default_normalisation": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_far",
+        "range(since)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_far",
+        "since-recent"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_neg",
+        "range(since)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_zero",
+        "range(since)"
+      ]
+    ]
+  },
+  "input_default_normalisation": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_far",
+        "range(since)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_far",
+        "since-recent"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_neg",
+        "range(since)"
+      ],
+      [
+        "default",
+        "http://example.org/ac08/literals/data#g_zero",
+        "range(since)"
+      ]
+    ]
+  }
+}

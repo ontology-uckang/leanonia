@@ -1,0 +1,5 @@
+# safety review of line 3, 2026-12
+anomaly,severity
+anomaly_31,high
+anomaly_32,
+anomaly_34,low

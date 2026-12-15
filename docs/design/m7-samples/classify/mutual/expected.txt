@@ -1,0 +1,7 @@
+run	classify data.ttl
+exit	0
+member	default	http://example.org/plant/data#press_m	http://example.org/plant#AnomalousEquipment
+member	default	http://example.org/plant/data#press_n	http://example.org/plant#AnomalousEquipment
+member	default	http://example.org/plant/data#press_m	http://example.org/plant#WatchedEquipment
+member	default	http://example.org/plant/data#anomaly_m1	http://example.org/plant#EscalatedAnomaly
+member	default	http://example.org/plant/data#anomaly_m2	http://example.org/plant#EscalatedAnomaly

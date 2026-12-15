@@ -1,0 +1,5 @@
+id,equipment,temperature,unit,vibration,vibration void
+anomaly_90,press_1,92.5,DEG_C,,reading_90
+anomaly_91,press_1,81.0,DEG_C,hrdf:Absent,
+anomaly_92,press_1,77.4,DEG_F,hrdf:Unknown,
+anomaly_93,press_1,,DEG_C,3.9,

@@ -1,0 +1,18 @@
+{
+  "@context": "http://www.w3.org/ns/csvw",
+  "url": "broken.csv",
+  "tableSchema": {
+    "aboutUrl": "http://example.org/plant/data#{id}",
+    "columns": [
+      {"name": "id", "titles": "id", "suppressOutput": true},
+      {"name": "equipment", "titles": "equipment",
+       "propertyUrl": "http://example.org/plant#onEquipment",
+       "valueUrl": "http://example.org/plant/data#{equipment}"},
+      {"name": "temperature", "titles": "temperature", "datatype": "decimal",
+       "propertyUrl": "http://example.org/plant#temperature",
+       "http://qudt.org/schema/qudt/unit": {"@id": "http://qudt.org/vocab/unit/DEG_C"}},
+      {"virtual": true, "propertyUrl": "rdf:type",
+       "valueUrl": "http://example.org/plant#Anomaly"}
+    ]
+  }
+}

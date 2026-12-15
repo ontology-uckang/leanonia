@@ -1,0 +1,14 @@
+{
+  "@context": "http://www.w3.org/ns/csvw",
+  "aboutUrl": "http://example.org/{id}",
+  "tables": [
+    {"url": "own.csv",
+     "tableSchema": {"columns": [
+       {"name": "id", "suppressOutput": true},
+       {"name": "value", "propertyUrl": "http://example.org/fromSharedMetadata"}]}},
+    {"url": "fallback.csv",
+     "tableSchema": {"columns": [
+       {"name": "id", "suppressOutput": true},
+       {"name": "value", "propertyUrl": "http://example.org/fromSharedMetadata"}]}}
+  ]
+}

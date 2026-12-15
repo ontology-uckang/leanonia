@@ -1,0 +1,29 @@
+<http://example.org/실험실/보관_3> <http://example.org/실험실/다음_보관자> <http://example.org/실험실/자리_3> .
+<http://example.org/실험실/보관_3> <http://example.org/실험실/보관자> <http://example.org/실험실/연구원/김> .
+<http://example.org/실험실/보관_3> <http://example.org/실험실/온도> _:b1 .
+<http://example.org/실험실/보관_3> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/실험실/보관> .
+<http://example.org/실험실/보관_4> <http://example.org/실험실/반납일> <http://example.org/hrdf-core#Absent> .
+<http://example.org/실험실/보관_4> <http://example.org/실험실/보관자> <http://example.org/실험실/연구원/박> .
+<http://example.org/실험실/보관_4> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/실험실/보관> .
+<http://example.org/실험실/시료_7> <http://example.org/실험실/농도> _:b2 .
+<http://example.org/실험실/시료_7> <http://example.org/실험실/보관> <http://example.org/실험실/보관_3> .
+<http://example.org/실험실/시료_7> <http://example.org/실험실/이름> "caffeine standard"@en .
+<http://example.org/실험실/시료_7> <http://example.org/실험실/이름> "카페인 표준 용액"@ko .
+<http://example.org/실험실/시료_7> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/실험실/시료> .
+<http://example.org/실험실/인계_11> <http://example.org/hrdf-core#fills> <http://example.org/실험실/자리_3> .
+<http://example.org/실험실/인계_11> <http://example.org/hrdf-core#status> <http://example.org/hrdf-core#Aborted> .
+<http://example.org/실험실/인계_11> <http://example.org/hrdf-core#with> <http://example.org/실험실/연구원/이> .
+<http://example.org/실험실/인계_11> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/hrdf-core#Event> .
+<http://example.org/실험실/인계_12> <http://example.org/hrdf-core#begins> <http://example.org/실험실/보관_4> .
+<http://example.org/실험실/인계_12> <http://example.org/hrdf-core#ends> <http://example.org/실험실/보관_3> .
+<http://example.org/실험실/인계_12> <http://example.org/hrdf-core#fills> <http://example.org/실험실/자리_3> .
+<http://example.org/실험실/인계_12> <http://example.org/hrdf-core#status> <http://example.org/hrdf-core#Committed> .
+<http://example.org/실험실/인계_12> <http://example.org/hrdf-core#with> <http://example.org/실험실/연구원/박> .
+<http://example.org/실험실/인계_12> <http://example.org/실험실/메모> "냉장고 B에서 꺼내 건넸다.\n\"인계 대장\"에 서명함."@ko .
+<http://example.org/실험실/인계_12> <http://example.org/실험실/일시> "2026-11-02"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/실험실/인계_12> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/hrdf-core#Event> .
+<http://example.org/실험실/자리_3> <http://example.org/hrdf-core#accepts> <http://example.org/실험실/연구원> .
+<http://example.org/실험실/자리_3> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/hrdf-core#Void> .
+_:b1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/hrdf-core#Unknown> .
+_:b2 <http://example.org/실험실/값> "0.25"^^<http://www.w3.org/2001/XMLSchema#decimal> .
+_:b2 <http://example.org/실험실/단위> <http://example.org/실험실/단위/mg-per-mL> .

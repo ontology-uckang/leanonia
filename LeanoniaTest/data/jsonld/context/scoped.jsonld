@@ -1,0 +1,6 @@
+{
+  "@context": {
+    "owner": {"@id": "http://example.org/owner",
+              "@context": {"size": {"@id": "http://example.org/size", "@container": "@sets"}}}
+  }
+}

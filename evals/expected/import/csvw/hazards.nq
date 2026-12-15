@@ -1,0 +1,7 @@
+<http://example.org/plant/data#anomaly_31> <http://example.org/plant/safety#severity> "high" <http://example.org/plant/graph/safety> .
+<http://example.org/plant/data#anomaly_31> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/plant/safety#Hazard> <http://example.org/plant/graph/safety> .
+<http://example.org/plant/data#anomaly_32> <http://example.org/plant/safety#severity> _:unknown32 <http://example.org/plant/graph/safety> .
+_:unknown32 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/hrdf-core#Unknown> <http://example.org/plant/graph/safety> .
+<http://example.org/plant/data#anomaly_32> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/plant/safety#Hazard> <http://example.org/plant/graph/safety> .
+<http://example.org/plant/data#anomaly_34> <http://example.org/plant/safety#severity> "low" <http://example.org/plant/graph/safety> .
+<http://example.org/plant/data#anomaly_34> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/plant/safety#Hazard> <http://example.org/plant/graph/safety> .

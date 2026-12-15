@@ -1,0 +1,14 @@
+run	classify data.ttl
+exit	0
+member	default	http://example.org/plant/data#press_71	http://example.org/plant#AnomalousEquipment
+member	default	http://example.org/plant/data#press_72	http://example.org/plant#AnomalousEquipment
+member	default	http://example.org/plant/data#press_74	http://example.org/plant#AnomalousEquipment
+member	default	http://example.org/plant/data#press_71	http://example.org/plant#WatchedEquipment
+member	default	http://example.org/plant/data#press_72	http://example.org/plant#WatchedEquipment
+member	default	http://example.org/plant/data#anomaly_71	http://example.org/plant#EscalatedAnomaly
+member	default	http://example.org/plant/data#anomaly_72	http://example.org/plant#EscalatedAnomaly
+member	default	http://example.org/plant/data#anomaly_73	http://example.org/plant#EscalatedAnomaly
+member	default	http://example.org/plant/data#anomaly_76	http://example.org/plant#EscalatedAnomaly
+run	check data.ttl
+exit	0
+pending	default	http://example.org/plant/data#anomaly_75	http://example.org/plant/data#line_75	http://example.org/plant#onEquipment

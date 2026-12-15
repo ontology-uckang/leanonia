@@ -1,0 +1,40 @@
+# AC-10 edge case 03 (SC5-3): two committed events fill the same void.
+# Both measurement events are committed, so neither fill is taken: the slot stays void
+# (a pending row) and the void gets one violation, fill-conflict, in no context ("-").
+# Control: anomaly_33's void has a committed fill and a second fill whose event was aborted.
+# The aborted fill counts for nothing, so the void resolves: no violation and no pending row.
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+@prefix hrdf:  <http://example.org/hrdf-core#> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+
+ex:press_31 a plant:Equipment ; plant:label "Press 31" .
+
+ex:anomaly_31 a plant:Anomaly ;
+    plant:onEquipment ex:press_31 ;
+    plant:temperature [ qudt:numericValue 71.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration ex:vibration_31 .
+
+ex:vibration_31 a hrdf:Void .
+
+ex:ev_measure_31a a hrdf:Event ; hrdf:fills ex:vibration_31 ;
+    hrdf:with [ qudt:numericValue 3.1 ; qudt:unit unit:MilliM-PER-SEC ] ;
+    hrdf:status hrdf:Committed .
+ex:ev_measure_31b a hrdf:Event ; hrdf:fills ex:vibration_31 ;
+    hrdf:with [ qudt:numericValue 3.4 ; qudt:unit unit:MilliM-PER-SEC ] ;
+    hrdf:status hrdf:Committed .
+
+ex:anomaly_33 a plant:Anomaly ;
+    plant:onEquipment ex:press_31 ;
+    plant:temperature [ qudt:numericValue 71.2 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration ex:vibration_33 .
+
+ex:vibration_33 a hrdf:Void .
+
+ex:ev_measure_33a a hrdf:Event ; hrdf:fills ex:vibration_33 ;
+    hrdf:with [ qudt:numericValue 2.9 ; qudt:unit unit:MilliM-PER-SEC ] ;
+    hrdf:status hrdf:Committed .
+ex:ev_measure_33b a hrdf:Event ; hrdf:fills ex:vibration_33 ;
+    hrdf:with [ qudt:numericValue 3.0 ; qudt:unit unit:MilliM-PER-SEC ] ;
+    hrdf:status hrdf:Aborted .

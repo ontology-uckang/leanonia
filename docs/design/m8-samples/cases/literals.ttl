@@ -1,0 +1,26 @@
+@prefix l:   <http://example.org/ac08/literals#> .
+@prefix ex:  <http://example.org/ac08/literals/data#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:i_ok a l:Item ; l:price 2.50 ; l:count 3 ; l:since "2021-05-01"^^xsd:date ; l:active true ;
+    l:code "A1" ; l:grade 7 ; l:size 5.34 ; l:title "Box"@en .
+ex:i_string_price a l:Item ; l:price "2.3" .
+ex:i_int_price a l:Item ; l:price 2 .
+ex:i_bad_date a l:Item ; l:since "2024-02-30"^^xsd:date .
+ex:i_zone_date a l:Item ; l:since "2024-01-01Z"^^xsd:date .
+ex:i_old a l:Item ; l:since "2019-12-31"^^xsd:date .
+ex:i_grade_padded a l:Item ; l:grade "007"^^xsd:integer .
+ex:i_grade_bad a l:Item ; l:grade 3 .
+ex:i_size_trailing a l:Item ; l:size 5.340 .
+ex:i_size_leading a l:Item ; l:size "05.34"^^xsd:decimal .
+ex:i_flag_one a l:Item ; l:active "1"^^xsd:boolean .
+ex:i_flag_false a l:Item ; l:active false .
+ex:i_lang_code a l:Item ; l:code "A1"@en .
+ex:i_title_plain a l:Item ; l:title "Box" .
+ex:i_count_text a l:Item ; l:count "three" .
+ex:i_count_double a l:Item ; l:count 3.0e0 .
+ex:i_placeholder a l:Item ; l:code "TBD" .
+ex:i_title_number a l:Item ; l:title 5 .
+ex:i_price_high a l:Item ; l:price 250.00 .
+ex:i_price_low a l:Item ; l:price 0.5 .
+ex:i_flag_text a l:Item ; l:active "yes" .

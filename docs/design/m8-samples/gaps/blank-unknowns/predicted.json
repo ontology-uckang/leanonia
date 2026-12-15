@@ -1,0 +1,36 @@
+{
+  "gap": "Two blank unknown nodes in one slot are one cell for the checker and two value nodes for pySHACL on the input; the rendering writes the one cell.",
+  "schema": "slots",
+  "data": "data.ttl",
+  "export": "shacl --view",
+  "shacl_exit": 0,
+  "checker": [],
+  "rendering": {
+    "missing": [],
+    "extra": []
+  },
+  "input": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/slots/data#s_dup",
+        "batch-single"
+      ]
+    ]
+  },
+  "rendering_default_normalisation": {
+    "missing": [],
+    "extra": []
+  },
+  "input_default_normalisation": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/slots/data#s_dup",
+        "batch-single"
+      ]
+    ]
+  }
+}

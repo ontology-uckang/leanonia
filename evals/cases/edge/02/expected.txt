@@ -1,0 +1,5 @@
+run	check data.ttl
+exit	1
+violation	default	http://example.org/plant/data#anomaly_21	void(vibration)
+violation	default	http://example.org/plant/data#anomaly_22	void(vibration)
+pending	default	http://example.org/plant/data#anomaly_21	http://example.org/plant/data#vibration_21	http://example.org/plant#vibration

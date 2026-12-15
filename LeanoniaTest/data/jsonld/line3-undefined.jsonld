@@ -1,0 +1,27 @@
+{
+  "@context": "../../../examples/plant/plant-context.jsonld",
+  "@graph": [
+    {"id": "ex:press_1", "type": "plant:Equipment", "label": "Press 1", "partOf": "ex:line_3",
+     "note": "relined in 2025"},
+    {"id": "ex:line_3", "type": "plant:Equipment", "label": "Line 3", "partOf": "ex:site_1"},
+    {"id": "ex:site_1", "type": "plant:Equipment", "label": "Site 1"},
+    {"id": "ex:anomaly_85", "type": "plant:Anomaly", "onEquipment": "ex:press_1",
+     "temperature": {"value": 85.0, "unit": "DEG_C"},
+     "vibration": {"type": "hrdf:Unknown"}},
+    {"id": "ex:anomaly_80", "type": "plant:Anomaly", "onEquipment": "ex:press_1",
+     "temperature": {"value": 80.0, "unit": "DEG_C"},
+     "vibration": {"id": "hrdf:Absent"}},
+    {"id": "ex:anomaly_79", "type": "plant:Anomaly", "onEquipment": "ex:press_1",
+     "temperature": {"value": 79.9, "unit": "DEG_C"},
+     "vibration": {"value": 4.2, "unit": "MilliM-PER-SEC"}},
+    {"id": "aspect:maintenance", "@graph": [
+      {"id": "ex:anomaly_85", "type": "mnt:Failure", "failureMode": "overheating"}]},
+    {"id": "aspect:quality", "@graph": [
+      {"id": "ex:anomaly_85", "type": "qlt:DefectCause", "defectType": "warping",
+       "affectedUnits": 12}]},
+    {"id": "aspect:safety", "@graph": [
+      {"id": "ex:anomaly_85", "type": "sft:Hazard", "severity": "high"},
+      {"id": "ex:anomaly_80", "type": "sft:Hazard", "severity": "medium"},
+      {"id": "ex:anomaly_79", "type": "sft:Hazard", "severity": "low"}]}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "@context": "http://www.w3.org/ns/csvw",
+  "url": "readings.csv",
+  "tableSchema": {
+    "aboutUrl": "http://example.org/plant/data#{id}",
+    "columns": [
+      {"name": "id", "titles": "id", "suppressOutput": true},
+      {"name": "equipment", "titles": "equipment",
+       "propertyUrl": "http://example.org/plant#onEquipment",
+       "valueUrl": "http://example.org/plant/data#{equipment}"},
+      {"name": "temperature", "titles": "temperature", "datatype": "decimal",
+       "propertyUrl": "http://example.org/plant#temperature",
+       "http://qudt.org/schema/qudt/unit": {"@id": "http://qudt.org/vocab/unit/{temperature_unit}"}},
+      {"name": "temperature_unit", "titles": "temperature unit", "suppressOutput": true},
+      {"name": "vibration", "titles": "vibration", "datatype": "decimal",
+       "propertyUrl": "http://example.org/plant#vibration",
+       "http://qudt.org/schema/qudt/unit": {"@id": "http://qudt.org/vocab/unit/MilliM-PER-SEC"}},
+      {"name": "vibration_void", "titles": "vibration void",
+       "propertyUrl": "http://example.org/plant#vibration",
+       "valueUrl": "http://example.org/plant/data#{vibration_void}"},
+      {"virtual": true, "propertyUrl": "rdf:type",
+       "valueUrl": "http://example.org/plant#Anomaly"}
+    ]
+  }
+}

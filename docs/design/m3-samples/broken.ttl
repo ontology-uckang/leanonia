@@ -1,0 +1,6 @@
+@prefix ex: <http://example.org/plant/data#> .
+@prefix plant: <http://example.org/plant#> .
+
+ex:press_1 a plant:Equipment ;
+    plant:label "Press 1"
+ex:press_2 a plant:Equipment .

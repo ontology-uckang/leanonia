@@ -1,0 +1,33 @@
+{
+  "shacl_exit": 0,
+  "export": "shacl --view",
+  "checker": [],
+  "rendering": {
+    "missing": [],
+    "extra": []
+  },
+  "input": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/library/data#book_1",
+        "item-one-loan"
+      ]
+    ]
+  },
+  "rendering_default_normalisation": {
+    "missing": [],
+    "extra": []
+  },
+  "input_default_normalisation": {
+    "missing": [],
+    "extra": [
+      [
+        "default",
+        "http://example.org/library/data#book_1",
+        "item-one-loan"
+      ]
+    ]
+  }
+}

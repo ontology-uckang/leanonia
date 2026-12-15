@@ -1,0 +1,13 @@
+default	class	http://example.org/plant#Equipment
+default	class	http://example.org/plant#Anomaly
+default	property	http://example.org/plant#label
+default	property	http://example.org/plant#onEquipment
+default	property	http://example.org/plant#temperature
+default	property	http://example.org/plant#vibration
+maintenance	class	http://example.org/plant/maintenance#Failure
+maintenance	property	http://example.org/plant/maintenance#failureMode
+quality	class	http://example.org/plant/quality#DefectCause
+quality	property	http://example.org/plant/quality#defectType
+quality	property	http://example.org/plant/quality#affectedUnits
+safety	class	http://example.org/plant/safety#Hazard
+safety	property	http://example.org/plant/safety#severity

@@ -1,0 +1,7 @@
+@prefix p:    <http://example.org/ac08/paths#> .
+@prefix ex:   <http://example.org/ac08/paths/data#> .
+@prefix hrdf: <http://example.org/hrdf-core#> .
+
+ex:a9 a p:Assembly .
+ex:pt9 a p:Part ; p:partOf ex:a9 ; p:madeBy ex:v_sup .
+ex:v_sup a hrdf:Void ; p:certified false .

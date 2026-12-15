@@ -1,0 +1,12 @@
+/.lake/
+/tools/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+/evals/last.json
+/evals/results.tsv
+/evals/QUESTIONS.md
+/decisions.tsv
+/STOP
+/.claude/worktrees/
+/evals/cases/consumer/.lake/

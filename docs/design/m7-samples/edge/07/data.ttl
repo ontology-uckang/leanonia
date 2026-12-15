@@ -1,0 +1,62 @@
+# AC-10 edge case 07 (SC5-7): definitions that refer to each other are classified up to the
+# least fixpoint.
+#   WatchedEquipment = Equipment and some(^onEquipment, EscalatedAnomaly)
+#   EscalatedAnomaly = Anomaly and some(onEquipment, WatchedEquipment)
+#   Seeded group over four rounds. anomaly_71 is a recorded EscalatedAnomaly on press_71, so
+#     press_71 is watched (round 1). anomaly_72 is on press_71 and press_72, so it is escalated
+#     (round 2), press_72 is watched (round 3) and anomaly_73 on press_72 is escalated (round 4).
+#   Unseeded pair. press_74 and anomaly_74 would only support each other: not in the pair's
+#     classes. press_74 is still AnomalousEquipment, which has no cycle.
+#   Pending void. anomaly_75 is on a void that ev_route_75 would fill with press_71, but the
+#     event is not committed. The view keeps the void, so anomaly_75 is not escalated, and check
+#     lists the void as pending.
+#   Committed fill. ev_route_76 committed fills the void of anomaly_76 with press_71: the view
+#     has the value, so anomaly_76 is escalated.
+#   Ended seed. anomaly_77 is a recorded EscalatedAnomaly that a committed event ended. It is not
+#     in the current state, so press_77 is neither watched nor anomalous.
+#   check stays at exit 0 with one pending row: classified memberships are not rule targets
+#     (F18) and the data has every slot.
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+@prefix hrdf:  <http://example.org/hrdf-core#> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+
+ex:press_71 a plant:Equipment ; plant:label "Press 71" .
+ex:press_72 a plant:Equipment ; plant:label "Press 72" .
+ex:press_74 a plant:Equipment ; plant:label "Press 74" .
+ex:press_77 a plant:Equipment ; plant:label "Press 77" .
+
+ex:anomaly_71 a plant:EscalatedAnomaly ; plant:onEquipment ex:press_71 ;
+    plant:temperature [ qudt:numericValue 93.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 2.4 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+ex:anomaly_72 a plant:Anomaly ; plant:onEquipment ex:press_71 , ex:press_72 ;
+    plant:temperature [ qudt:numericValue 61.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 0.9 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+ex:anomaly_73 a plant:Anomaly ; plant:onEquipment ex:press_72 ;
+    plant:temperature [ qudt:numericValue 58.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 0.7 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+ex:anomaly_74 a plant:Anomaly ; plant:onEquipment ex:press_74 ;
+    plant:temperature [ qudt:numericValue 66.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 1.4 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+ex:anomaly_75 a plant:Anomaly ; plant:onEquipment ex:line_75 ;
+    plant:temperature [ qudt:numericValue 71.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 1.0 ; qudt:unit unit:MilliM-PER-SEC ] .
+ex:line_75 a hrdf:Void .
+ex:ev_route_75 a hrdf:Event ; hrdf:fills ex:line_75 ; hrdf:with ex:press_71 .
+
+ex:anomaly_76 a plant:Anomaly ; plant:onEquipment ex:line_76 ;
+    plant:temperature [ qudt:numericValue 72.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 1.3 ; qudt:unit unit:MilliM-PER-SEC ] .
+ex:line_76 a hrdf:Void .
+ex:ev_route_76 a hrdf:Event ; hrdf:fills ex:line_76 ; hrdf:with ex:press_71 ;
+    hrdf:status hrdf:Committed .
+
+ex:anomaly_77 a plant:EscalatedAnomaly ; plant:onEquipment ex:press_77 ;
+    plant:temperature [ qudt:numericValue 95.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 4.0 ; qudt:unit unit:MilliM-PER-SEC ] .
+ex:ev_close_77 a hrdf:Event ; hrdf:ends ex:anomaly_77 ; hrdf:status hrdf:Committed .

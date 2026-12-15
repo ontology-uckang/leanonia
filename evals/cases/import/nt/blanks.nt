@@ -1,0 +1,13 @@
+# AC-03 N-Triples: blank nodes, Unicode IRIs, comments and blank lines.
+
+_:alice <http://xmlns.com/foaf/0.1/knows> _:bob . # a comment after a triple
+_:bob <http://xmlns.com/foaf/0.1/knows> _:alice .
+_:bob <http://xmlns.com/foaf/0.1/name> "Bob" .
+	# an indented comment
+
+_:b.1 <http://example.org/nt/next> _:b-2 .
+_:b-2 <http://example.org/nt/next> _:0b .
+<http://example.org/사람/김연구원> <http://xmlns.com/foaf/0.1/knows> _:alice .
+<http://example.org/café> <http://example.org/nt/same> <http://example.org/café> .
+<http://example.org/\U0001F600> <http://example.org/nt/label> "smile"@en .
+<http://example.org/nt/a>	<http://example.org/nt/tabs>	<http://example.org/nt/b>	.

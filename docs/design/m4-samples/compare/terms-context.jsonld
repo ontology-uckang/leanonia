@@ -1,0 +1,2 @@
+{"@context": {"ex": "http://example.org/", "name": "ex:name",
+              "knows": {"@id": "ex:knows", "@type": "@id"}}}

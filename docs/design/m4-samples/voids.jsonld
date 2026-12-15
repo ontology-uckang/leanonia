@@ -1,0 +1,5 @@
+{
+  "@context": "plant-context.jsonld",
+  "id": "ex:reading_90",
+  "type": "hrdf:Void"
+}

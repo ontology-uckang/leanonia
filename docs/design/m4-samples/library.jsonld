@@ -1,0 +1,146 @@
+{
+  "@context": {
+    "dcterms": "http://purl.org/dc/terms/",
+    "ex": "http://example.org/library/data#",
+    "hrdf": "http://example.org/hrdf-core#",
+    "lib": "http://example.org/library#",
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "schema": "https://schema.org/",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:reservation_1",
+      "@type": "lib:Reservation",
+      "lib:item": {
+        "@id": "ex:book_1"
+      },
+      "lib:recipient": {
+        "@id": "ex:next_book_1"
+      },
+      "lib:reservedBy": {
+        "@id": "ex:bob"
+      }
+    },
+    {
+      "@id": "ex:ev_return_1",
+      "@type": "hrdf:Event",
+      "hrdf:ends": {
+        "@id": "ex:loan_1"
+      },
+      "hrdf:status": {
+        "@id": "hrdf:Committed"
+      }
+    },
+    {
+      "@id": "ex:loan_2",
+      "@type": "lib:Loan",
+      "lib:borrower": {
+        "@id": "ex:next_book_1"
+      },
+      "lib:dueDate": {
+        "@type": "xsd:date",
+        "@value": "2026-04-01"
+      },
+      "lib:item": {
+        "@id": "ex:book_1"
+      }
+    },
+    {
+      "@id": "ex:reservation_2",
+      "@type": "lib:Reservation",
+      "lib:item": {
+        "@id": "ex:book_2"
+      },
+      "lib:recipient": {
+        "@id": "_:nd089a1d4a8fa4a87a34728a9a2c45c54b1"
+      },
+      "lib:reservedBy": {
+        "@id": "ex:alice"
+      }
+    },
+    {
+      "@id": "_:nd089a1d4a8fa4a87a34728a9a2c45c54b1",
+      "@type": "hrdf:Unknown"
+    },
+    {
+      "@id": "ex:ev_handover_2",
+      "@type": "hrdf:Event",
+      "hrdf:begins": {
+        "@id": "ex:loan_2"
+      },
+      "hrdf:fills": {
+        "@id": "ex:next_book_1"
+      },
+      "hrdf:status": {
+        "@id": "hrdf:Committed"
+      },
+      "hrdf:with": {
+        "@id": "ex:bob"
+      }
+    },
+    {
+      "@id": "ex:book_2",
+      "@type": "lib:Item",
+      "lib:title": "Emma"
+    },
+    {
+      "@id": "ex:book_1",
+      "@type": "lib:Item",
+      "lib:title": "Dune"
+    },
+    {
+      "@id": "ex:ev_reserve_1",
+      "@type": "hrdf:Event",
+      "hrdf:begins": {
+        "@id": "ex:reservation_1"
+      },
+      "hrdf:status": {
+        "@id": "hrdf:Committed"
+      }
+    },
+    {
+      "@id": "ex:loan_1",
+      "@type": "lib:Loan",
+      "lib:borrower": {
+        "@id": "ex:alice"
+      },
+      "lib:dueDate": {
+        "@type": "xsd:date",
+        "@value": "2026-03-01"
+      },
+      "lib:item": {
+        "@id": "ex:book_1"
+      }
+    },
+    {
+      "@id": "ex:bob",
+      "@type": "lib:Member",
+      "lib:name": "Bob"
+    },
+    {
+      "@id": "ex:ev_reserve_2",
+      "@type": "hrdf:Event",
+      "hrdf:begins": {
+        "@id": "ex:reservation_2"
+      },
+      "hrdf:status": {
+        "@id": "hrdf:Aborted"
+      }
+    },
+    {
+      "@id": "ex:alice",
+      "@type": "lib:Member",
+      "lib:name": "Alice"
+    },
+    {
+      "@id": "ex:next_book_1",
+      "@type": "hrdf:Void",
+      "hrdf:accepts": {
+        "@id": "lib:Member"
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "shacl_exit": 0,
+  "export": "shacl --view",
+  "checker": [
+    [
+      "default",
+      "http://example.org/ac08/units/data#g_edge",
+      "temperature-limit"
+    ]
+  ],
+  "rendering": {
+    "missing": [],
+    "extra": []
+  },
+  "input": {
+    "missing": [
+      [
+        "default",
+        "http://example.org/ac08/units/data#g_edge",
+        "temperature-limit"
+      ]
+    ],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/units/data#g_tiny",
+        "weight-positive"
+      ]
+    ]
+  },
+  "rendering_default_normalisation": {
+    "missing": [],
+    "extra": []
+  },
+  "input_default_normalisation": {
+    "missing": [
+      [
+        "default",
+        "http://example.org/ac08/units/data#g_edge",
+        "temperature-limit"
+      ]
+    ],
+    "extra": [
+      [
+        "default",
+        "http://example.org/ac08/units/data#g_tiny",
+        "weight-positive"
+      ]
+    ]
+  }
+}

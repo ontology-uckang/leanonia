@@ -1,0 +1,40 @@
+name = "leanonia"
+version = "0.1.0"
+defaultTargets = ["Leanonia", "LeanoniaTest", "Plant", "Library", "Caffeine", "plant", "library",
+  "caffeine"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "Leanonia"
+
+[[lean_lib]]
+name = "LeanoniaTest"
+
+[[lean_lib]]
+name = "Plant"
+srcDir = "examples/plant"
+
+[[lean_lib]]
+name = "Library"
+srcDir = "examples/library"
+
+[[lean_lib]]
+name = "Caffeine"
+srcDir = "examples/caffeine"
+
+[[lean_exe]]
+name = "plant"
+srcDir = "examples/plant"
+root = "PlantMain"
+
+[[lean_exe]]
+name = "library"
+srcDir = "examples/library"
+root = "LibraryMain"
+
+[[lean_exe]]
+name = "caffeine"
+srcDir = "examples/caffeine"
+root = "CaffeineMain"

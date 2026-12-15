@@ -1,0 +1,13 @@
+datum,label,value
+https://example.org/caffeine-kg/d_conc_regular,"카페인 농도 (일반 커피, 주입 용액)"@ko,5.34 http://purl.obolibrary.org/obo/UO_0000273
+https://example.org/caffeine-kg/d_conc_decaf,"카페인 농도 (디카페인 커피, 주입 용액)"@ko,2.3 http://purl.obolibrary.org/obo/UO_0000273
+https://example.org/caffeine-kg/d_massfrac_regular,"카페인 함량 (일반 커피)"@ko,21.36 https://example.org/caffeine-ontology#milligram_per_gram
+https://example.org/caffeine-kg/d_massfrac_decaf,"카페인 함량 (디카페인 커피)"@ko,0.92 https://example.org/caffeine-ontology#milligram_per_gram
+https://example.org/caffeine-kg/d_lod_col1,"검출 한계 (컬럼 1)"@ko,0.034 http://purl.obolibrary.org/obo/UO_0000273
+https://example.org/caffeine-kg/d_loq_col1,"정량 한계 (컬럼 1)"@ko,0.113 http://purl.obolibrary.org/obo/UO_0000273
+https://example.org/caffeine-kg/d_lod_col2,"검출 한계 (컬럼 2)"@ko,0.015 http://purl.obolibrary.org/obo/UO_0000273
+https://example.org/caffeine-kg/d_loq_col2,"정량 한계 (컬럼 2)"@ko,0.051 http://purl.obolibrary.org/obo/UO_0000273
+https://example.org/caffeine-kg/d_precision_col1,"농도 정밀도, 12 mg/L (컬럼 1)"@ko,0.14 http://purl.obolibrary.org/obo/UO_0000187
+https://example.org/caffeine-kg/d_accuracy_col1,"농도 정확도, 12 mg/L (컬럼 1)"@ko,101.03 http://purl.obolibrary.org/obo/UO_0000187
+https://example.org/caffeine-kg/d_precision_col2,"농도 정밀도, 12 mg/L (컬럼 2)"@ko,0.17 http://purl.obolibrary.org/obo/UO_0000187
+https://example.org/caffeine-kg/d_accuracy_col2,"농도 정확도, 12 mg/L (컬럼 2)"@ko,100.26 http://purl.obolibrary.org/obo/UO_0000187

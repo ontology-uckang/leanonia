@@ -1,0 +1,6 @@
+run	check data.ttl
+exit	1
+violation	-	http://example.org/plant/data#equipment_41	fill-type
+violation	-	http://example.org/plant/data#vibration_42	fill-type
+pending	default	http://example.org/plant/data#anomaly_41	http://example.org/plant/data#equipment_41	http://example.org/plant#onEquipment
+pending	default	http://example.org/plant/data#anomaly_41	http://example.org/plant/data#vibration_42	http://example.org/plant#vibration

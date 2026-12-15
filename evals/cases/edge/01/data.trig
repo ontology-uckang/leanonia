@@ -1,0 +1,25 @@
+# AC-10 edge case 01 (SC5-1): an unknown predicate and an unknown graph.
+# plant:operator is declared in no context of the plant schema. It is used three times by two
+# entities, which makes one unknown row, or with --strict-vocabulary one vocabulary violation
+# per entity. The finance graph is not a plant graph: its quads are not read as data, and it
+# makes one unknown row, or one vocabulary violation with the graph IRI as the entity.
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+@prefix fin:   <http://example.org/finance#> .
+
+ex:press_11 a plant:Equipment ;
+    plant:label "Press 11" ;
+    plant:operator "Lee" .
+
+ex:anomaly_11 a plant:Anomaly ;
+    plant:onEquipment ex:press_11 ;
+    plant:temperature [ qudt:numericValue 66.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 3.2 ; qudt:unit unit:MilliM-PER-SEC ] ;
+    plant:operator "Kim" , "Park" .
+
+GRAPH <http://example.org/plant/graph/finance> {
+    ex:anomaly_11 fin:repairCost 1200 .
+    ex:press_11 fin:assetValue 54000 .
+}

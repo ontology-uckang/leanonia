@@ -1,0 +1,33 @@
+{
+  "@context": "http://www.w3.org/ns/csvw",
+  "aboutUrl": "http://example.org/plant/data#{anomaly}",
+  "tables": [
+    {
+      "url": "hazards.csv",
+      "tableSchema": {
+        "columns": [
+          {"name": "anomaly", "titles": "anomaly", "suppressOutput": true},
+          {"name": "severity", "titles": "severity",
+           "propertyUrl": "http://example.org/plant/safety#severity",
+           "default": "hrdf:Unknown"},
+          {"virtual": true, "propertyUrl": "rdf:type",
+           "valueUrl": "http://example.org/plant/safety#Hazard"}
+        ]
+      }
+    },
+    {
+      "url": "failures.csv",
+      "tableSchema": {
+        "aboutUrl": "http://example.org/plant/data#{id}",
+        "columns": [
+          {"name": "id", "titles": "id", "suppressOutput": true},
+          {"name": "failure_mode", "titles": "failure mode",
+           "propertyUrl": "http://example.org/plant/maintenance#failureMode",
+           "default": "http://example.org/hrdf-core#Absent"},
+          {"virtual": true, "propertyUrl": "rdf:type",
+           "valueUrl": "http://example.org/plant/maintenance#Failure"}
+        ]
+      }
+    }
+  ]
+}

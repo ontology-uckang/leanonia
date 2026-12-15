@@ -1,0 +1,9 @@
+# AC-10 edge case 09 (SC5-9): the label statement of press_14 lacks its closing '.', so the
+# reader stops at ex:anomaly_14 on line 9 and reports data.ttl:9. Nothing is checked: neither
+# the complete statement before the error nor valid.ttl, whose anomaly lacks onEquipment.
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+
+ex:press_14 a plant:Equipment ;
+    plant:label "Press 14"
+ex:anomaly_14 a plant:Anomaly .

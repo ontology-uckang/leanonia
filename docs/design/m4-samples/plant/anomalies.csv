@@ -1,0 +1,4 @@
+id,equipment,temperature,temperature unit,vibration
+anomaly_85,press_1,85.0,DEG_C,hrdf:Unknown
+anomaly_80,press_1,80.0,DEG_C,hrdf:Absent
+anomaly_79,press_1,79.9,DEG_C,4.2

@@ -1,0 +1,31 @@
+# AC-10 edge case 10 (SC5-10): an integer property written as "twelve"^^xsd:integer. The value
+# does not fit the integer range, so anomaly_16 violates range(affectedUnits), and the rule
+# affected-units-nonnegative, which reads the value, cannot compare it with 0 and fails too.
+# anomaly_16 is a Failure as well as a DefectCause and stays below 80 degC, so the plant
+# bindings hold.
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix mnt:   <http://example.org/plant/maintenance#> .
+@prefix qlt:   <http://example.org/plant/quality#> .
+
+ex:press_16 a plant:Equipment ;
+    plant:label "Press 16" .
+
+ex:anomaly_16 a plant:Anomaly ;
+    plant:onEquipment ex:press_16 ;
+    plant:temperature [ qudt:numericValue 77.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 0.8 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+GRAPH <http://example.org/plant/graph/maintenance> {
+    ex:anomaly_16 a mnt:Failure ;
+        mnt:failureMode "bearing wear" .
+}
+
+GRAPH <http://example.org/plant/graph/quality> {
+    ex:anomaly_16 a qlt:DefectCause ;
+        qlt:defectType "scratches" ;
+        qlt:affectedUnits "twelve"^^xsd:integer .
+}

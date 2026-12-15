@@ -1,0 +1,3 @@
+run	check data.ttl
+exit	1
+violation	default	http://example.org/plant/data#anomaly_12	unit(temperature)

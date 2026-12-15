@@ -1,0 +1,23 @@
+@prefix lib:  <http://example.org/library#> .
+@prefix hrdf: <http://example.org/hrdf-core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <http://example.org/library/case#> .
+
+ex:m1 a lib:Member ; lib:name "M1" .
+ex:m2 a lib:Member ; lib:name "M2" .
+ex:i1 a lib:Item ; lib:title "T1" .
+ex:i2 a lib:Item ; lib:title "T2" .
+ex:i3 a lib:Item ; lib:title "T3" .
+ex:i4 a lib:Item ; lib:title "T4" .
+
+ex:l1 a lib:Loan ; lib:item ex:i1 ; lib:borrower ex:m1 ; lib:dueDate "2026-03-01"^^xsd:date .
+ex:l2 a lib:Loan ; lib:item ex:i2 ; lib:borrower ex:m1 ; lib:dueDate "2026-03-01"^^xsd:date .
+ex:l3 a lib:Loan ; lib:item ex:i3 ; lib:borrower ex:m1 ; lib:dueDate "2026-03-01"^^xsd:date .
+ex:l4 a lib:Loan ; lib:item ex:i1 ; lib:borrower ex:m2 ; lib:dueDate "2026-03-01"^^xsd:date .
+ex:l5 a lib:Loan ; lib:item ex:i4 ; lib:borrower hrdf:Absent ; lib:dueDate "2026-02-30"^^xsd:date .
+ex:l6 a lib:Loan ; lib:item ex:i4 ; lib:borrower [ a hrdf:Unknown ] ; lib:dueDate "2026-03-01Z"^^xsd:date .
+ex:l7 a lib:Loan ; lib:item ex:i3 ; lib:borrower ex:m2 ; lib:dueDate "2026-3-1"^^xsd:date .
+
+ex:r1 a lib:Reservation ; lib:item ex:i2 ; lib:reservedBy ex:m2 ; lib:recipient [ a hrdf:Unknown ] .
+ex:r2 a lib:Reservation ; lib:item ex:i4 ; lib:reservedBy ex:m1 ; lib:recipient ex:next_r2 .
+ex:next_r2 a hrdf:Void ; hrdf:accepts lib:Member .

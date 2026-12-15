@@ -1,0 +1,35 @@
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+@prefix hrdf:  <http://example.org/hrdf-core#> .
+@prefix sft:   <http://example.org/plant/safety#> .
+@prefix qlt:   <http://example.org/plant/quality#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+ex:anomaly_85 a plant:Anomaly ;
+    plant:onEquipment ex:press_1 ;
+    plant:temperature [ qudt:numericValue 85.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ a hrdf:Unknown ] .
+ex:anomaly_80 a plant:Anomaly ;
+    plant:onEquipment ex:press_1 ;
+    plant:temperature [ qudt:numericValue "eighty" ; qudt:unit unit:DEG_C ] ;
+    plant:vibration hrdf:Absent .
+ex:press_1 a plant:Equipment ; plant:label "Press 1" ;
+    hrdf:accepts plant:Equipment .
+plant:temperature a hrdf:Slot .
+ex:ev_9 a hrdf:Event ; hrdf:fills ex:reading_9 , ex:reading_10 ; hrdf:with 1 .
+
+GRAPH <http://example.org/plant/graph/quality> {
+    ex:anomaly_85 a qlt:DefectCause ; qlt:defectType "warping" ;
+        qlt:affectedUnits "twelve"^^xsd:integer ;
+        plant:label "label is default vocabulary" .
+}
+GRAPH <http://example.org/plant/graph/safety> {
+    ex:anomaly_85 a sft:Hazard ; sft:severity "high" .
+    ex:anomaly_80 a sft:Hazard ; sft:severity "extreme" .
+}
+GRAPH <http://example.org/plant/graph/finance> {
+    ex:anomaly_85 ex:cost 1200 .
+    ex:anomaly_80 ex:cost 300 .
+}

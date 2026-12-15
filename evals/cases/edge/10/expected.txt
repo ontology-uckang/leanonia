@@ -1,0 +1,4 @@
+run	check data.trig
+exit	1
+violation	quality	http://example.org/plant/data#anomaly_16	range(affectedUnits)
+violation	quality	http://example.org/plant/data#anomaly_16	affected-units-nonnegative

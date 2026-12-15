@@ -1,0 +1,9 @@
+run	check data.trig
+exit	0
+unknown	default	http://example.org/plant#operator	predicate
+unknown	-	http://example.org/plant/graph/finance	graph
+run	check data.trig --strict-vocabulary
+exit	1
+violation	default	http://example.org/plant/data#anomaly_11	vocabulary
+violation	default	http://example.org/plant/data#press_11	vocabulary
+violation	-	http://example.org/plant/graph/finance	vocabulary

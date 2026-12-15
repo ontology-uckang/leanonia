@@ -1,0 +1,54 @@
+@prefix plant: <http://example.org/plant#> .
+@prefix mnt:   <http://example.org/plant/maintenance#> .
+@prefix qlt:   <http://example.org/plant/quality#> .
+@prefix sft:   <http://example.org/plant/safety#> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix hrdf:  <http://example.org/hrdf-core#> .
+@prefix ex:    <http://example.org/plant/data#> .
+
+ex:press_1 a plant:Equipment ;
+    plant:label "Press 1" ;
+    plant:partOf ex:line_3 .
+
+ex:line_3 a plant:Equipment ;
+    plant:label "Line 3" ;
+    plant:partOf ex:site_1 .
+
+ex:site_1 a plant:Equipment ;
+    plant:label "Site 1" .
+
+ex:anomaly_85 a plant:Anomaly ;
+    plant:onEquipment ex:press_1 ;
+    plant:temperature [ qudt:numericValue 85.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ a hrdf:Unknown ] .
+
+ex:anomaly_80 a plant:Anomaly ;
+    plant:onEquipment ex:press_1 ;
+    plant:temperature [ qudt:numericValue 80.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration hrdf:Absent .
+
+ex:anomaly_79 a plant:Anomaly ;
+    plant:onEquipment ex:press_1 ;
+    plant:temperature [ qudt:numericValue 79.9 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 4.2 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+GRAPH <http://example.org/plant/graph/maintenance> {
+    ex:anomaly_85 a mnt:Failure ;
+        mnt:failureMode "overheating" .
+}
+
+GRAPH <http://example.org/plant/graph/quality> {
+    ex:anomaly_85 a qlt:DefectCause ;
+        qlt:defectType "warping" ;
+        qlt:affectedUnits 12 .
+}
+
+GRAPH <http://example.org/plant/graph/safety> {
+    ex:anomaly_85 a sft:Hazard ;
+        sft:severity "high" .
+    ex:anomaly_80 a sft:Hazard ;
+        sft:severity "medium" .
+    ex:anomaly_79 a sft:Hazard ;
+        sft:severity "low" .
+}

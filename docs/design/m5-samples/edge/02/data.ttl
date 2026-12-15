@@ -1,0 +1,42 @@
+# AC-10 edge case 02 (SC5-2): a stored slot holds a value and a void marker together.
+# anomaly_21 records a vibration value and also says that its vibration is still to be filled
+# (the void ex:vibration_21). The void makes a pending row; the slot makes one violation,
+# void(vibration). consistent(vibration) stays silent: it ignores voids (fixed example in G3).
+# anomaly_22 has the same contradiction, and a committed event fills its void. The current state
+# then shows two values, but the stored slot is still contradictory: one violation, no pending row.
+# Control: anomaly_23 has the same contradiction but a committed event ended it. Only current
+# entities are checked, so it gives no row at all.
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+@prefix hrdf:  <http://example.org/hrdf-core#> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+
+ex:press_21 a plant:Equipment ; plant:label "Press 21" .
+
+ex:anomaly_21 a plant:Anomaly ;
+    plant:onEquipment ex:press_21 ;
+    plant:temperature [ qudt:numericValue 70.5 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 2.5 ; qudt:unit unit:MilliM-PER-SEC ] , ex:vibration_21 .
+
+ex:vibration_21 a hrdf:Void .
+
+ex:anomaly_22 a plant:Anomaly ;
+    plant:onEquipment ex:press_21 ;
+    plant:temperature [ qudt:numericValue 70.8 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 2.6 ; qudt:unit unit:MilliM-PER-SEC ] , ex:vibration_22 .
+
+ex:vibration_22 a hrdf:Void .
+
+ex:ev_measure_22 a hrdf:Event ; hrdf:fills ex:vibration_22 ;
+    hrdf:with [ qudt:numericValue 2.8 ; qudt:unit unit:MilliM-PER-SEC ] ;
+    hrdf:status hrdf:Committed .
+
+ex:anomaly_23 a plant:Anomaly ;
+    plant:onEquipment ex:press_21 ;
+    plant:temperature [ qudt:numericValue 69.9 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 2.4 ; qudt:unit unit:MilliM-PER-SEC ] , ex:vibration_23 .
+
+ex:vibration_23 a hrdf:Void .
+
+ex:ev_close_23 a hrdf:Event ; hrdf:ends ex:anomaly_23 ; hrdf:status hrdf:Committed .

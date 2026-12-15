@@ -1,0 +1,29 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "plant": "http://example.org/plant#",
+    "ex": "http://example.org/plant/data#",
+    "aspect": "http://example.org/plant/graph/",
+    "mnt": "http://example.org/plant/maintenance#",
+    "qlt": "http://example.org/plant/quality#",
+    "sft": "http://example.org/plant/safety#",
+    "hrdf": "http://example.org/hrdf-core#",
+    "qudt": "http://qudt.org/schema/qudt/",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "id": "@id",
+    "type": "@type",
+    "label": "plant:label",
+    "onEquipment": {"@id": "plant:onEquipment", "@type": "@id"},
+    "partOf": {"@id": "plant:partOf", "@type": "@id"},
+    "temperature": "plant:temperature",
+    "vibration": "plant:vibration",
+    "value": {"@id": "qudt:numericValue", "@type": "xsd:decimal"},
+    "unit": {"@id": "qudt:unit", "@type": "@vocab"},
+    "DEG_C": "http://qudt.org/vocab/unit/DEG_C",
+    "MilliM-PER-SEC": "http://qudt.org/vocab/unit/MilliM-PER-SEC",
+    "failureMode": "mnt:failureMode",
+    "defectType": "qlt:defectType",
+    "affectedUnits": "qlt:affectedUnits",
+    "severity": "sft:severity"
+  }
+}

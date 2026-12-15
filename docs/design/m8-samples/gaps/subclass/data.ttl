@@ -1,0 +1,10 @@
+@prefix c:    <http://example.org/ac08/conditions#> .
+@prefix ex:   <http://example.org/ac08/conditions/data#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+
+ex:BigPump rdfs:subClassOf c:Pump .
+ex:d9 a ex:BigPump ; c:pressure [ qudt:numericValue 5 ; qudt:unit unit:BAR ] .
+ex:d10 a c:Pump ; c:pressure [ qudt:numericValue 5 ; qudt:unit unit:BAR ] ; c:rating 1 .
+ex:s9 a c:Sensor ; c:monitors ex:d10 .

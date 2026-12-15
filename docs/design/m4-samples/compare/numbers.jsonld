@@ -1,0 +1,13 @@
+{
+  "@context": {"@vocab": "http://example.org/v#", "xsd": "http://www.w3.org/2001/XMLSchema#",
+               "dec": {"@type": "xsd:decimal"}, "dbl": {"@type": "xsd:double"}},
+  "@id": "http://example.org/numbers",
+  "int": [0, 7, -12, 100],
+  "whole": [85.0, 1.0e2, -0.0],
+  "frac": [1.5, 0.1, 79.9, 2.5e-3],
+  "big": [1e21, 12345678901234567890123],
+  "dec": [85.0, 1.5, 12],
+  "dbl": [3, 0.5],
+  "flag": [true, false],
+  "typedText": {"@value": "4.20", "@type": "xsd:decimal"}
+}

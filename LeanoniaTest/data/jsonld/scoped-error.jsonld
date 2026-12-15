@@ -1,0 +1,5 @@
+{
+  "@context": "context/scoped.jsonld",
+  "@id": "http://example.org/a",
+  "owner": {"@id": "http://example.org/kim", "size": 3}
+}

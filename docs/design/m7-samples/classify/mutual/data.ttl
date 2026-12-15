@@ -1,0 +1,27 @@
+# AC-11 case mutual: two definitions that refer to each other (SC5-7).
+#   WatchedEquipment = Equipment and some(^onEquipment, EscalatedAnomaly)
+#   EscalatedAnomaly = Anomaly and some(onEquipment, WatchedEquipment)
+#   Seeded group. An operator recorded anomaly_m1 as escalated. press_m becomes
+#     WatchedEquipment through it (first round), and anomaly_m2 on press_m becomes
+#     EscalatedAnomaly through press_m (second round).
+#   Unseeded group. press_n and anomaly_n1 would only support each other, so the least fixpoint
+#     classifies neither in the pair. press_n is still AnomalousEquipment, which has no cycle.
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+
+ex:press_m a plant:Equipment ; plant:label "Press M" .
+ex:press_n a plant:Equipment ; plant:label "Press N" .
+
+ex:anomaly_m1 a plant:EscalatedAnomaly ; plant:onEquipment ex:press_m ;
+    plant:temperature [ qudt:numericValue 92.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 3.4 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+ex:anomaly_m2 a plant:Anomaly ; plant:onEquipment ex:press_m ;
+    plant:temperature [ qudt:numericValue 64.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 1.1 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+ex:anomaly_n1 a plant:Anomaly ; plant:onEquipment ex:press_n ;
+    plant:temperature [ qudt:numericValue 70.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 0.8 ; qudt:unit unit:MilliM-PER-SEC ] .

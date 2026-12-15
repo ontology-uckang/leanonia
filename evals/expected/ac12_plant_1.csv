@@ -1,0 +1,4 @@
+anomaly,equipment,temperature
+http://example.org/plant/data#anomaly_85,"Press 1",85.0 http://qudt.org/vocab/unit/DEG_C
+http://example.org/plant/data#anomaly_80,"Press 1",80.0 http://qudt.org/vocab/unit/DEG_C
+http://example.org/plant/data#anomaly_79,"Press 1",79.9 http://qudt.org/vocab/unit/DEG_C

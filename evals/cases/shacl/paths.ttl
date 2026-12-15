@@ -1,0 +1,18 @@
+@prefix p:    <http://example.org/ac08/paths#> .
+@prefix ex:   <http://example.org/ac08/paths/data#> .
+@prefix hrdf: <http://example.org/hrdf-core#> .
+
+ex:a1 a p:Assembly .
+ex:a2 a p:Assembly ; p:parent ex:a1 .
+ex:a3 a p:Assembly ; p:parent ex:a2 .
+ex:a4 a p:Assembly ; p:parent ex:a3 .
+ex:a5 a p:Assembly ; p:parent ex:a4 .
+ex:sup1 a p:Supplier ; p:certified true .
+ex:sup2 a p:Supplier ; p:certified false .
+ex:sup3 a p:Supplier ; p:certified [ a hrdf:Unknown ] .
+ex:sup4 a p:Supplier .
+ex:pt1 a p:Part ; p:partOf ex:a1 ; p:madeBy ex:sup1 .
+ex:pt2 a p:Part ; p:partOf ex:a1 ; p:madeBy ex:sup2 .
+ex:pt3 a p:Part ; p:partOf ex:a1 ; p:madeBy ex:sup3 .
+ex:pt4 a p:Part ; p:partOf ex:a2 ; p:madeBy [ a hrdf:Unknown ] .
+ex:pt5 a p:Part ; p:partOf ex:a3 ; p:madeBy hrdf:Absent .

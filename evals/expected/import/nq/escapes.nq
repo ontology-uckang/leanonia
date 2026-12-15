@@ -1,0 +1,5 @@
+<http://example.org/nq/café> <http://example.org/nq/name> "Café"@fr <http://example.org/nq/graph/été> .
+<http://example.org/nq/item> <http://example.org/nq/count> "3"^^<http://www.w3.org/2001/XMLSchema#integer> <http://example.org/nq/graph/counts> .
+<http://example.org/nq/item> <http://example.org/nq/text> "tab\there\nnew line \"quoted\" back\\slash" _:b1 .
+<http://example.org/nq/한글> <http://example.org/nq/name> "한글"@ko <http://example.org/nq/graph/한글> .
+<http://example.org/nq/😀> <http://example.org/nq/name> "smile 😀" <http://example.org/nq/graph/emoji> .

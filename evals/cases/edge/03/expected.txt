@@ -1,0 +1,4 @@
+run	check data.ttl
+exit	1
+violation	-	http://example.org/plant/data#vibration_31	fill-conflict
+pending	default	http://example.org/plant/data#anomaly_31	http://example.org/plant/data#vibration_31	http://example.org/plant#vibration

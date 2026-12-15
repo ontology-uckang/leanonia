@@ -1,0 +1,12 @@
+{
+  "exit": 1,
+  "violations": [
+    ["default", "http://example.org/ac05/required/data#s_absent", "mass-required"],
+    ["default", "http://example.org/ac05/required/data#s_missing", "mass-required"],
+    ["default", "http://example.org/ac05/required/data#s_missing", "slot(mass)"]
+  ],
+  "pending": [
+    ["default", "http://example.org/ac05/required/data#s_void",
+     "http://example.org/ac05/required/data#v_mass", "http://example.org/ac05/required#mass"]
+  ]
+}

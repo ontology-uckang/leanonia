@@ -1,0 +1,12 @@
+{
+  "@context": "http://www.w3.org/ns/csvw",
+  "url" "malformed.csv",
+  "tableSchema": {
+    "aboutUrl": "http://example.org/plant/data#{id}",
+    "columns": [
+      {"name": "id", "titles": "id", "suppressOutput": true},
+      {"name": "severity", "titles": "severity",
+       "propertyUrl": "http://example.org/plant/safety#severity"}
+    ]
+  }
+}

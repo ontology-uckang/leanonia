@@ -1,0 +1,23 @@
+{
+  "@context": {
+    "mnt": "http://example.org/plant/maintenance#",
+    "ex": "http://example.org/plant/data#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "failureMode": "mnt:failureMode",
+    "downtime": {"@id": "mnt:downtimeHours", "@type": "xsd:decimal"},
+    "inspector": {"@id": "mnt:inspector", "@type": "@id"},
+    "repair": "mnt:repair"
+  },
+  "@id": "ex:failure_41",
+  "@type": "mnt:Failure",
+  "failureMode": "seal leak",
+  "downtime": 3.5,
+  "inspecter": {"@id": "ex:kim", "mnt:inspectorName": "Kim"},
+  "@comment": "draft, confirm the crew",
+  "repair": {
+    "@context": {"@vocab": "http://example.org/plant/maintenance#", "remark": null},
+    "@id": "ex:repair_41",
+    "crew": "B",
+    "remark": "checked twice"
+  }
+}

@@ -1,0 +1,39 @@
+# AC-03 TriG, H-RDF scene: a reserved library book is handed to the next member at the desk.
+# The loan graph holds the old loan and its void "next member" slot; the event graph holds the
+# return and the hand-over that fills the slot and begins the new loan. Korean IRIs throughout.
+PREFIX hrdf: <http://example.org/hrdf-core#>
+PREFIX 도: <http://example.org/도서관#>
+PREFIX 그래프: <http://example.org/도서관/그래프/>
+BASE <http://example.org/도서관/>
+
+도:책_42 a 도:자료 ;
+    도:제목 "한국어 형태론"@ko ;
+    도:청구기호 "411.2 김42"@ko .
+
+GRAPH 그래프:대출 {
+    도:대출_9 a 도:대출 ;
+        도:자료 도:책_42 ;
+        도:회원 <회원/박> ;
+        도:다음_회원 도:자리_9 .
+    도:자리_9 a hrdf:Void ;
+        hrdf:accepts 도:회원 .
+}
+
+GRAPH 그래프:사건 {
+    도:반납_1 a hrdf:Event ;
+        hrdf:ends 도:대출_9 ;
+        hrdf:status hrdf:Committed .
+    도:건네기_1 a hrdf:Event ;
+        hrdf:fills 도:자리_9 ;
+        hrdf:with <회원/최> ;
+        hrdf:begins 도:대출_10 ;
+        hrdf:status hrdf:Committed ;
+        도:메모 """예약 순서대로
+"최" 회원에게 건넸다."""@ko .
+}
+
+도:대출_10 a 도:대출 ;
+    도:자료 도:책_42 ;
+    도:회원 <회원/최> ;
+    도:반납일 hrdf:Absent ;
+    도:연체료 [ a hrdf:Unknown ] .

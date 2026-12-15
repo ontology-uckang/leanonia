@@ -1,0 +1,24 @@
+# AC-04 report case: two pending voids and no violation, so the exit code is 0.
+#   pending  anomaly_81 waits for reading_81 to fill vibration
+#   pending  anomaly_82 waits for reading_82 to fill temperature
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+@prefix hrdf:  <http://example.org/hrdf-core#> .
+
+ex:press_8 a plant:Equipment ;
+    plant:label "Press 8" .
+
+ex:anomaly_81 a plant:Anomaly ;
+    plant:onEquipment ex:press_8 ;
+    plant:temperature [ qudt:numericValue 58.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration ex:reading_81 .
+
+ex:anomaly_82 a plant:Anomaly ;
+    plant:onEquipment ex:press_8 ;
+    plant:temperature ex:reading_82 ;
+    plant:vibration [ qudt:numericValue 1.7 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+ex:reading_81 a hrdf:Void .
+ex:reading_82 a hrdf:Void .

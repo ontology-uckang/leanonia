@@ -1,0 +1,67 @@
+@prefix plant: <http://example.org/plant#> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix hrdf:  <http://example.org/hrdf-core#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix mnt:   <http://example.org/plant/maintenance#> .
+@prefix qlt:   <http://example.org/plant/quality#> .
+@prefix sft:   <http://example.org/plant/safety#> .
+@prefix ex:    <http://example.org/plant/case#> .
+
+ex:e1 a plant:Equipment ; plant:label "E1" .
+ex:e2 a plant:Equipment .
+ex:e3 a plant:Equipment ; plant:label hrdf:Absent .
+ex:e4 a plant:Equipment ; plant:label [ a hrdf:Unknown ] .
+ex:e5 a plant:Equipment ; plant:label "E5", hrdf:Absent .
+ex:e6 a plant:Equipment ; plant:label "E6", [ a hrdf:Unknown ] .
+
+ex:a1 a plant:Anomaly ; plant:onEquipment ex:e1 ;
+    plant:temperature [ qudt:numericValue 70 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 1.5 ; qudt:unit unit:MilliM-PER-SEC ] .
+ex:a2 a plant:Anomaly ; plant:onEquipment ex:e1 ;
+    plant:temperature [ qudt:numericValue 70.5 ; qudt:unit unit:DEG_F ] ;
+    plant:vibration [ a hrdf:Unknown ] .
+ex:a3 a plant:Anomaly ; plant:onEquipment ex:e1 ;
+    plant:temperature [ qudt:numericValue 70.5 ] ;
+    plant:vibration hrdf:Absent .
+ex:a4 a plant:Anomaly ; plant:onEquipment ex:e1 ;
+    plant:temperature [ qudt:numericValue 20 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue -0.5 ; qudt:unit unit:MilliM-PER-SEC ] .
+ex:a5 a plant:Anomaly ; plant:onEquipment ex:e1 ;
+    plant:temperature [ qudt:numericValue 20 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue "4.2e0"^^xsd:double ; qudt:unit unit:MilliM-PER-SEC ] .
+ex:a6 a plant:Anomaly ; plant:onEquipment ex:e1 ;
+    plant:temperature [ qudt:numericValue 70 ; qudt:unit unit:DEG_C, unit:DEG_F ] ;
+    plant:vibration hrdf:Absent .
+ex:a7 a plant:Anomaly ; plant:onEquipment ex:a1 ;
+    plant:temperature [ qudt:numericValue 20 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration hrdf:Absent .
+ex:a8 a plant:Anomaly ; plant:onEquipment ex:e1 ;
+    plant:temperature [ qudt:numericValue 20 ; qudt:unit unit:DEG_C ] .
+ex:a9 a plant:Anomaly ; plant:onEquipment ex:e1 ;
+    plant:temperature "hot" ;
+    plant:vibration hrdf:Absent .
+ex:a10 a plant:Anomaly ; plant:onEquipment ex:e1 ;
+    plant:temperature [ qudt:numericValue 20 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue "abc"^^xsd:decimal ; qudt:unit unit:MilliM-PER-SEC ] .
+ex:a11 a plant:Anomaly ; plant:onEquipment ex:e1 ;
+    plant:temperature [ qudt:numericValue 20, 25 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 1.0, 2.0 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+GRAPH <http://example.org/plant/graph/maintenance> {
+    ex:f1 a mnt:Failure ; mnt:failureMode "overheating" .
+    ex:f2 a mnt:Failure .
+}
+
+GRAPH <http://example.org/plant/graph/quality> {
+    ex:dc1 a qlt:DefectCause ; qlt:defectType "crack" ; qlt:affectedUnits 3 .
+    ex:dc2 a qlt:DefectCause ; qlt:defectType "warp" ; qlt:affectedUnits -2 .
+    ex:dc3 a qlt:DefectCause ; qlt:affectedUnits "many" .
+}
+
+GRAPH <http://example.org/plant/graph/safety> {
+    ex:h1 a sft:Hazard ; sft:severity "high" .
+    ex:h2 a sft:Hazard ; sft:severity "extreme" .
+    ex:h3 a sft:Hazard ; sft:severity "High" .
+    ex:h4 a sft:Hazard ; sft:severity "low"@en .
+}

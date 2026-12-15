@@ -1,0 +1,1 @@
+{"@context": {"ex": "http://example.org/"}, "@id": "ex:a", "ex:p": {"@value": "abc", "@language": "ar", "@direction": "rtl"}, "ex:q": {"@value": "def", "@direction": "ltr"}}

@@ -1,0 +1,11 @@
+@prefix u:    <http://example.org/ac08/units#> .
+@prefix ex:   <http://example.org/ac08/units/data#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+
+ex:g_inf a u:Reading ; u:weight [ qudt:numericValue "INF"^^xsd:double ; qudt:unit unit:KiloGM ] .
+ex:g_exp a u:Reading ; u:weight [ qudt:numericValue "1e5"^^xsd:decimal ; qudt:unit unit:KiloGM ] .
+ex:g_space a u:Reading ; u:weight [ qudt:numericValue " 2.5"^^xsd:decimal ; qudt:unit unit:KiloGM ] .
+ex:g_twodouble a u:Reading ; u:weight [ qudt:numericValue 4.0e0 , 4.5 ; qudt:unit unit:KiloGM ] .
+ex:g_double a u:Reading ; u:weight [ qudt:numericValue 4.0e0 ; qudt:unit unit:KiloGM ] .

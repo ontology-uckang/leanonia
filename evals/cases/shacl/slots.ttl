@@ -1,0 +1,21 @@
+@prefix s:    <http://example.org/ac08/slots#> .
+@prefix ex:   <http://example.org/ac08/slots/data#> .
+@prefix hrdf: <http://example.org/hrdf-core#> .
+
+ex:b1 a s:Batch .
+ex:b2 a s:Batch .
+ex:v_mass a hrdf:Void .
+ex:v_batch a hrdf:Void ; hrdf:accepts s:Batch .
+
+ex:s_filled a s:Sample ; s:mass 5.0 ; s:batch ex:b1 .
+ex:s_unknown a s:Sample ; s:mass [ a hrdf:Unknown ] ; s:batch ex:b1 .
+ex:s_absent a s:Sample ; s:mass hrdf:Absent ; s:batch ex:b1 .
+ex:s_void a s:Sample ; s:mass ex:v_mass ; s:batch ex:b1 .
+ex:s_missing a s:Sample ; s:batch ex:b1 .
+ex:s_mixed a s:Sample ; s:mass 4.0 , [ a hrdf:Unknown ] ; s:batch ex:b1 .
+ex:s_absent_mixed a s:Sample ; s:mass 3.0 , hrdf:Absent ; s:batch ex:b1 .
+ex:s_zero a s:Sample ; s:mass 0.0 ; s:batch ex:b1 .
+ex:s_two_batches a s:Sample ; s:mass 1.0 ; s:batch ex:b1 , ex:b2 .
+ex:s_batch_unknown a s:Sample ; s:mass 1.0 ; s:batch ex:b1 , [ a hrdf:Unknown ] .
+ex:s_batch_void a s:Sample ; s:mass 1.0 ; s:batch ex:b1 , ex:v_batch .
+ex:s_batch_wrong a s:Sample ; s:mass 1.0 ; s:batch ex:s_filled .

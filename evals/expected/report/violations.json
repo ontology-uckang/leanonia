@@ -1,0 +1,18 @@
+{
+  "exit": 1,
+  "tables": {
+    "violations": ["context", "entity", "rule", "detail"],
+    "pending": ["context", "entity", "void", "detail"]
+  },
+  "violations": [
+    ["default", "http://example.org/plant/data#anomaly_71", "vibration-nonnegative"],
+    ["default", "http://example.org/plant/data#anomaly_72", "slot(onEquipment)"],
+    ["maintenance", "http://example.org/plant/data#anomaly_71", "range(failureMode)"],
+    ["quality", "http://example.org/plant/data#anomaly_71", "affected-units-nonnegative"],
+    ["safety", "http://example.org/plant/data#anomaly_71", "severity-scale"]
+  ],
+  "pending": [
+    ["default", "http://example.org/plant/data#anomaly_72",
+     "http://example.org/plant/data#reading_72", "http://example.org/plant#vibration"]
+  ]
+}

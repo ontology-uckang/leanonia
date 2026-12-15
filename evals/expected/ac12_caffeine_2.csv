@@ -1,0 +1,9 @@
+input,label
+https://example.org/caffeine-kg/d_conc_regular,"카페인 농도 (일반 커피, 주입 용액)"@ko
+https://example.org/caffeine-kg/injection_solution_regular,"주입 용액 (일반 커피, 1:10 희석)"@ko
+https://example.org/caffeine-kg/caffeine_in_regular,"주입 용액의 카페인 (일반 커피)"@ko
+https://example.org/caffeine-kg/filtrate_regular,"여과액 (일반 커피)"@ko
+https://example.org/caffeine-kg/extract_regular,"추출액 (일반 커피)"@ko
+https://example.org/caffeine-kg/coffee_regular_portion,"일반 커피 시료 0.5 g"@ko
+https://example.org/caffeine-kg/mgo_reagent,"산화마그네슘 (MgO)"@ko
+https://example.org/caffeine-kg/ultrapure_water,"초순수"@ko

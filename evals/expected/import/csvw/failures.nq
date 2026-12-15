@@ -1,0 +1,4 @@
+<http://example.org/plant/data#anomaly_31> <http://example.org/plant/maintenance#failureMode> "bearing wear" <http://example.org/plant/graph/maintenance> .
+<http://example.org/plant/data#anomaly_31> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/plant/maintenance#Failure> <http://example.org/plant/graph/maintenance> .
+<http://example.org/plant/data#anomaly_33> <http://example.org/plant/maintenance#failureMode> <http://example.org/hrdf-core#Absent> <http://example.org/plant/graph/maintenance> .
+<http://example.org/plant/data#anomaly_33> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/plant/maintenance#Failure> <http://example.org/plant/graph/maintenance> .
