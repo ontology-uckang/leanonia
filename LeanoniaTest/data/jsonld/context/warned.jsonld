@@ -1,0 +1,6 @@
+{
+  "@context": {
+    "label": "http://example.org/label",
+    "@note": "http://example.org/note"
+  }
+}

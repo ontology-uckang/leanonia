@@ -1,0 +1,10 @@
+{
+  "@context": [
+    "prefixes.jsonld",
+    {
+      "@base": "http://example.org/ignored/",
+      "name": "ex:name",
+      "owner": {"@id": "ex:owner", "@context": {"name": "ex:ownerName"}}
+    }
+  ]
+}

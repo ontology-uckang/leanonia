@@ -1,0 +1,2 @@
+<http://example.org/s> <http://example.org/p> "o" .
+_:b <http://example.org/p> "in a graph" <http://example.org/g> .

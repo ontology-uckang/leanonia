@@ -1,0 +1,4 @@
+{
+  "@context": "context/bad.jsonld",
+  "@id": "http://example.org/a"
+}

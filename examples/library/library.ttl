@@ -1,0 +1,24 @@
+@prefix lib:  <http://example.org/library#> .
+@prefix ex:   <http://example.org/library/data#> .
+@prefix hrdf: <http://example.org/hrdf-core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+ex:alice a lib:Member ; lib:name "Alice" .
+ex:bob a lib:Member ; lib:name "Bob" .
+ex:book_1 a lib:Item ; lib:title "Dune" .
+ex:book_2 a lib:Item ; lib:title "Emma" .
+ex:loan_1 a lib:Loan ; lib:item ex:book_1 ; lib:borrower ex:alice ;
+    lib:dueDate "2026-03-01"^^xsd:date .
+ex:reservation_1 a lib:Reservation ; lib:item ex:book_1 ; lib:reservedBy ex:bob ;
+    lib:recipient ex:next_book_1 .
+ex:loan_2 a lib:Loan ; lib:item ex:book_1 ; lib:borrower ex:next_book_1 ;
+    lib:dueDate "2026-04-01"^^xsd:date .
+ex:next_book_1 a hrdf:Void ; hrdf:accepts lib:Member .
+ex:reservation_2 a lib:Reservation ; lib:item ex:book_2 ; lib:reservedBy ex:alice ;
+    lib:recipient [ a hrdf:Unknown ] .
+
+ex:ev_return_1 a hrdf:Event ; hrdf:ends ex:loan_1 ; hrdf:status hrdf:Committed .
+ex:ev_reserve_1 a hrdf:Event ; hrdf:begins ex:reservation_1 ; hrdf:status hrdf:Committed .
+ex:ev_handover_2 a hrdf:Event ; hrdf:fills ex:next_book_1 ; hrdf:with ex:bob ;
+    hrdf:begins ex:loan_2 ; hrdf:status hrdf:Committed .
+ex:ev_reserve_2 a hrdf:Event ; hrdf:begins ex:reservation_2 ; hrdf:status hrdf:Aborted .

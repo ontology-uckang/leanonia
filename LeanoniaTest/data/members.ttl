@@ -1,0 +1,5 @@
+@prefix lib: <http://example.org/library#> .
+@prefix ex: <http://example.org/library/data#> .
+
+ex:ann a lib:Member ;
+    lib:name "Ann" .

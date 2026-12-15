@@ -1,0 +1,14 @@
+{
+  "@context": "http://www.w3.org/ns/csvw",
+  "url": "orders.csv",
+  "tableSchema": {
+    "aboutUrl": "http://example.org/library/data#{order}",
+    "columns": [
+      {"name": "order", "titles": "order", "suppressOutput": true},
+      {"name": "vendor", "titles": "vendor",
+       "propertyUrl": "http://example.org/library/acquisition#vendor"},
+      {"virtual": true, "propertyUrl": "rdf:type",
+       "valueUrl": "http://example.org/library/acquisition#Order"}
+    ]
+  }
+}

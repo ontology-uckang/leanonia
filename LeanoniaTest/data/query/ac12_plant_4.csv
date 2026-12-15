@@ -1,0 +1,4 @@
+equipment,unit,label
+http://example.org/plant/data#press_1,http://example.org/plant/data#line_3,"Line 3"
+http://example.org/plant/data#press_1,http://example.org/plant/data#site_1,"Site 1"
+http://example.org/plant/data#line_3,http://example.org/plant/data#site_1,"Site 1"

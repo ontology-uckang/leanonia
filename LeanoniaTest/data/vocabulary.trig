@@ -1,0 +1,21 @@
+@prefix lib: <http://example.org/library#> .
+@prefix acq: <http://example.org/library/acquisition#> .
+@prefix ex: <http://example.org/library/data#> .
+
+ex:ann a lib:Member ;
+    lib:name "Ann" ;
+    lib:nickname "Annie" .
+
+ex:bob a lib:Member ;
+    lib:name "Bob" ;
+    lib:nickname "Bobby", "B" .
+
+GRAPH <http://example.org/library/graph/acquisition> {
+    ex:order_1 a acq:Order ;
+        acq:vendor "Acme" ;
+        lib:name "First order" .
+}
+
+GRAPH <http://example.org/library/graph/finance> {
+    ex:order_1 ex:cost 12 .
+}

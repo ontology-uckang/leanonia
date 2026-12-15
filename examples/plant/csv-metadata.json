@@ -1,0 +1,50 @@
+{
+  "@context": "http://www.w3.org/ns/csvw",
+  "aboutUrl": "http://example.org/plant/data#{id}",
+  "tables": [
+    {"url": "equipment.csv",
+     "tableSchema": {"columns": [
+       {"name": "id", "titles": "id", "suppressOutput": true},
+       {"name": "label", "titles": "label", "propertyUrl": "http://example.org/plant#label"},
+       {"name": "part_of", "titles": "part of", "propertyUrl": "http://example.org/plant#partOf",
+        "valueUrl": "http://example.org/plant/data#{part_of}"},
+       {"virtual": true, "propertyUrl": "rdf:type", "valueUrl": "http://example.org/plant#Equipment"}]}},
+    {"url": "anomalies.csv",
+     "tableSchema": {"columns": [
+       {"name": "id", "titles": "id", "suppressOutput": true},
+       {"name": "equipment", "titles": "equipment",
+        "propertyUrl": "http://example.org/plant#onEquipment",
+        "valueUrl": "http://example.org/plant/data#{equipment}"},
+       {"name": "temperature", "titles": "temperature", "datatype": "decimal",
+        "propertyUrl": "http://example.org/plant#temperature",
+        "http://qudt.org/schema/qudt/unit": {"@id": "http://qudt.org/vocab/unit/{temperature_unit}"}},
+       {"name": "temperature_unit", "titles": "temperature unit", "suppressOutput": true},
+       {"name": "vibration", "titles": "vibration", "datatype": "decimal",
+        "propertyUrl": "http://example.org/plant#vibration",
+        "http://qudt.org/schema/qudt/unit": {"@id": "http://qudt.org/vocab/unit/MilliM-PER-SEC"}},
+       {"virtual": true, "propertyUrl": "rdf:type", "valueUrl": "http://example.org/plant#Anomaly"}]}},
+    {"url": "failures.csv",
+     "tableSchema": {"columns": [
+       {"name": "id", "titles": "id", "suppressOutput": true},
+       {"name": "failure_mode", "titles": "failure mode",
+        "propertyUrl": "http://example.org/plant/maintenance#failureMode"},
+       {"virtual": true, "propertyUrl": "rdf:type",
+        "valueUrl": "http://example.org/plant/maintenance#Failure"}]}},
+    {"url": "defects.csv",
+     "tableSchema": {"columns": [
+       {"name": "id", "titles": "id", "suppressOutput": true},
+       {"name": "defect_type", "titles": "defect type",
+        "propertyUrl": "http://example.org/plant/quality#defectType"},
+       {"name": "affected_units", "titles": "affected units", "datatype": "integer",
+        "propertyUrl": "http://example.org/plant/quality#affectedUnits"},
+       {"virtual": true, "propertyUrl": "rdf:type",
+        "valueUrl": "http://example.org/plant/quality#DefectCause"}]}},
+    {"url": "hazards.csv",
+     "tableSchema": {"columns": [
+       {"name": "id", "titles": "id", "suppressOutput": true},
+       {"name": "severity", "titles": "severity",
+        "propertyUrl": "http://example.org/plant/safety#severity"},
+       {"virtual": true, "propertyUrl": "rdf:type",
+        "valueUrl": "http://example.org/plant/safety#Hazard"}]}}
+  ]
+}

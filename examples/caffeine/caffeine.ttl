@@ -1,0 +1,271 @@
+@prefix cfo: <https://example.org/caffeine-ontology#> .
+@prefix ex: <https://example.org/caffeine-kg/> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:assay_decaf a obo:OBI_0002116 ;
+    rdfs:label "HPLC 분석 (디카페인 커피)"@ko ;
+    obo:BFO_0000055 ex:analyte_role_decaf ;
+    obo:OBI_0000293 ex:caffeine_in_decaf,
+        ex:injection_solution_decaf ;
+    obo:OBI_0000299 ex:d_conc_decaf ;
+    cfo:analyte "caffeine" ;
+    cfo:purpose "시료 분석" ;
+    cfo:sourceLocation "5쪽, Figure 4" .
+
+ex:assay_regular a obo:OBI_0002116 ;
+    rdfs:label "HPLC 분석 (일반 커피)"@ko ;
+    obo:BFO_0000055 ex:analyte_role_regular ;
+    obo:OBI_0000293 ex:caffeine_in_regular,
+        ex:injection_solution_regular ;
+    obo:OBI_0000299 ex:d_conc_regular ;
+    cfo:analyte "caffeine" ;
+    cfo:purpose "시료 분석" ;
+    cfo:sourceLocation "5쪽, Figure 5" .
+
+ex:calc_regular a obo:OBI_0200000 ;
+    rdfs:label "함량 계산 (일반 커피)"@ko ;
+    obo:OBI_0000293 ex:d_conc_regular ;
+    obo:OBI_0000299 ex:d_massfrac_regular .
+
+ex:d_massfrac_decaf a cfo:CaffeineMassFraction ;
+    rdfs:label "카페인 함량 (디카페인 커피)"@ko ;
+    obo:IAO_0000004 [ qudt:numericValue 0.92 ;
+            qudt:unit cfo:milligram_per_gram ] ;
+    obo:IAO_0000136 ex:coffee_decaf_portion ;
+    rdfs:comment "PDF 그림 4의 설명에 기재된 값이다. 계산식은 2.3 mg/L × 0.2 L ÷ 0.5 g이며, PDF는 0.1 % 미만으로도 기재한다."@ko ;
+    cfo:sourceLocation "5쪽, Figure 4" .
+
+ex:dilution_regular a cfo:Dilution ;
+    rdfs:label "1:10 희석 (일반 커피)"@ko ;
+    obo:OBI_0000293 ex:filtrate_regular ;
+    obo:OBI_0000299 ex:injection_solution_regular ;
+    cfo:dilutionFactor 10 ;
+    cfo:sourceLocation "2쪽, Sample preparation; 5쪽, Figure 5" .
+
+ex:extraction_regular a obo:OBI_0302884 ;
+    rdfs:label "추출 (일반 커피)"@ko ;
+    obo:OBI_0000293 ex:coffee_regular_portion,
+        ex:mgo_reagent,
+        ex:ultrapure_water ;
+    obo:OBI_0000299 ex:extract_regular ;
+    cfo:followsProtocol ex:sample_prep_protocol .
+
+ex:fast_run_col3_a a obo:OBI_0002116 ;
+    rdfs:label "짧은 컬럼 분석, 0.43 mL/min (컬럼 3)"@ko ;
+    cfo:analyte "caffeine" ;
+    cfo:purpose "짧은 컬럼 분석" .
+
+ex:filtration_regular a obo:OBI_0302885 ;
+    rdfs:label "여과 (일반 커피)"@ko ;
+    obo:OBI_0000293 ex:extract_regular ;
+    obo:OBI_0000299 ex:filtrate_regular ;
+    cfo:followsProtocol ex:sample_prep_protocol .
+
+ex:analyte_role_decaf a obo:OBI_0000275 ;
+    rdfs:label "분석물 역할 (디카페인 커피의 카페인)"@ko ;
+    obo:RO_0000052 ex:caffeine_in_decaf .
+
+ex:analyte_role_regular a obo:OBI_0000275 ;
+    rdfs:label "분석물 역할 (일반 커피의 카페인)"@ko ;
+    obo:RO_0000052 ex:caffeine_in_regular .
+
+ex:coffee_decaf_portion a obo:FOODON_03543417,
+        obo:OBI_0000747 ;
+    rdfs:label "디카페인 커피 시료 0.5 g"@ko ;
+    obo:RO_0001000 ex:coffee_decaf_product .
+
+ex:coffee_decaf_product a obo:FOODON_03543417 ;
+    rdfs:label "디카페인 인스턴트 커피 (시판품)"@ko ;
+    cfo:sourceLocation "2쪽, Chemicals" .
+
+ex:coffee_regular_product a obo:FOODON_03543416 ;
+    rdfs:label "일반 인스턴트 커피 (시판품)"@ko ;
+    cfo:sourceLocation "2쪽, Chemicals" .
+
+ex:column_1 a obo:OBI_0000603 ;
+    rdfs:label "컬럼 1: ZORBAX Eclipse Plus C18, 4.6 × 150 mm, 5 µm"@ko ;
+    rdfs:comment "Table 1의 제목은 4.5 × 150 mm로 기재되어 있으나, 컬럼 목록과 Table 1의 본문은 4.6 × 150 mm이다. 4.6 mm로 기록한다."@ko ;
+    cfo:innerDiameter_mm 4.6 ;
+    cfo:length_mm 150 ;
+    cfo:partNumber "959993-902" ;
+    cfo:particleSize_um 5 ;
+    cfo:sourceLocation "2쪽, Columns 1; 3쪽, Table 1" ;
+    cfo:stationaryPhase "C18" .
+
+ex:column_2 a obo:OBI_0000603 ;
+    rdfs:label "컬럼 2: Poroshell 120 EC-C18, 3.0 × 150 mm, 2.7 µm"@ko ;
+    cfo:innerDiameter_mm 3.0 ;
+    cfo:length_mm 150 ;
+    cfo:partNumber "693975-302" ;
+    cfo:particleSize_um 2.7 ;
+    cfo:sourceLocation "2쪽, Columns 2; 4쪽, Table 2" ;
+    cfo:stationaryPhase "EC-C18" .
+
+ex:d_accuracy_col1 a cfo:ConcentrationAccuracy ;
+    rdfs:label "농도 정확도, 12 mg/L (컬럼 1)"@ko ;
+    obo:IAO_0000004 [ qudt:numericValue 101.03 ;
+            qudt:unit obo:UO_0000187 ] ;
+    obo:IAO_0000136 ex:acc_col1 ;
+    rdfs:comment "4쪽 본문은 101.4 %로 기재하여 Table 1(101.03 %)과 일치하지 않는다. Table 1의 값을 기록한다."@ko ;
+    cfo:sourceLocation "3쪽, Table 1" .
+
+ex:d_accuracy_col2 a cfo:ConcentrationAccuracy ;
+    rdfs:label "농도 정확도, 12 mg/L (컬럼 2)"@ko ;
+    obo:IAO_0000004 [ qudt:numericValue 100.26 ;
+            qudt:unit obo:UO_0000187 ] ;
+    obo:IAO_0000136 ex:acc_col2 ;
+    cfo:sourceLocation "4쪽, Table 2" .
+
+ex:d_conc_decaf a cfo:CaffeineConcentration ;
+    rdfs:label "카페인 농도 (디카페인 커피, 주입 용액)"@ko ;
+    obo:IAO_0000004 [ qudt:numericValue 2.3 ;
+            qudt:unit obo:UO_0000273 ] ;
+    obo:IAO_0000136 ex:injection_solution_decaf ;
+    cfo:sourceLocation "5쪽, Figure 4" .
+
+ex:d_lod_col1 a cfo:DetectionLimit ;
+    rdfs:label "검출 한계 (컬럼 1)"@ko ;
+    obo:IAO_0000004 [ qudt:numericValue 0.034 ;
+            qudt:unit obo:UO_0000273 ] ;
+    obo:IAO_0000136 ex:validation_col1 ;
+    cfo:sourceLocation "3쪽, Table 1" .
+
+ex:d_lod_col2 a cfo:DetectionLimit ;
+    rdfs:label "검출 한계 (컬럼 2)"@ko ;
+    obo:IAO_0000004 [ qudt:numericValue 0.015 ;
+            qudt:unit obo:UO_0000273 ] ;
+    obo:IAO_0000136 ex:validation_col2 ;
+    cfo:sourceLocation "4쪽, Table 2" .
+
+ex:d_loq_col1 a cfo:QuantificationLimit ;
+    rdfs:label "정량 한계 (컬럼 1)"@ko ;
+    obo:IAO_0000004 [ qudt:numericValue 0.113 ;
+            qudt:unit obo:UO_0000273 ] ;
+    obo:IAO_0000136 ex:validation_col1 ;
+    cfo:sourceLocation "3쪽, Table 1" .
+
+ex:d_loq_col2 a cfo:QuantificationLimit ;
+    rdfs:label "정량 한계 (컬럼 2)"@ko ;
+    obo:IAO_0000004 [ qudt:numericValue 0.051 ;
+            qudt:unit obo:UO_0000273 ] ;
+    obo:IAO_0000136 ex:validation_col2 ;
+    cfo:sourceLocation "4쪽, Table 2" .
+
+ex:d_massfrac_regular a cfo:CaffeineMassFraction ;
+    rdfs:label "카페인 함량 (일반 커피)"@ko ;
+    obo:IAO_0000004 [ qudt:numericValue 21.36 ;
+            qudt:unit cfo:milligram_per_gram ] ;
+    obo:IAO_0000136 ex:coffee_regular_portion ;
+    rdfs:comment "PDF 그림 5의 설명에 기재된 값이다. 계산식은 5.34 mg/L × 10(희석) × 0.2 L ÷ 0.5 g이며, PDF는 약 2 %로도 기재한다."@ko ;
+    cfo:sourceLocation "5쪽, Figure 5" .
+
+ex:d_precision_col1 a cfo:ConcentrationPrecision ;
+    rdfs:label "농도 정밀도, 12 mg/L (컬럼 1)"@ko ;
+    obo:IAO_0000004 [ qudt:numericValue 0.14 ;
+            qudt:unit obo:UO_0000187 ] ;
+    obo:IAO_0000136 ex:acc_col1 ;
+    cfo:sourceLocation "3쪽, Table 1; 4쪽 본문" .
+
+ex:d_precision_col2 a cfo:ConcentrationPrecision ;
+    rdfs:label "농도 정밀도, 12 mg/L (컬럼 2)"@ko ;
+    obo:IAO_0000004 [ qudt:numericValue 0.17 ;
+            qudt:unit obo:UO_0000187 ] ;
+    obo:IAO_0000136 ex:acc_col2 ;
+    cfo:sourceLocation "4쪽, Table 2" .
+
+ex:mgo_reagent a obo:CHEBI_31794 ;
+    rdfs:label "산화마그네슘 (MgO)"@ko ;
+    cfo:sourceLocation "2쪽, Chemicals, Sample preparation" .
+
+ex:p_coffee_mass a cfo:MethodParameter ;
+    rdfs:label "인스턴트 커피 질량"@ko ;
+    obo:OBI_0001937 [ qudt:numericValue 0.5 ;
+            qudt:unit obo:UO_0000021 ] ;
+    cfo:sourceLocation "2쪽, Sample preparation" .
+
+ex:p_water_volume a cfo:MethodParameter ;
+    rdfs:label "물 부피"@ko ;
+    obo:OBI_0001937 [ qudt:numericValue 200 ;
+            qudt:unit obo:UO_0000098 ] ;
+    cfo:sourceLocation "2쪽, Sample preparation" .
+
+ex:ultrapure_water a obo:CHEBI_15377 ;
+    rdfs:label "초순수"@ko ;
+    rdfs:comment "Milli-Q Integral 장치로 제조하였다."@ko ;
+    cfo:sourceLocation "2쪽, Chemicals" .
+
+ex:caffeine_in_decaf a obo:CHEBI_27732 ;
+    rdfs:label "주입 용액의 카페인 (디카페인 커피)"@ko ;
+    obo:BFO_0000050 ex:injection_solution_decaf .
+
+ex:caffeine_in_regular a obo:CHEBI_27732 ;
+    rdfs:label "주입 용액의 카페인 (일반 커피)"@ko ;
+    obo:BFO_0000050 ex:injection_solution_regular .
+
+ex:coffee_regular_portion a obo:FOODON_03543416,
+        obo:OBI_0000747 ;
+    rdfs:label "일반 커피 시료 0.5 g"@ko ;
+    obo:RO_0001000 ex:coffee_regular_product .
+
+ex:d_conc_regular a cfo:CaffeineConcentration ;
+    rdfs:label "카페인 농도 (일반 커피, 주입 용액)"@ko ;
+    obo:IAO_0000004 [ qudt:numericValue 5.34 ;
+            qudt:unit obo:UO_0000273 ] ;
+    obo:IAO_0000136 ex:injection_solution_regular ;
+    cfo:sourceLocation "5쪽, Figure 5" .
+
+ex:extract_regular a obo:OBI_0000747 ;
+    rdfs:label "추출액 (일반 커피)"@ko .
+
+ex:filtrate_regular a obo:OBI_0000747 ;
+    rdfs:label "여과액 (일반 커피)"@ko .
+
+ex:sample_prep_protocol a obo:OBI_0000272 ;
+    rdfs:label "커피 시료 전처리 절차"@ko ;
+    rdfs:comment "인스턴트 커피와 MgO를 90 °C 물에 넣고 90 °C 수조에서 20분간 교반한다. 실온으로 식힌 뒤 일부를 주사기 필터로 여과한다. 디카페인 제품의 여과액은 그대로 주입하고, 일반 커피의 여과액은 1:10으로 희석하여 주입한다."@ko ;
+    cfo:hasParameter ex:p_coffee_mass,
+        ex:p_water_volume ;
+    cfo:sourceLocation "2쪽, Sample preparation" .
+
+ex:validation_col1 a cfo:MethodPerformanceEvaluation ;
+    rdfs:label "방법 성능 평가 (컬럼 1)"@ko ;
+    obo:BFO_0000051 ex:acc_col1 ;
+    obo:OBI_0000299 ex:d_lod_col1,
+        ex:d_loq_col1 ;
+    cfo:sourceLocation "3쪽, Table 1" ;
+    cfo:usesColumn ex:column_1 .
+
+ex:validation_col2 a cfo:MethodPerformanceEvaluation ;
+    rdfs:label "방법 성능 평가 (컬럼 2)"@ko ;
+    obo:BFO_0000051 ex:acc_col2 ;
+    obo:OBI_0000299 ex:d_lod_col2,
+        ex:d_loq_col2 ;
+    cfo:sourceLocation "4쪽, Table 2" ;
+    cfo:usesColumn ex:column_2 .
+
+ex:acc_col1 a cfo:RepeatabilityRun ;
+    rdfs:label "12 mg/L 정밀도·정확도 평가 (컬럼 1)"@ko ;
+    obo:OBI_0000299 ex:d_accuracy_col1,
+        ex:d_precision_col1 ;
+    cfo:analyte "caffeine" ;
+    cfo:numberOfInjections 10 ;
+    cfo:purpose "정밀도·정확도 평가" ;
+    cfo:sourceLocation "4쪽 본문 (n = 10)" .
+
+ex:acc_col2 a cfo:RepeatabilityRun ;
+    rdfs:label "12 mg/L 정밀도·정확도 평가 (컬럼 2)"@ko ;
+    obo:OBI_0000299 ex:d_accuracy_col2,
+        ex:d_precision_col2 ;
+    rdfs:comment "PDF는 컬럼 2의 반복 주입 횟수를 기재하지 않는다(컬럼 1은 n = 10). 따라서 횟수를 기록하지 않는다."@ko ;
+    cfo:analyte "caffeine" ;
+    cfo:purpose "정밀도·정확도 평가" .
+
+ex:injection_solution_decaf a obo:OBI_0000747 ;
+    rdfs:label "주입 용액 (디카페인 커피, 희석하지 않은 여과액)"@ko .
+
+ex:injection_solution_regular a obo:OBI_0000747 ;
+    rdfs:label "주입 용액 (일반 커피, 1:10 희석)"@ko .
+

@@ -1,0 +1,5 @@
+{
+  "@context": "http://www.w3.org/ns/csvw",
+  "url": "misspelled.csv",
+  "tableschema": {"columns": [{"name": "id"}]}
+}

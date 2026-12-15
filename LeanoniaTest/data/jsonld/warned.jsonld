@@ -1,0 +1,6 @@
+{
+  "@context": "context/warned.jsonld",
+  "@id": "http://example.org/a",
+  "label": "A",
+  "temprature": 85
+}

@@ -1,0 +1,6 @@
+{
+  "@context": {
+    "ex": "http://example.org/",
+    "label": {"@id": "ex:label", "@language": 5}
+  }
+}
