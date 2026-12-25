@@ -1,6 +1,6 @@
 # leanonia 사용 설명서
 
-이 문서는 leanonia 0.1.0의 설치, 예제 실행, 첫 사용 프로젝트의 작성, 검사 보고서의 해석, 명령과 입력 형식, 정리, 제한을 설명한다. 독자는 RDF와 SHACL에 익숙하고 Lean을 처음 사용하는 지식 그래프 엔지니어이다.
+이 문서는 leanonia 0.2.0의 설치, 예제 실행, 첫 사용 프로젝트의 작성, 검사 보고서의 해석, 명령과 입력 형식, 정리, 제한을 설명한다. 독자는 RDF와 SHACL에 익숙하고 Lean을 처음 사용하는 지식 그래프 엔지니어이다.
 
 같은 내용의 영문 안내는 저장소 최상위의 [README.md](../../README.md)이며, 공개 API의 세부는 `docs/api/`의 영문 문서에 있다. [index.html](index.html)은 이 문서와 같은 내용에 그림과 도표를 추가한 HTML 판이다.
 
@@ -12,7 +12,7 @@ leanonia는 Lean을 처음 사용하는 지식 그래프 엔지니어를 위한,
 
 라이브러리의 Lean 증명은 검사기가 위반을 보고하는 경우와 내보낸 SHACL shape가 위반을 보고하는 경우가 정확히 같음을 보인다. 스키마에서 클래스나 속성의 이름에 오기가 있으면 `lake build`가 실패한다.
 
-현재 버전은 0.1.0이다. 0.x 버전 사이에서는 API가 변경될 수 있다.
+현재 버전은 0.2.0이다. 0.x 버전 사이에서는 API가 변경될 수 있다.
 
 <!-- figure: structure -->
 
@@ -42,7 +42,7 @@ leanonia는 Lean 핵심 라이브러리에만 의존하며, Mathlib과 Batteries
 [[require]]
 name = "leanonia"
 git = "https://github.com/ontology-uckang/leanonia"
-rev = "v0.1.0"
+rev = "v0.2.0"
 ```
 
 leanonia를 로컬에 복제하였으면 `git`과 `rev` 대신 경로를 사용한다. 경로는 프로젝트 폴더를 기준으로 한 상대 경로이다.
@@ -207,7 +207,7 @@ defaultTargets = ["lab"]
 [[require]]
 name = "leanonia"
 git = "https://github.com/ontology-uckang/leanonia"
-rev = "v0.1.0"
+rev = "v0.2.0"
 
 [[lean_lib]]
 name = "Lab"

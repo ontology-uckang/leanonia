@@ -4,7 +4,7 @@ leanonia is an ontology library with proofs, for knowledge graph engineers who a
 
 You write the classes, properties, and rules of an ontology once, as ordinary Lean enumerations and definitions. From that one schema, leanonia builds a checker for RDF, JSON-LD, and CSVW data and a SHACL export. Lean proofs in the library show that the checker reports a violation exactly when the exported SHACL shape does. A misspelled class or property name in the schema fails `lake build`.
 
-The version is 0.1.0. The API can change between 0.x versions.
+The version is 0.2.0. The API can change between 0.x versions.
 
 ## Installation
 
@@ -21,7 +21,7 @@ To use leanonia in your own Lake project, add it to `lakefile.toml`:
 [[require]]
 name = "leanonia"
 git = "https://github.com/ontology-uckang/leanonia"
-rev = "v0.1.0"
+rev = "v0.2.0"
 ```
 
 If you have a local clone of leanonia, use a path instead of `git` and `rev`. The path is relative to your project folder:
@@ -133,7 +133,7 @@ defaultTargets = ["lab"]
 [[require]]
 name = "leanonia"
 git = "https://github.com/ontology-uckang/leanonia"
-rev = "v0.1.0"
+rev = "v0.2.0"
 
 [[lean_lib]]
 name = "Lab"
@@ -610,6 +610,7 @@ There is nothing to deploy. leanonia is a Lean library that you build on your ow
 ## Documentation
 
 - [docs/api/](docs/api/) describes the public API in English.
+- [examples/plant/README.md](examples/plant/README.md), [examples/library/README.md](examples/library/README.md), and [examples/caffeine/README.md](examples/caffeine/README.md) describe every class, property, rule, and binding of each example schema in English.
 - [docs/commentary/](docs/commentary/) explains the design in Korean, with code quoted from the source.
 
 ## License

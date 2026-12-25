@@ -1,5 +1,5 @@
 name = "leanonia"
-version = "0.1.0"
+version = "0.2.0"
 defaultTargets = ["Leanonia", "LeanoniaTest", "Plant", "Library", "Caffeine", "plant", "library",
   "caffeine"]
 

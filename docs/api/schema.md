@@ -1,6 +1,6 @@
 # Write a schema
 
-A schema is the vocabulary of one context: its classes, its properties, the range of each property, the rules that data must satisfy, and the definitions that classify entities. An ontology groups one default context and any number of aspects, and each context has its own schema. This page starts with the steps to write a schema and then describes every field and every rule form.
+A schema is the vocabulary of one context: its classes, its properties, the range of each property, the rules that data must satisfy, and the definitions that classify entities. An ontology groups one default context and any number of aspects, and each context has its own schema. This page starts with the steps to write a schema, explains how to read one, and then describes every field and every rule form.
 
 `Schema` is defined in `Leanonia/Schema.lean`, the rule types in `Leanonia/Rule.lean`, the value types in `Leanonia/Value.lean`, and `Ontology` in `Leanonia/Ontology.lean`. Import `Leanonia` to use all of them.
 
@@ -128,6 +128,93 @@ Run `lake build`. The build stops on a schema that is incomplete or misspelled. 
 | `ontology.problems` is not empty | ``Expression ontology.problems == [] did not evaluate to `true` `` |
 
 Lean prints the messages on several lines. The table joins each message into one line.
+
+## Read a schema
+
+A schema names each class in three places, and each property in three places too. In the Factory schema of the steps above, the class `anomaly` appears in these places:
+
+- The enumeration `Class` declares the constructor `anomaly`.
+- The list `classes := [.equipment, .anomaly]` holds `.anomaly` as a value.
+- The function `classIri` maps `.anomaly` to the IRI `http://example.org/factory#Anomaly`.
+
+The property `temperature` appears in `Property`, `properties`, and `propertyIri` in the same way. Each place has its own job, and a different check catches a mistake in each place.
+
+### The enumeration declares the Lean names
+
+Lean code refers to a class or a property by its constructor, such as `.anomaly` in `parents`, `slots`, `range`, rules, definitions, bindings, and records. The build checks each of these names against the enumeration. A name that is not a constructor fails with `Unknown constant`, and so does a constructor of another context. The table in [step 5](#5-run-lake-build) shows the messages.
+
+The constructor names do not appear in RDF data or in reports. In the caffeine example, the Lean name `analyteAssay` stands for the IRI `http://purl.obolibrary.org/obo/OBI_0000443`, and reports use the local name `OBI_0000443`.
+
+### The list holds the classes as data
+
+An enumeration is a type, and a running program cannot list the constructors of a type. `Schema` therefore holds them as values in `classes` and `properties`. leanonia reads these lists whenever it needs every class or every property:
+
+- The importer maps each IRI of the data to a class through `classes` and `classIri`, and to a property through `properties` and `propertyIri` (`Leanonia/Import.lean`).
+- `Ontology.vocabulary`, which the `vocab` command prints, has one entry for each item of the lists.
+- `Schema.derivedRules` creates the derived rules of each item of `properties`.
+- `Schema.problems` compares the IRIs and the names of all items.
+- The checker, the classifier, and the SHACL export go through `classes` (`Leanonia/Check.lean`, `Leanonia/Classify.lean`, and `Leanonia/Shacl.lean`).
+
+The build proves that each list holds every constructor. The fields `classes_complete` and `properties_complete` have default proofs by `cases` and `decide`, so a constructor missing from a list fails the build. The proofs allow an item that appears twice. With `classes := [.equipment, .anomaly, .anomaly]`, the build succeeds, and `Ontology.problems` holds `default: duplicate class IRI http://example.org/factory#Anomaly` and `default: duplicate class name Anomaly`.
+
+### The IRI functions connect the names to RDF
+
+`classIri` and `propertyIri` give each constructor its IRI. Imported data and SHACL shapes use the IRI. Reports use `className` and `propertyName`, which are the local names of the IRIs unless the schema sets them. Binding names and derived rule names use the same names, as in `binding(Failure ~ DefectCause)` in the plant example and `range(IAO_0000004)` in the caffeine example.
+
+Lean requires one `match` case for each constructor, so a constructor without an IRI fails the build with `Missing cases:`. The build does not check the IRI itself, because an IRI is a string. `Ontology.problems` reports these mistakes in the IRIs of a context:
+
+| Mistake | Messages in `Ontology.problems` |
+|---|---|
+| Two classes have the same IRI | `default: duplicate class IRI <IRI>` and `default: duplicate class name <name>` |
+| Two class IRIs have the same local name, such as `http://example.org/factory#Equipment` and `http://example.org/other#Equipment` | `default: duplicate class name Equipment` |
+| A local name has a character that names may not have | `default: name is empty or not IRI-safe: <name>` |
+
+`default` is the name of the context. For properties, the messages are `duplicate property IRI` and `duplicate property name`.
+
+No check finds an IRI that is misspelled but unique. Suppose that `propertyIri` maps `.label` to `fac "lable"`. The build succeeds, and `Ontology.problems` is empty. `check` then reads `fac:label` in a data file as unknown vocabulary. It also reports `slot(lable)` for each equipment, because the data never states the property that the schema now names `lable`.
+
+An ontology names each aspect in the same three kinds of place: the enumeration `Aspect`, the list `aspects` with the proof `aspects_complete`, and the functions `schema` and `graphIri`. `Ontology.problems` reports `duplicate graph IRI` and `duplicate context name`.
+
+### Cross-check the three places
+
+1. Run `vocab`. It prints one line for each item of `classes` and then of `properties`, context by context, with the IRI that `classIri` or `propertyIri` gives the item:
+
+   ```text
+   $ lake exe plant vocab
+   default	class	http://example.org/plant#Equipment
+   default	class	http://example.org/plant#Anomaly
+   default	class	http://example.org/plant#AnomalousEquipment
+   default	class	http://example.org/plant#WatchedEquipment
+   default	class	http://example.org/plant#EscalatedAnomaly
+   default	property	http://example.org/plant#label
+   default	property	http://example.org/plant#onEquipment
+   default	property	http://example.org/plant#temperature
+   default	property	http://example.org/plant#vibration
+   default	property	http://example.org/plant#partOf
+   maintenance	class	http://example.org/plant/maintenance#Failure
+   maintenance	property	http://example.org/plant/maintenance#failureMode
+   quality	class	http://example.org/plant/quality#DefectCause
+   quality	property	http://example.org/plant/quality#defectType
+   quality	property	http://example.org/plant/quality#affectedUnits
+   safety	class	http://example.org/plant/safety#Hazard
+   safety	property	http://example.org/plant/safety#severity
+   ```
+
+2. Compare each line with the list and the `match` in the source. In the default context of `examples/plant/Plant.lean`, `classes` starts with `.equipment`, and `classIri` maps `.equipment` to `plant "Equipment"`. The first line therefore ends with `http://example.org/plant#Equipment`. A misspelled IRI shows in this comparison.
+
+3. Add `#guard` lines to the file of the ontology, so that the build fails when the number of names or the problems change. `Ontology.vocabulary` has one entry for each line of `vocab`:
+
+   ```lean
+   open Leanonia in
+   #guard Plant.ontology.vocabulary.length == 17
+
+   open Leanonia in
+   #guard Plant.ontology.problems == []
+   ```
+
+4. Check a data file and read the `unknown vocabulary` section of the report. Each IRI in it occurs in the data, and no `classIri` or `propertyIri` of the ontology gives it. A misspelled IRI in the schema or in the data appears there, and so does a term that the schema does not declare. `lake exe plant check examples/plant/line3.trig` prints `unknown vocabulary: 0`, and `lake exe caffeine check examples/caffeine/caffeine.ttl` lists nine predicates that the caffeine schema does not declare. Add `--strict-vocabulary` to count each of them as a violation.
+
+The example documents [examples/plant/README.md](../../examples/plant/README.md), [examples/library/README.md](../../examples/library/README.md), and [examples/caffeine/README.md](../../examples/caffeine/README.md) list every class, property, rule, and binding of the examples with its Lean name, its IRI, and its meaning.
 
 ## `Schema` fields
 
