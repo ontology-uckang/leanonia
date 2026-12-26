@@ -6,26 +6,63 @@ namespace Leanonia
 def Path.propList {P : Type} : Path P → List P
   | .prop p => [p]
   | .inv p => [p]
-  | .seq a b => a.propList ++ b.propList
-  | .plus a => a.propList
+  | .seq a b | .alternative a b => a.propList ++ b.propList
+  | .plus a | .zeroOrMore a => a.propList
 
-def ValueTest.classList {C : Type} : ValueTest C → List C
+mutual
+
+def ValueTest.propList {C P : Type} : ValueTest C P → List P
+  | .not t => t.propList
+  | .and a b => a.propList ++ b.propList
+  | .or a b => a.propList ++ b.propList
+  | .property path t => path.propList ++ t.propList
+  | _ => []
+
+def Test.propList {C P : Type} : Test C P → List P
+  | .each t | .minCountOf _ t | .maxCountOf _ t => t.propList
+  | .equals p | .disjoint p | .lessThan p | .lessThanOrEquals p => [p]
+  | .not t => t.propList
+  | _ => []
+
+end
+
+mutual
+
+def ValueTest.classList {C P : Type} : ValueTest C P → List C
   | .isA c => [c]
   | .fits (.entity c) => [c]
   | .not t => t.classList
   | .and a b => a.classList ++ b.classList
   | .or a b => a.classList ++ b.classList
+  | .property _ t => t.classList
   | _ => []
 
-def ValueTest.readsIris {C : Type} : ValueTest C → Bool
-  | .oneOf _ => true
+def Test.classList {C P : Type} : Test C P → List C
+  | .each t | .minCountOf _ t | .maxCountOf _ t => t.classList
+  | .not t => t.classList
+  | _ => []
+
+end
+
+mutual
+
+def ValueTest.readsIris {C P : Type} : ValueTest C P → Bool
+  | .oneOf _ | .minLength _ | .maxLength _ | .pattern _ _ _ => true
   | .not t => t.readsIris
   | .and a b => a.readsIris || b.readsIris
   | .or a b => a.readsIris || b.readsIris
+  | .property _ t => t.readsIris
   | _ => false
 
+def Test.readsIris {C P : Type} : Test C P → Bool
+  | .each t | .minCountOf _ t | .maxCountOf _ t => t.readsIris
+  | .not t => t.readsIris
+  | _ => false
+
+end
+
 def Condition.propList {C P : Type} : Condition C P → List P
-  | .some path _ => path.propList
+  | .some path t => path.propList ++ t.propList
   | .not c => c.propList
   | .and a b => a.propList ++ b.propList
   | .or a b => a.propList ++ b.propList
@@ -48,15 +85,11 @@ def Condition.readsIris {C P : Type} : Condition C P → Bool
 
 def Target.propList {C P : Type} : Target C P → List P
   | .classes _ => []
-  | .subjectsOf p => [p]
+  | .subjectsOf p | .objectsOf p => [p]
 
 def Target.classList {C P : Type} : Target C P → List C
   | .classes cs => cs
-  | .subjectsOf _ => []
-
-def Test.valueTests {C : Type} : Test C → List (ValueTest C)
-  | .each t | .minCountOf _ t | .maxCountOf _ t => [t]
-  | _ => []
+  | .subjectsOf _ | .objectsOf _ => []
 
 structure Reads (S : Schema) where
   properties : List S.Property
@@ -64,10 +97,9 @@ structure Reads (S : Schema) where
   iris : Bool
 
 def Rule.reads {S : Schema} (r : Rule S.Class S.Property) : Reads S :=
-  { properties := r.target.propList ++ r.path.propList ++ r.when.propList
-    classes :=
-      r.target.classList ++ r.test.valueTests.flatMap ValueTest.classList ++ r.when.classList
-    iris := r.test.valueTests.any ValueTest.readsIris || r.when.readsIris }
+  { properties := r.target.propList ++ r.path.propList ++ r.when.propList ++ r.test.propList
+    classes := r.target.classList ++ r.test.classList ++ r.when.classList
+    iris := r.test.readsIris || r.when.readsIris }
 
 namespace Graph
 variable {S : Schema}
@@ -124,7 +156,7 @@ def contextCheck (c : Context O.Aspect) (g g' : Graph (O.schemaOf c)) (iri iri' 
   let selected := (O.schemaOf c).allRules.filter (·.reads.touches changed)
   let idx := Check.Index.build g
   let idx' := Check.Index.build g'
-  (selected.map (·.name), idx'.subjects.flatMap fun e => selected.filterMap fun r =>
+  (selected.map (·.name), selected.flatMap fun r => (idx'.candidates r.target).filterMap fun e =>
     match Check.judge idx' iri' r e with
     | some detail =>
       if (Check.judge idx iri r e).isNone then some (Finding.rule c r e detail) else none
@@ -170,12 +202,26 @@ inductive Outcome (O : Ontology) where
   | rejected (tried : Dataset O) (added : Records O) (checked : LocalCheck O)
   | error (reasons : List String)
 
-def Range.kind {S : Schema} : Range S.Class → String
-  | .string | .text => "a string"
+def Datatype.kind : Datatype → String
+  | .string => "a string"
+  | .langString => "a language-tagged string"
   | .boolean => "a boolean"
   | .integer => "an integer"
   | .decimal => "a decimal"
   | .date => "a date"
+  | .dateTime => "a date-time"
+  | .dateTimeStamp => "a date-time with a time zone"
+
+def Range.kind {S : Schema} : Range S.Class → String
+  | .string | .text => "a string"
+  | .langString => "a language-tagged string"
+  | .boolean => "a boolean"
+  | .integer => "an integer"
+  | .decimal => "a decimal"
+  | .date => "a date"
+  | .dateTime => "a date-time"
+  | .dateTimeStamp => "a date-time with a time zone"
+  | .datatypes allowed => " or ".intercalate (allowed.map Datatype.kind)
   | .quantity _ => "a quantity"
   | .entity c => Util.article (S.className c)
   | .anyEntity => "an IRI"

@@ -15,9 +15,8 @@ JSON-LD와 CSVW도 쿼드로 변환한 뒤 RDF와 같은 방식으로 처리한�
 
 ## 8.2 예제 데이터
 
-다음은 README의 첫 사용 흐름에서 사용하는 데이터 파일이며, 사용자 프로젝트(`evals/cases/consumer/`)의 파일이다. 스키마는 같은 폴더의 `Lab.lean`이다. 기본 맥락은 클래스 `run`과 속성 `label`, `temperature`를 선언하고, 관점 `chem`은 클래스 `reaction`과 속성 `product`를 선언한다.
+다음은 README의 첫 사용 흐름에서 작성하는 사용자 프로젝트의 데이터 파일이다. 스키마는 같은 프로젝트의 `Lab.lean`이다. 기본 맥락은 클래스 `run`과 속성 `label`, `temperature`를 선언하고, 관점 `chem`은 클래스 `reaction`과 속성 `product`를 선언한다.
 
-<!-- src: evals/cases/consumer/data.trig -->
 ```trig
 @prefix lab:  <http://example.org/lab#> .
 @prefix chem: <http://example.org/lab/chem#> .
@@ -54,7 +53,7 @@ GRAPH <http://example.org/lab/graph/chem> {
 - `ex:product_1 a hrdf:Void`는 `product_1`을 미정 노드로 선언한다. 이 선언은 기본 그래프에 있지만, `chem` 그래프의 `chem:product ex:product_1`도 미정 자리로 변환된다. 이 자리를 채운 사건이 없으므로 `check`는 이 자리를 보류 중인 미정 자리(`pending`)로 보고한다.
 - `GRAPH <http://example.org/lab/graph/chem>`의 쿼드는 관점 `chem`으로 변환된다. 관점의 그래프 IRI는 `Lab.lean`의 `graphIri`가 정하며, 기본 그래프는 기본 맥락이다.
 
-`lake exe lab check data.trig`는 위반이 있으므로 종료 코드 1을 반환한다. 기대 결과는 같은 폴더의 `expected.txt`에 있다.
+`lake exe lab check data.trig`는 위반이 있으므로 종료 코드 1을 반환한다. 출력은 README의 `First use` 절 7단계에 있다.
 
 ## 8.3 모든 파일을 읽은 뒤 변환하는 이유
 
@@ -123,9 +122,9 @@ CSVW 메타데이터에서 정의된 속성에 CSVW가 허용하지 않는 값�
 따라서 leanonia는 무시한 입력마다 파일과 위치를 포함한 경고를 표준 오류에 출력한다. CSVW는 알 수 없는 속성에 경고를 요구하고, 허용하지 않는 속성 값에도 경고와 기본값을 요구한다. leanonia는 나머지 경우와 적용하지 않는 CSVW 기능에도 같은 방법을 사용한다. 다음은 키의 오타(`inspecter`)와 JSON-LD에 없는 키워드(`@comment`)가 있는 파일을 읽은 결과이다. 표준 출력은 파일로 전달하였다.
 
 ```text
-$ lake exe plant quads evals/cases/import/jsonld/dropped.jsonld > dropped.nq
-evals/cases/import/jsonld/dropped.jsonld:15:3: warning: ignored the key "inspecter": it does not expand to an IRI (define it in the context or set @vocab)
-evals/cases/import/jsonld/dropped.jsonld:16:3: warning: ignored the key "@comment": it has the form of a keyword, and JSON-LD has no keyword @comment
+$ lake exe plant quads examples/plant/dropped.jsonld > dropped.nq
+examples/plant/dropped.jsonld:15:3: warning: ignored the key "inspecter": it does not expand to an IRI (define it in the context or set @vocab)
+examples/plant/dropped.jsonld:16:3: warning: ignored the key "@comment": it has the form of a keyword, and JSON-LD has no keyword @comment
 ```
 
 경고는 표준 출력과 종료 코드를 변경하지 않는다. 따라서 `check --json`의 출력은 경고가 있어도 유효한 JSON이며, 무시한 키만 다른 두 입력은 같은 보고서와 같은 종료 코드를 가진다.

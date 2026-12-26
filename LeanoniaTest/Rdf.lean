@@ -236,4 +236,65 @@ def tricky : Rdf.Quad :=
 
 #guard quads .nQuads 1 tricky.nquads == [tricky]
 
+structure DateTimeCase where
+  lexical : String
+  datatype : String
+  normalized : Option String
+
+def utcCases : List DateTimeCase := [
+  ⟨"2024-01-01T09:00:00+09:00", "dateTime", some "2024-01-01T00:00:00Z"⟩,
+  ⟨"2023-12-31T19:30:00-04:30", "dateTime", some "2024-01-01T00:00:00Z"⟩,
+  ⟨"2024-01-01T00:00:00Z", "dateTime", some "2024-01-01T00:00:00Z"⟩,
+  ⟨"2024-01-01T00:00:00-14:00", "dateTime", some "2024-01-01T14:00:00Z"⟩]
+
+def fractionCases : List DateTimeCase := [
+  ⟨"2024-01-01T00:00:00.500Z", "dateTime", some "2024-01-01T00:00:00.5Z"⟩,
+  ⟨"2024-01-01T09:00:00.000+09:00", "dateTime", some "2024-01-01T00:00:00Z"⟩,
+  ⟨"2024-01-01T00:00:00.000000000000001Z", "dateTime",
+    some "2024-01-01T00:00:00.000000000000001Z"⟩]
+
+def unzonedCases : List DateTimeCase := [
+  ⟨"2024-01-01T09:00:00", "dateTime", some "2024-01-01T09:00:00"⟩,
+  ⟨"2024-01-01T09:00:00.10", "dateTime", some "2024-01-01T09:00:00.1"⟩]
+
+def stampCases : List DateTimeCase := [
+  ⟨"2024-01-01T09:00:00+09:00", "dateTimeStamp", some "2024-01-01T00:00:00Z"⟩,
+  ⟨"2024-01-01T09:00:00.50Z", "dateTimeStamp", some "2024-01-01T09:00:00.5Z"⟩,
+  ⟨"2024-01-01T09:00:00", "dateTimeStamp", none⟩]
+
+def limitCases : List DateTimeCase := [
+  ⟨"2024-02-29T00:00:00", "dateTime", some "2024-02-29T00:00:00"⟩,
+  ⟨"2023-02-29T00:00:00", "dateTime", none⟩,
+  ⟨"2024-01-01T24:00:00", "dateTime", none⟩,
+  ⟨"2016-12-31T23:59:60Z", "dateTime", none⟩,
+  ⟨"2024-01-01T00:00:00+14:30", "dateTime", none⟩,
+  ⟨"0001-01-01T00:00:00Z", "dateTime", some "0001-01-01T00:00:00Z"⟩,
+  ⟨"0001-01-01T00:00:00+00:01", "dateTime", none⟩,
+  ⟨"9999-12-31T23:59:59Z", "dateTime", some "9999-12-31T23:59:59Z"⟩,
+  ⟨"9999-12-31T23:59:59-00:01", "dateTime", none⟩]
+
+def dateTimeCases : List DateTimeCase :=
+  utcCases ++ fractionCases ++ unzonedCases ++ stampCases ++ limitCases
+
+def DateTimeCase.expected (c : DateTimeCase) : String :=
+  match c.normalized with
+  | some lexical => s!"{lexical} dateTime"
+  | none => s!"raw {c.lexical} {c.datatype}"
+
+def reading (t : Rdf.Term) : String :=
+  match Import.valueOf t, Import.normalized t with
+  | .lit (.dateTime _), .typed lexical datatype => s!"{lexical} {datatype.localName}"
+  | .lit (.raw lexical datatype), _ => s!"raw {lexical} {datatype.localName}"
+  | .lit (.string s), _ => s!"string {s}"
+  | _, _ => "other"
+
+def ntLine (graph : String) (c : DateTimeCase) : String :=
+  s!"<http://x/s> <http://x/p> \"{c.lexical}\"^^<{Rdf.xsd c.datatype}>{graph} ."
+
+#guard (quads .nTriples 1 (lines (dateTimeCases.map (ntLine "")))).map (reading ·.object) ==
+  dateTimeCases.map (·.expected)
+#guard (quads .nQuads 1 (lines (dateTimeCases.map (ntLine " <http://x/g>")))).map
+    (reading ·.object) ==
+  dateTimeCases.map (·.expected)
+
 end LeanoniaTest.Rdf

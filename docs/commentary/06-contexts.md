@@ -56,7 +56,7 @@ structure Binding (B : Schema) (A : Type) (schema : A → Schema) where
 <!-- src: Leanonia/Semantics.lean#binds -->
 ```lean
 def Active (gs : Graphs O) (iri : NodeId → IRI) (b : Bind O) (e : NodeId) : Prop :=
-  (∃ c, gs.base.hasType e c = true) ∧ gs.base.When iri b.when e
+  (∃ c, gs.base.hasType e c = true) ∧ gs.base.When iri true b.when e
 
 def Binds (gs : Graphs O) (iri : NodeId → IRI) (b : Bind O) (e : NodeId) : Prop :=
   gs.Active iri b e →
@@ -65,9 +65,11 @@ def Binds (gs : Graphs O) (iri : NodeId → IRI) (b : Bind O) (e : NodeId) : Pro
 
 `Graphs.Active`는 개체가 기본 맥락에 클래스를 하나 이상 가지고, 활성 조건이 기본 맥락에서 성립함을 의미한다. `Graphs.Binds`는 활성인 개체의 두 관점에서의 소속이 같음을 의미한다. 소속은 `Bool` 두 개의 등식이므로 대응 규칙은 대칭이며, 왼쪽 클래스에만 속한 개체와 오른쪽 클래스에만 속한 개체가 모두 위반이다. 소속은 `Graph.hasType`으로 판정하므로 하위 클래스를 포함한다.
 
+`Active`가 `Graph.When`에 전달하는 `true`는 판정 인수 `sure`의 값이다. `sure`는 4장의 `Test.Reads`와 같은 인수이며, `Graph.When`은 `some`의 값 시험에 `sure`를 전달하고 `not`에서 `sure`를 교차한다. 대응 규칙은 "활성이 아니거나 두 소속이 같다"는 명제이며, 4.3절의 부정 규칙에 따라 활성 조건에는 `Settled`가 적용된다. 따라서 대응 규칙은 활성 조건이 확정적으로 성립하고 두 소속이 다를 때만 위반이며, 조건의 판정이 미정이면 활성이 아니다. 4장의 규칙(`Graph.Holds`)과 검사기의 `Check.bindingFailures`도 조건을 `sure = true`로 판정한다. 값 시험이 원자 시험과 `not`, `and`, `or`로 구성되면 `sure`의 두 값은 같은 판정을 가진다.
+
 활성 여부는 저장하지 않고 현재 기본 맥락의 사실에서 계산한다. `Active`의 정의는 기본 그래프 `gs.base`와 IRI 함수 `iri`만 사용한다. 이렇게 정의한 이유는 두 가지이다. 첫째, 활성 여부를 사실로 저장하면 온도가 변경될 때 저장한 활성 여부를 삭제하거나 수정해야 한다. 이는 기록을 삭제하지 않고 추가하는 원칙과 일치하지 않는다. 둘째, 확정된 사건이 기본 맥락의 사실을 변경하면 활성 여부도 함께 변경되며, 국소 검사가 그 단계에서 대응 규칙을 판정한다(5장, `05-events.md`).
 
-`evals/Statements.lean`의 `ac07_activation`은 이 성질을 고정한다. 현재 기본 그래프와 IRI 이름이 같은 두 데이터셋은 모든 대응 규칙과 개체에서 활성 여부가 같다. 이 정리는 정의를 전개하여 증명되므로, 같은 파일의 `BindingLevel` 절이 정의의 의미를 예시로 확인한다. `active_iff`는 온도 조건의 대응 규칙이 같은 단위로 채워진 80 이상의 값에서만 활성임을 보인다. `withY`와 `withoutY`는 활성 여부가 같지만 한쪽만 대응 규칙을 만족하는 두 데이터셋이며, 만족 여부가 기본 맥락만으로 결정되지 않음을 보인다.
+`Active`가 기본 그래프와 IRI 함수만 사용하므로, 현재 기본 그래프와 IRI 이름이 같은 두 데이터셋은 모든 대응 규칙과 개체에서 활성 여부가 같다. 이 성질은 `Dataset.Active`의 정의를 전개하면 성립한다. 반면 대응 규칙의 만족 여부는 두 관점의 소속에 의존하므로, 기본 맥락만으로 결정되지 않는다.
 
 기본 맥락의 온도 자리에 따른 `binding(DefectCause ~ Hazard)`의 판정은 다음과 같다.
 

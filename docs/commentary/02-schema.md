@@ -1,6 +1,6 @@
 # 2. 스키마와 값의 범위
 
-이 장은 클래스와 속성을 Lean의 열거형과 해석 함수로 작성하는 이유와, 이 구성에서 빌드 단계에 검출되는 오류를 설명한다.
+이 장은 클래스와 속성을 Lean의 열거형과 해석 함수로 작성하는 이유와, 이 구성에서 빌드 단계에 검출되는 오류를 설명한다. 코어 스키마와 모듈을 합성하는 방법은 2.6절에서 설명한다.
 
 ## 2.1 열거형과 해석 함수
 
@@ -47,10 +47,14 @@ structure Schema where
 inductive Range (C : Type) where
   | string
   | text
+  | langString
   | boolean
   | integer
   | decimal
   | date
+  | dateTime
+  | dateTimeStamp
+  | datatypes (allowed : List Datatype)
   | quantity (units : List IRI)
   | entity (c : C)
   | anyEntity
@@ -60,10 +64,13 @@ inductive Range (C : Type) where
   match r with
   | .string => String
   | .text => Text
+  | .langString => String × String
   | .boolean => Bool
   | .integer => Int
   | .decimal => Decimal
   | .date => Date
+  | .dateTime | .dateTimeStamp => DateTime
+  | .datatypes allowed => Typed allowed
   | .quantity _ => Quantity
   | .entity _ => Ref
   | .anyEntity => Ref
@@ -72,6 +79,40 @@ inductive Range (C : Type) where
 `Range`는 클래스의 타입 `C`를 인수로 가진다. 따라서 `.entity c`의 `c`는 그 스키마의 생성자이며, 다른 맥락의 클래스를 범위로 지정할 수 없다. 수치는 정확한 십진수 `Decimal`(정수 가수와 소수 자릿수)이며, 부동소수점을 사용하지 않는다.
 
 `Range.El`의 두 번째 인수 `Ref`는 개체를 나타내는 타입이다. 사용자가 작성하는 기록에서는 `IRI`이고, 데이터셋에 저장된 사실에서는 정수 번호 `NodeId`이다(3장). 하나의 범위가 두 단계의 값 타입을 모두 결정한다.
+
+문자열과 날짜·시각의 범위는 값의 종류를 다음과 같이 구분한다.
+
+- `string`은 언어 태그가 없는 문자열이고, `langString`은 언어 태그가 있는 문자열이다. `langString`의 값은 문자열과 태그의 쌍(`String × String`)이다.
+- `text`는 두 종류의 문자열을 모두 허용하며, 값은 문자열과 선택적인 태그를 가진 `Text`이다.
+- `dateTime`과 `dateTimeStamp`의 값은 같은 타입 `DateTime`이다. `dateTimeStamp`는 그 가운데 시간대가 있는 값만 허용한다.
+- 시간대의 조건은 타입으로 나타내지 않고 `Range.decode`와 `range(p)` 규칙이 확인한다. `DateTime`의 구조와 비교는 3장에서 설명한다.
+
+`datatypes allowed`는 리터럴의 자료형을 목록으로 지정한다. 자료형은 열거형 `Datatype`의 생성자이며, 값의 타입 `Typed allowed`는 다음과 같이 정의한다.
+
+<!-- src: Leanonia/Value.lean#datatype -->
+```lean
+inductive Datatype where
+  | string | langString | boolean | integer | decimal | date | dateTime | dateTimeStamp
+  deriving DecidableEq, Repr
+
+@[reducible] def Datatype.El : Datatype → Type
+  | .string => String
+  | .langString => String × String
+  | .boolean => Bool
+  | .integer => Int
+  | .decimal => Decimal
+  | .date => Date
+  | .dateTime | .dateTimeStamp => DateTime
+
+structure Typed (datatypes : List Datatype) where
+  datatype : Datatype
+  value : datatype.El
+  listed : datatype ∈ datatypes := by decide
+```
+
+`Typed allowed`의 값은 자료형, 그 자료형의 값, 자료형이 목록에 포함된다는 증명의 세 필드를 가진다. `value`의 타입은 `Datatype.El`이 `datatype` 필드로부터 계산하므로, 자료형과 값의 종류가 다르면 타입 오류가 된다. `listed`의 기본값 `by decide`는 상수로 작성한 값에서 증명을 계산한다. 목록에 없는 자료형의 값은 `could not synthesize default value for field 'listed'` 오류가 되며, 실행 파일이 생성되지 않는다.
+
+자료형을 열거형으로 정한 이유는 값의 타입을 계산하기 위해서이다. `Datatype.El`은 생성자마다 Lean 타입을 정하는 함수이다. 자료형을 IRI로 받으면 목록에 알 수 없는 IRI가 포함될 수 있고, 그 값의 Lean 타입을 정할 수 없다. 또한 `Datatype`에는 수량과 개체의 생성자가 없으므로, 이러한 값을 목록에 포함한 범위는 작성할 수 없다. 수량과 개체는 RDF에서 리터럴이 아닌 노드로 기록되므로 자료형으로 구분할 수 없다. 가져온 리터럴은 `Typed.decode`가 목록의 순서대로 해석하며, 처음 해석된 자료형을 사용한다.
 
 `Records.lean`의 `has`는 값의 타입으로 `(S.range p).El IRI`를 요구한다. 따라서 Lean으로 작성한 데이터에서 값의 타입은 속성에 의존한다. 범위가 개체인 속성에 문자열을 기록하면 `Application type mismatch` 오류가 된다.
 
@@ -139,3 +180,87 @@ def derivedRules : List (Rule S.Class S.Property) :=
 | 다른 관점의 속성을 사용한 규칙 | ``Unknown constant `Lab.Chem.Property.temperature` `` |
 
 빌드에서 검출하지 않는 오류는 IRI와 이름의 중복, IRI에 사용할 수 없는 문자를 포함한 이름, 단위 목록이 비어 있는 수량 범위 등이다. `Schema.problems`가 이 오류를 보고하며, `cli`는 시작할 때 모든 맥락의 문제를 확인하여 문제가 있으면 종료 코드 2를 반환한다. IRI의 중복을 `decide`로 증명하는 방법은 IRI 150개에서 재귀 한도에 도달하였으므로 사용하지 않았다. 예제는 `#guard ontology.problems == []`로 이 검사를 빌드 단계에서 수행한다.
+
+## 2.6 모듈의 합성
+
+큰 어휘는 코어 스키마 하나와 모듈 여러 개로 나누어 작성할 수 있다. 모듈은 `Extend.lean`의 `Extension B`로 작성하며, `B`는 코어 스키마이다.
+
+<!-- src: Leanonia/Extend.lean#extension -->
+```lean
+structure Extension (B : Schema) where
+  Class : Type
+  Property : Type
+  [classEq : DecidableEq Class]
+  [propertyEq : DecidableEq Property]
+  classes : List Class
+  properties : List Property
+  classes_complete : ∀ c : Class, c ∈ classes := by
+    intro c; cases c <;> (set_option maxRecDepth 100000 in decide)
+  properties_complete : ∀ p : Property, p ∈ properties := by
+    intro p; cases p <;> (set_option maxRecDepth 100000 in decide)
+  classIri : Class → IRI
+  propertyIri : Property → IRI
+  className : Class → String := fun c => (classIri c).localName
+  propertyName : Property → String := fun p => (propertyIri p).localName
+  parents : Class → List (B.Class ⊕ Class) := fun _ => []
+  range : Property → Range (B.Class ⊕ Class)
+  slots : B.Class ⊕ Class → List Property := fun _ => []
+  rules : List (Rule (B.Class ⊕ Class) (B.Property ⊕ Property)) := []
+  defs : List (Definition (B.Class ⊕ Class) (B.Property ⊕ Property)) := []
+```
+
+`Extension`의 필드는 `Schema`의 필드와 같은 이름과 기본값을 가진다. 차이는 상위 클래스, 범위, 자리, 규칙, 정의의 타입이다. 이 필드는 클래스의 타입으로 `B.Class ⊕ Class`를, 속성의 타입으로 `B.Property ⊕ Property`를 사용한다. 따라서 모듈의 규칙은 코어의 속성을 `.inl p`로, 모듈의 속성을 `.inr p`로 참조한다. 코어의 이름을 잘못 작성하면 2.5절과 같이 `Unknown constant` 오류가 된다. 모듈의 클래스는 코어의 클래스를 상위 클래스로 가질 수 있으며, 모듈은 코어의 클래스에 자리를 추가할 수 있다.
+
+`Extension`은 `name`과 `shapeNamespace`를 가지지 않으며, 합성한 스키마는 코어의 이름과 형상 이름공간을 사용한다. 모듈의 이름을 사용하면 맥락 이름과 코어 규칙의 형상 IRI가 합성하는 모듈에 따라 달라지기 때문이다. 다른 이름이 필요하면 `{ B.extend X with name := "..." }`로 지정하며, 이 경우 맥락 이름과 SHACL 파일의 이름이 함께 변경된다.
+
+다음은 코어와 모듈에서 스키마 하나를 만드는 `Schema.extend`이다.
+
+<!-- src: Leanonia/Extend.lean#extend -->
+```lean
+@[reducible] def Schema.extend (B : Schema) (X : Extension B) : Schema where
+  name := B.name
+  shapeNamespace := B.shapeNamespace
+  Class := B.Class ⊕ X.Class
+  Property := B.Property ⊕ X.Property
+  classes := B.classes.map .inl ++ X.classes.map .inr
+  properties := B.properties.map .inl ++ X.properties.map .inr
+  classes_complete := mem_sum B.classes_complete X.classes_complete
+  properties_complete := mem_sum B.properties_complete X.properties_complete
+  classIri
+    | .inl c => B.classIri c
+    | .inr c => X.classIri c
+  propertyIri
+    | .inl p => B.propertyIri p
+    | .inr p => X.propertyIri p
+  className
+    | .inl c => B.className c
+    | .inr c => X.className c
+  propertyName
+    | .inl p => B.propertyName p
+    | .inr p => X.propertyName p
+  parents
+    | .inl c => (B.parents c).map .inl
+    | .inr c => X.parents c
+  range
+    | .inl p => (B.range p).map .inl
+    | .inr p => X.range p
+  slots c := (match c with
+    | .inl c => (B.slots c).map .inl
+    | .inr _ => []) ++ (X.slots c).map .inr
+  rules := B.rules.map (Rule.map .inl .inl) ++ X.rules
+  defs := B.defs.map (Definition.map .inl .inl) ++ X.defs
+```
+
+`Schema.extend B X`의 결과는 `Schema` 값이다. 따라서 검사기, 가져오기, SHACL 내보내기, 모든 정리를 변경 없이 적용한다. 클래스의 목록은 두 목록을 `.inl`과 `.inr`로 변환하여 연결한 것이다. `classes_complete`는 `mem_sum`이 두 목록의 완전성 증명으로부터 구성하므로, 사용자는 합성한 스키마의 증명을 작성하지 않는다.
+
+코어의 규칙과 정의는 `Rule.map`과 `Definition.map`으로 새 타입의 값으로 변환한다. `Rule.lean`의 `map` 함수는 대상, 경로, 시험, 조건의 모든 위치에서 클래스와 속성을 변환한다. `ValueTest.map`과 `Test.map`은 중첩 형상(4.7절)의 경로와 시험도 변환하므로 상호 재귀로 정의한다.
+
+파생 규칙은 변환하지 않는다. 합성한 스키마의 `allRules`가 모든 속성의 파생 규칙을 다시 생성하므로, 같은 파생 규칙이 두 번 생성되지 않는다. 모듈이 코어의 클래스에 추가한 자리도 `slot(p)` 규칙을 생성한다. 하위 클래스 관계는 합성한 스키마의 `parents`로 계산한다. 따라서 코어 규칙의 대상 `.classes [c]`는 `c`의 하위 클래스로 선언한 모듈 클래스의 개체를 포함한다.
+
+서로 참조하지 않는 두 모듈은 `Extension.also`로 통합한 뒤 합성한다(`B.extend (X.also Y)`). `also`가 없으면 두 모듈을 `(B.extend X).extend Y`로 합성해야 한다. 이 경우 `Y`의 타입이 `X`에 의존하므로 합성의 순서를 변경할 수 없고, 클래스 타입의 중첩이 깊어진다. 한 모듈이 다른 모듈의 클래스를 참조하면 그 모듈은 `Extension (B.extend X)`로 작성한다.
+
+모듈을 완전한 `Schema`로 작성하고 IRI로 연결하는 방법은 사용하지 않았다. 이 방법에서 모듈의 규칙은 코어의 속성을 타입으로 참조할 수 없으므로, 빌드가 속성 이름의 오기를 검출하지 않는다. 모듈의 클래스를 코어 클래스의 하위 클래스로 선언할 수도 없다.
+
+이름의 중복은 타입으로 검출하지 않는다. 코어와 모듈이 같은 클래스 이름, 속성 이름, 규칙 이름을 사용하면 합성한 스키마의 `Schema.problems`가 보고한다. `LeanoniaTest/Schema.lean`의 `Compose` 시험은 이름이 중복된 모듈에서 문제 다섯 개의 보고를 확인한다.
+
+`Extension.also`, `Schema.extend`, `Range.map`은 `Range.El`과 같이 `@[reducible]`로 표시한다(2.2절). 합성한 스키마에서 `has`의 값 타입 `(S.range p).El IRI`를 계산하려면 Lean이 타입 검사 중에 이 정의를 펼쳐야 한다.

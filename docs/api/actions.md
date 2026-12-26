@@ -168,6 +168,9 @@ An argument is parsed by the range of the parameter in `params`:
 | `integer` | An integer, such as `-3` | `... is not an integer` |
 | `decimal` | A decimal, such as `2.5` | `... is not a decimal` |
 | `date` | `YYYY-MM-DD` | `... is not a date (YYYY-MM-DD)` |
+| `langString` | `<text>@<tag>`, such as `Presse@de`. The text is split at the last `@`, so the text can contain `@`. The tag is a language tag, such as `en` or `de-CH`. | `... is not a language-tagged string (text@tag)` |
+| `dateTime`, `dateTimeStamp` | `YYYY-MM-DDThh:mm:ss`, with an optional fraction and time zone, such as `2026-03-01T08:00:00Z` ([data.md](data.md#date-times)) | `... is not a date-time (YYYY-MM-DDThh:mm:ss)`. A `dateTimeStamp` argument without a time zone is read, and it does not fit the range. |
+| `datatypes allowed` | The text form of a datatype in `allowed`. The first datatype in list order that reads the text gives the value, so with `[.integer, .decimal]`, `5` is an integer and `5.0` a decimal. | `... is not <kinds>`, with the datatypes joined by ` or `, such as `... is not an integer or a decimal` |
 | `quantity units` | `<number> <unit local name>` as one argument, such as `"3.1 MilliM-PER-SEC"` | `... is not a quantity in <units>`, or `... is not a quantity ("<number> <unit>")` |
 
 The table report has one block per step and a last line:
@@ -208,10 +211,27 @@ changes: 4
 run: accepted, 2 steps
 ```
 
-In `evals/cases/ac06/data.ttl`, `ex:alice` already holds two loans, so a third checkout breaks `loan-limit`:
+In this file, `loans.ttl`, `ex:alice` already holds two loans:
+
+```turtle
+@prefix lib: <http://example.org/library#> .
+@prefix ex:  <http://example.org/library/data#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:alice a lib:Member ; lib:name "Alice" .
+ex:book_2 a lib:Item ; lib:title "Emma" .
+ex:book_6 a lib:Item ; lib:title "Persuasion" .
+ex:book_7 a lib:Item ; lib:title "Middlemarch" .
+ex:loan_6 a lib:Loan ; lib:item ex:book_6 ; lib:borrower ex:alice ;
+    lib:dueDate "2026-05-10"^^xsd:date .
+ex:loan_7 a lib:Loan ; lib:item ex:book_7 ; lib:borrower ex:alice ;
+    lib:dueDate "2026-05-20"^^xsd:date .
+```
+
+A third checkout breaks `loan-limit`:
 
 ```text
-$ lake exe library run checkout event=ex:ev_checkout_5 loan=ex:loan_5 member=ex:alice item=ex:book_2 due=2026-06-01 evals/cases/ac06/data.ttl
+$ lake exe library run checkout event=ex:ev_checkout_5 loan=ex:loan_5 member=ex:alice item=ex:book_2 due=2026-06-01 loans.ttl
 step 1: checkout event=ex:ev_checkout_5 loan=ex:loan_5 member=ex:alice item=ex:book_2 due=2026-06-01
 result: rejected
 checked: 11 rules (default: slot(item), consistent(item), range(item), slot(borrower), consistent(borrower), range(borrower), slot(dueDate), consistent(dueDate), range(dueDate), loan-limit, item-one-loan)
@@ -227,7 +247,7 @@ run: rejected at step 1 of 1
 With `--json`, the command prints one object with `steps` and `result`. Each step has the keys `step` (the action name, `commit`, or `abort`), `arguments`, `result`, `rules`, `events`, `changes` (with `property`, `before`, and `after` as full IRIs and values), and `reasons`. The same rejected run prints:
 
 ```text
-$ lake exe library run checkout event=ex:ev_checkout_5 loan=ex:loan_5 member=ex:alice item=ex:book_2 due=2026-06-01 evals/cases/ac06/data.ttl --json
+$ lake exe library run checkout event=ex:ev_checkout_5 loan=ex:loan_5 member=ex:alice item=ex:book_2 due=2026-06-01 loans.ttl --json
 {
   "steps": [
   {

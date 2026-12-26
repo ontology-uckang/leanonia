@@ -3,11 +3,11 @@ import Leanonia.CheckSound
 
 namespace Leanonia
 
-theorem ValueTest.test_frame {C : Type} (h h' : NodeId → C → Bool) (iri iri' : NodeId → IRI)
-    (t : ValueTest C) (hc : ∀ c ∈ t.classList, ∀ n, h n c = h' n c)
+theorem ValueTest.atom_frame {C P : Type} (h h' : NodeId → C → Bool) (iri iri' : NodeId → IRI)
+    (t : ValueTest C P) (hc : ∀ c ∈ t.classList, ∀ n, h n c = h' n c)
     (hi : t.readsIris = true → iri = iri') (x : Value NodeId) :
-    t.test h iri x = t.test h' iri' x := by
-  induction t with
+    t.atom h iri x = t.atom h' iri' x := by
+  cases t with
   | isA c =>
     cases x with
     | node n => exact hc c (by simp [classList]) n
@@ -15,35 +15,98 @@ theorem ValueTest.test_frame {C : Type} (h h' : NodeId → C → Bool) (iri iri'
   | fits r =>
     cases r <;> cases x <;> first
       | rfl
-      | (simp only [ValueTest.test, Range.fits]; rw [hc _ (by simp [classList]) _])
+      | (simp only [ValueTest.atom, Range.fits]; rw [hc _ (by simp [classList]) _])
       | (rename_i l; cases l <;> rfl)
   | unitIn _ => cases x <;> rfl
   | atLeast _ => cases x <;> rfl
   | atMost _ => cases x <;> rfl
   | greaterThan _ => cases x <;> rfl
   | lessThan _ => cases x <;> rfl
-  | oneOf _ => simp [ValueTest.test, hi (by rfl)]
-  | not t ih => simp [ValueTest.test, ih hc hi]
-  | and a b iha ihb =>
-    simp only [ValueTest.test]
-    rw [iha (fun c hm => hc c (by simp [classList, hm])) (fun hr => hi (by simp [readsIris, hr])),
-      ihb (fun c hm => hc c (by simp [classList, hm])) (fun hr => hi (by simp [readsIris, hr]))]
-  | or a b iha ihb =>
-    simp only [ValueTest.test]
-    rw [iha (fun c hm => hc c (by simp [classList, hm])) (fun hr => hi (by simp [readsIris, hr])),
-      ihb (fun c hm => hc c (by simp [classList, hm])) (fun hr => hi (by simp [readsIris, hr]))]
+  | oneOf _ => simp [ValueTest.atom, hi (by rfl)]
+  | minLength _ => simp [ValueTest.atom, hi (by rfl)]
+  | maxLength _ => simp [ValueTest.atom, hi (by rfl)]
+  | pattern _ _ _ => simp [ValueTest.atom, hi (by rfl)]
+  | not _ | and _ _ | or _ _ | property _ _ => rfl
 
-theorem Test.Holds_frame {C : Type} (vt vt' : ValueTest C → Value NodeId → Bool) (t : Test C)
-    (V : Cell → Prop) (h : ∀ u ∈ t.valueTests, vt u = vt' u) :
-    t.Holds vt V ↔ t.Holds vt' V := by
-  cases t with
-  | each u => simp only [Test.Holds, h u (by simp [valueTests])]
-  | minCountOf n u => simp only [Test.Holds, h u (by simp [valueTests])]
-  | maxCountOf n u => simp only [Test.Holds, h u (by simp [valueTests])]
-  | minCount _ => exact Iff.rfl
-  | maxCount _ => exact Iff.rfl
-  | stated => exact Iff.rfl
-  | consistent => exact Iff.rfl
+mutual
+
+theorem ValueTest.Reads_frame {C P : Type} (F F' : Frame C P) :
+    ∀ (t : ValueTest C P) (sure : Bool),
+      (∀ c ∈ t.classList, ∀ n, F.hasType n c = F'.hasType n c) →
+      (t.readsIris = true → F.iri = F'.iri) →
+      (∀ path : Path P, (∀ p ∈ path.propList, p ∈ t.propList) → F.reach path = F'.reach path) →
+      ∀ x, t.Reads F sure x ↔ t.Reads F' sure x
+  | .not t, sure, hc, hi, hr, x => by
+    simp only [ValueTest.Reads]
+    exact not_congr (ValueTest.Reads_frame F F' t (!sure) hc hi hr x)
+  | .and a b, sure, hc, hi, hr, x => by
+    simp only [ValueTest.Reads]
+    exact and_congr
+      (ValueTest.Reads_frame F F' a sure (fun c hm => hc c (by simp [ValueTest.classList, hm]))
+        (fun h => hi (by simp [ValueTest.readsIris, h]))
+        (fun path hp => hr path fun p hq => by simp [ValueTest.propList, hp p hq]) x)
+      (ValueTest.Reads_frame F F' b sure (fun c hm => hc c (by simp [ValueTest.classList, hm]))
+        (fun h => hi (by simp [ValueTest.readsIris, h]))
+        (fun path hp => hr path fun p hq => by simp [ValueTest.propList, hp p hq]) x)
+  | .or a b, sure, hc, hi, hr, x => by
+    simp only [ValueTest.Reads]
+    exact or_congr
+      (ValueTest.Reads_frame F F' a sure (fun c hm => hc c (by simp [ValueTest.classList, hm]))
+        (fun h => hi (by simp [ValueTest.readsIris, h]))
+        (fun path hp => hr path fun p hq => by simp [ValueTest.propList, hp p hq]) x)
+      (ValueTest.Reads_frame F F' b sure (fun c hm => hc c (by simp [ValueTest.classList, hm]))
+        (fun h => hi (by simp [ValueTest.readsIris, h]))
+        (fun path hp => hr path fun p hq => by simp [ValueTest.propList, hp p hq]) x)
+  | .property path t, sure, hc, hi, hr, x => by
+    simp only [ValueTest.Reads]
+    rw [hr path fun p hp => by simp [ValueTest.propList, hp]]
+    exact Test.Reads_frame F F' t sure x _ hc hi fun π hπ => hr π fun p hp => by
+      simp [ValueTest.propList, hπ p hp]
+  | .isA _, _, hc, hi, _, _ | .fits _, _, hc, hi, _, _ | .unitIn _, _, hc, hi, _, _
+  | .atLeast _, _, hc, hi, _, _ | .atMost _, _, hc, hi, _, _ | .greaterThan _, _, hc, hi, _, _
+  | .lessThan _, _, hc, hi, _, _ | .oneOf _, _, hc, hi, _, _ | .minLength _, _, hc, hi, _, _
+  | .maxLength _, _, hc, hi, _, _ | .pattern _ _ _, _, hc, hi, _, _ => by
+    simp only [ValueTest.Reads, ValueTest.atom_frame F.hasType F'.hasType F.iri F'.iri _ hc hi]
+
+theorem Test.Reads_frame {C P : Type} (F F' : Frame C P) :
+    ∀ (t : Test C P) (sure : Bool) (e : Value NodeId) (V : Cell → Prop),
+      (∀ c ∈ t.classList, ∀ n, F.hasType n c = F'.hasType n c) →
+      (t.readsIris = true → F.iri = F'.iri) →
+      (∀ path : Path P, (∀ p ∈ path.propList, p ∈ t.propList) → F.reach path = F'.reach path) →
+      (t.Reads F sure e V ↔ t.Reads F' sure e V)
+  | .each u, sure, _, _, hc, hi, hr => by
+    simp only [Test.Reads, ValueTest.Reads_frame F F' u sure hc hi hr]
+  | .minCountOf _ u, sure, _, _, hc, hi, hr => by
+    simp only [Test.Reads]
+    refine Count.atLeast_congr fun c => and_congr Iff.rfl ?_
+    cases c with
+    | filled x => exact ValueTest.Reads_frame F F' u sure hc hi hr x
+    | _ => exact Iff.rfl
+  | .maxCountOf _ u, sure, _, _, hc, hi, hr => by
+    simp only [Test.Reads]
+    refine Count.atMost_congr fun c => and_congr Iff.rfl ?_
+    cases c with
+    | filled x => exact ValueTest.Reads_frame F F' u (!sure) hc hi hr x
+    | _ => exact Iff.rfl
+  | .minCount _, _, _, _, _, _, _ => Iff.rfl
+  | .maxCount _, _, _, _, _, _, _ => Iff.rfl
+  | .stated, _, _, _, _, _, _ => Iff.rfl
+  | .consistent, _, _, _, _, _, _ => Iff.rfl
+  | .equals p, _, _, _, _, _, hr | .disjoint p, _, _, _, _, _, hr | .lessThan p, _, _, _, _, _, hr
+  | .lessThanOrEquals p, _, _, _, _, _, hr => by
+    simp only [Test.Reads, hr (.prop p) (by simp [Path.propList, Test.propList])]
+  | .not t, sure, e, V, hc, hi, hr => by
+    simp only [Test.Reads]
+    exact not_congr (Test.Reads_frame F F' t (!sure) e V hc hi hr)
+
+end
+
+theorem Test.Holds_frame {C P : Type} (F F' : Frame C P) (t : Test C P) (e : Value NodeId)
+    (V : Cell → Prop) (hc : ∀ c ∈ t.classList, ∀ n, F.hasType n c = F'.hasType n c)
+    (hi : t.readsIris = true → F.iri = F'.iri)
+    (hr : ∀ path : Path P, (∀ p ∈ path.propList, p ∈ t.propList) → F.reach path = F'.reach path) :
+    t.Holds F e V ↔ t.Holds F' e V :=
+  Test.Reads_frame F F' t false e V hc hi hr
 
 namespace Graph
 variable {S : Schema}
@@ -106,9 +169,14 @@ theorem Reach.frame {g g' : Graph S} {path : Path S.Property} {v : Value NodeId}
   | seq _ _ ih1 ih2 =>
     exact .seq (ih1 fun p hp => hcells p (by simp [Path.propList, hp]))
       (ih2 fun p hp => hcells p (by simp [Path.propList, hp]))
+  | seqEnd _ hn hb ih => exact .seqEnd (ih fun p hp => hcells p (by simp [Path.propList, hp])) hn hb
+  | altLeft _ ih => exact .altLeft (ih fun p hp => hcells p (by simp [Path.propList, hp]))
+  | altRight _ ih => exact .altRight (ih fun p hp => hcells p (by simp [Path.propList, hp]))
   | plusOne _ ih => exact .plusOne (ih fun p hp => hcells p (by simpa [Path.propList] using hp))
   | plusMore _ _ ih1 ih2 =>
     exact .plusMore (ih1 fun p hp => hcells p (by simpa [Path.propList] using hp)) (ih2 hcells)
+  | starZero => exact .starZero
+  | starMore _ ih => exact .starMore (ih fun p hp => hcells p (by simpa [Path.propList] using hp))
 
 theorem Reach.frame_iff {g g' : Graph S} {path : Path S.Property} {v : Value NodeId} {c : Cell}
     (hcells : ∀ p ∈ path.propList, ∀ e, g.cells e p = g'.cells e p) :
@@ -118,22 +186,23 @@ theorem Reach.frame_iff {g g' : Graph S} {path : Path S.Property} {v : Value Nod
 theorem When_frame {g g' : Graph S} {iri iri' : NodeId → IRI} (cond : Condition S.Class S.Property)
     (hcells : ∀ p ∈ cond.propList, ∀ e, g.cells e p = g'.cells e p)
     (htypes : ∀ c ∈ cond.classList, ∀ n, g.hasType n c = g'.hasType n c)
-    (hi : cond.readsIris = true → iri = iri') (e : NodeId) :
-    g.When iri cond e ↔ g'.When iri' cond e := by
-  induction cond generalizing e with
+    (hi : cond.readsIris = true → iri = iri') (sure : Bool) (e : NodeId) :
+    g.When iri sure cond e ↔ g'.When iri' sure cond e := by
+  induction cond generalizing sure e with
   | always => exact Iff.rfl
   | is c => simp only [When, htypes c (by simp [Condition.classList]) e]
   | some path t =>
     simp only [When]
+    have hpath : ∀ p ∈ path.propList, ∀ e, g.cells e p = g'.cells e p :=
+      fun p hp => hcells p (by simp [Condition.propList, hp])
+    have ht := ValueTest.Reads_frame (g.frame iri) (g'.frame iri') t sure htypes hi
+      fun π hπ => funext fun _ => funext fun _ => propext (Reach.frame_iff fun p hp =>
+        hcells p (by simp [Condition.propList, hπ p hp]))
     constructor
-    · rintro ⟨x, hx, ht⟩
-      refine ⟨x, (Reach.frame_iff hcells).mp hx, ?_⟩
-      rw [← ValueTest.test_frame _ _ iri iri' t htypes hi]
-      exact ht
-    · rintro ⟨x, hx, ht⟩
-      refine ⟨x, (Reach.frame_iff hcells).mpr hx, ?_⟩
-      rw [ValueTest.test_frame _ _ iri iri' t htypes hi]
-      exact ht
+    · rintro ⟨x, hx, h⟩
+      exact ⟨x, (Reach.frame_iff hpath).mp hx, (ht x).mp h⟩
+    · rintro ⟨x, hx, h⟩
+      exact ⟨x, (Reach.frame_iff hpath).mpr hx, (ht x).mpr h⟩
   | not c ih => simp only [When, ih hcells htypes hi]
   | and a b iha ihb =>
     simp only [When]
@@ -165,6 +234,7 @@ theorem Targets_frame {g g' : Graph S} (t : Target S.Class S.Property)
     · rintro ⟨c, hc, h⟩
       exact ⟨c, hc, (htypes c hc e).symm ▸ h⟩
   | subjectsOf p => simp only [Targets, hcells p (by simp [Target.propList]) e]
+  | objectsOf p => simp only [Targets, hcells p (by simp [Target.propList])]
 
 theorem Holds_frame {g g' : Graph S} {iri iri' : NodeId → IRI} {r : Rule S.Class S.Property}
     (ha : Agree g g' iri iri' r.reads) (e : NodeId) :
@@ -172,17 +242,17 @@ theorem Holds_frame {g g' : Graph S} {iri iri' : NodeId → IRI} {r : Rule S.Cla
   have hwhen := When_frame (iri := iri) (iri' := iri') r.when
     (fun p hp => ha.cells p (by simp [Rule.reads, hp]))
     (fun c hc => ha.types c (by simp [Rule.reads, hc]))
-    (fun hr => ha.iris (by simp [Rule.reads, hr])) e
+    (fun hr => ha.iris (by simp [Rule.reads, hr])) true e
   have hreach : g.Reach r.path (.node e) = g'.Reach r.path (.node e) :=
     funext fun _ => propext (Reach.frame_iff fun p hp => ha.cells p (by simp [Rule.reads, hp]))
-  have hvt : ∀ u ∈ r.test.valueTests,
-      (fun t x => t.test g.hasType iri x) u = (fun t x => t.test g'.hasType iri' x) u := by
-    intro u hu
-    funext x
-    exact ValueTest.test_frame _ _ iri iri' u
-      (fun c hc => ha.types c (by simp only [Rule.reads, List.mem_append, List.mem_flatMap]; grind))
-      (fun hr => ha.iris (by simp only [Rule.reads, Bool.or_eq_true, List.any_eq_true]; grind)) x
-  simp only [Holds, hwhen, hreach, Test.Holds_frame _ _ r.test _ hvt]
+  have hpaths : ∀ path : Path S.Property, (∀ p ∈ path.propList, p ∈ r.test.propList) →
+      g.Reach path = g'.Reach path := fun path hp =>
+    funext fun _ => funext fun _ => propext (Reach.frame_iff fun q hq =>
+      ha.cells q (by simp [Rule.reads, hp q hq]))
+  simp only [Holds, hwhen, hreach,
+    Test.Holds_frame (g.frame iri) (g'.frame iri') r.test _ _
+      (fun c hc => ha.types c (by simp [Rule.reads, hc]))
+      (fun h => ha.iris (by simp [Rule.reads, h])) hpaths]
 
 theorem Satisfies_frame {g g' : Graph S} {iri iri' : NodeId → IRI} {r : Rule S.Class S.Property}
     (ha : Agree g g' iri iri' r.reads) : g.Satisfies iri r ↔ g'.Satisfies iri' r := by
@@ -230,7 +300,7 @@ theorem contextCheck_rules {c : Context O.Aspect} (g g' : Graph (O.schemaOf c))
       (Check.judge_eq_none g iri r e).mpr fun ht' => hs r hr e ht'
     have hm : Finding.rule c r e detail ∈ (contextCheck c g g' iri iri' names).2 := by
       simp only [contextCheck, List.mem_flatMap, List.mem_filterMap, List.mem_filter]
-      exact ⟨e, Check.Index.mem_subjects g' r.target e ht, r, ⟨hr, hsel⟩, by simp [hj, hold]⟩
+      exact ⟨r, ⟨hr, hsel⟩, e, Check.Index.mem_candidates g' r.target e ht, by simp [hj, hold]⟩
     rw [hf] at hm
     cases hm
   · have ha := Graph.agree_of_not_touches g g' iri iri' names hnames r.reads
@@ -264,7 +334,7 @@ theorem Graphs.Binds_frame {gs gs' : Graphs O} {iri iri' : NodeId → IRI} {b : 
   have htypes : ∀ c, gs.base.hasType e c = gs'.base.hasType e c :=
     fun c => hbase.types c (O.base.classes_complete c) e
   have hwhen := Graph.When_frame (iri := iri) (iri' := iri') b.when (fun p hp => hbase.cells p hp)
-    (fun c _ => hbase.types c (O.base.classes_complete c)) (fun hr => hbase.iris hr) e
+    (fun c _ => hbase.types c (O.base.classes_complete c)) (fun hr => hbase.iris hr) true e
   have hl := hleft.types b.leftClass (List.mem_singleton_self _) e
   have hr := hright.types b.rightClass (List.mem_singleton_self _) e
   simp only [Graphs.Binds, Graphs.Active, htypes, hwhen, hl, hr]

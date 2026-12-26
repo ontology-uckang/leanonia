@@ -284,6 +284,20 @@ def acquisition : IRI := ⟨"http://example.org/library/graph/acquisition"⟩
   ["LeanoniaTest/data/csvw/lonely.csv: no CSVW metadata describes this file (looked for " ++
     "LeanoniaTest/data/csvw/lonely.csv-metadata.json and LeanoniaTest/data/csvw/csv-metadata.json)"]
 
+def expectQuads (path : String) (expected : List String) : IO Unit := do
+  let got ← match (← Import.read [{ path }]).result with
+    | .ok input => pure (input.quads.toList.map Rdf.Quad.nquads)
+    | .error errors => pure (errors.map (·.show))
+  unless got == expected do
+    throw <| .userError s!"{path} gave {got}, expected {expected}"
+
+def starts (lexical : String) : String :=
+  s!"<http://example.org/meeting> <http://example.org/starts> \"{lexical}\"^^" ++
+    "<http://www.w3.org/2001/XMLSchema#dateTime> ."
+
+#eval expectQuads "LeanoniaTest/data/datetimes.ttl"
+  [starts "2024-01-01T00:00:00Z", starts "2024-01-01T09:00:00"]
+
 def quadIn (graph : Option Rdf.Node) : Rdf.Quad :=
   { subject := .iri ⟨"http://x/s"⟩, predicate := ⟨"http://x/p"⟩
     object := .node (.iri ⟨"http://x/o"⟩), graph }

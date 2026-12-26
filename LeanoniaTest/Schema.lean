@@ -153,4 +153,147 @@ end Cyclic
 #guard Cyclic.schema.isSubclass .c .b
 #guard !Cyclic.schema.isSubclass .a .d
 
+namespace Compose
+
+inductive CoreClass where
+  | sample
+  deriving DecidableEq, Repr
+
+inductive CoreProperty where
+  | mass | label
+  deriving DecidableEq, Repr
+
+abbrev core : Schema where
+  name := "compose"
+  shapeNamespace := "http://example.org/test/compose/shapes#"
+  Class := CoreClass
+  Property := CoreProperty
+  classes := [.sample]
+  properties := [.mass, .label]
+  classIri
+    | .sample => ex "Sample"
+  propertyIri
+    | .mass => ex "mass"
+    | .label => ex "label"
+  range
+    | .mass => .quantity [ex "KiloGM"]
+    | .label => .string
+  rules := [{ name := "labelled", target := .classes [.sample], path := .prop .label,
+              test := .minCount 1 }]
+
+inductive TabletClass where
+  | tablet
+  deriving DecidableEq, Repr
+
+inductive TabletProperty where
+  | coating
+  deriving DecidableEq, Repr
+
+abbrev tablets : Extension core where
+  Class := TabletClass
+  Property := TabletProperty
+  classes := [.tablet]
+  properties := [.coating]
+  classIri
+    | .tablet => ex "Tablet"
+  propertyIri
+    | .coating => ex "coating"
+  parents
+    | .tablet => [.inl .sample]
+  range
+    | .coating => .string
+  slots
+    | .inr .tablet => [.coating]
+    | _ => []
+  rules := [{ name := "tabletMass", target := .classes [.inr .tablet],
+              path := .prop (.inl .mass), test := .minCount 1 }]
+
+inductive LiquidClass where
+  | liquid
+  deriving DecidableEq, Repr
+
+inductive LiquidProperty where
+  | volume
+  deriving DecidableEq, Repr
+
+abbrev liquids : Extension core where
+  Class := LiquidClass
+  Property := LiquidProperty
+  classes := [.liquid]
+  properties := [.volume]
+  classIri
+    | .liquid => ex "Liquid"
+  propertyIri
+    | .volume => ex "volume"
+  parents
+    | .liquid => [.inl .sample]
+  range
+    | .volume => .decimal
+  rules := [{ name := "shortLabel", target := .classes [.inr .liquid],
+              path := .prop (.inl .label), test := .each (.maxLength 8) }]
+
+abbrev composed : Schema := core.extend (tablets.also liquids)
+
+abbrev ontology : Ontology := .single "compose" composed
+
+def records : Records ontology where
+  base := [
+    node (ex "s1") [.inl .sample] [has (.inl .label) "plain"],
+    node (ex "t1") [.inr (.inl .tablet)] [has (.inr (.inl .coating)) "film"],
+    node (ex "t2") [.inr (.inl .tablet)]
+      [has (.inl .label) "tab", has (.inl .mass) ⟨5, ex "KiloGM"⟩],
+    node (ex "l1") [.inr (.inr .liquid)]
+      [has (.inl .label) "a long label", has (.inr (.inr .volume)) 2.5] ]
+
+def found : List (String × IRI) :=
+  let d := records.build
+  (Report.of d (check d)).violations.map fun row => (row.rule, row.entity)
+
+#guard composed.problems == []
+#guard ontology.problems == []
+#guard composed.name == "compose"
+#guard composed.shapeNamespace == core.shapeNamespace
+#guard composed.isSubclass (.inr (.inl .tablet)) (.inl .sample)
+#guard !composed.isSubclass (.inr (.inl .tablet)) (.inr (.inr .liquid))
+#guard composed.rules.map (·.name) == ["labelled", "tabletMass", "shortLabel"]
+#guard (composed.allRules.map (·.name)).contains "slot(coating)"
+#guard found.isPerm
+  [("labelled", ex "t1"), ("tabletMass", ex "t1"), ("slot(coating)", ex "t2"),
+   ("shortLabel", ex "l1")]
+
+namespace Clash
+
+inductive Class where
+  | sample
+  deriving DecidableEq, Repr
+
+inductive Property where
+  | label
+  deriving DecidableEq, Repr
+
+abbrev module : Extension core where
+  Class := Class
+  Property := Property
+  classes := [.sample]
+  properties := [.label]
+  classIri
+    | .sample => ⟨"http://example.org/other#Sample"⟩
+  propertyIri
+    | .label => ⟨"http://example.org/other#label"⟩
+  range
+    | .label => .string
+  rules := [{ name := "labelled", target := .classes [.inr .sample],
+              path := .prop (.inr .label), test := .minCount 1 }]
+
+end Clash
+
+#guard (core.extend Clash.module).problems == [
+  "duplicate class name Sample",
+  "duplicate property name label",
+  "duplicate rule name consistent(label)",
+  "duplicate rule name range(label)",
+  "duplicate rule name labelled"]
+
+end Compose
+
 end LeanoniaTest.Schema

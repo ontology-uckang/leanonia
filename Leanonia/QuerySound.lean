@@ -1,5 +1,5 @@
 import Leanonia.Query
-import Leanonia.CheckSound
+import Leanonia.ClassifySound
 
 namespace Leanonia
 
@@ -46,8 +46,8 @@ theorem Graph.Sat.mono {S : Schema} {g : Graph S} {find : IRI → Option NodeId}
     (ha : g.Sat find σ a) : g.Sat find τ a := by
   cases a with
   | path s p o =>
-    obtain ⟨v, w, hs, ho, hr⟩ := ha
-    exact ⟨v, w, Query.Term.value?_mono h hs, Query.Term.value?_mono h ho, hr⟩
+    obtain ⟨v, w, hs, ho, hv, hr⟩ := ha
+    exact ⟨v, w, Query.Term.value?_mono h hs, Query.Term.value?_mono h ho, hv, hr⟩
   | isA t c =>
     obtain ⟨n, ht, hc⟩ := ha
     exact ⟨n, Query.Term.value?_mono h ht, hc⟩
@@ -114,9 +114,6 @@ theorem Graph.Reach.plus_snoc {S : Schema} {g : Graph S} {a : Path S.Property}
   generalize hp : Path.plus a = q at h1
   generalize hc : (Slot.filled u : Cell) = c1 at h1
   induction h1 with
-  | prop _ => cases hp
-  | inv _ => cases hp
-  | seq _ _ => cases hp
   | plusOne h =>
     cases hp
     subst hc
@@ -124,6 +121,7 @@ theorem Graph.Reach.plus_snoc {S : Schema} {g : Graph S} {a : Path S.Property}
   | plusMore h h' _ ih =>
     cases hp
     exact .plusMore h (ih rfl hc)
+  | _ => cases hp
 
 theorem Graph.Reach.reverse {S : Schema} {g : Graph S} {p : Path S.Property}
     {v w : Value NodeId} (h : g.Reach p v (.filled w)) : g.Reach p.reverse w (.filled v) := by
@@ -136,15 +134,26 @@ theorem Graph.Reach.reverse {S : Schema} {g : Graph S} {p : Path S.Property}
     cases hc
     exact .prop hc'
   | seq _ _ ih1 ih2 => exact .seq (ih2 hc) (ih1 rfl)
+  | seqEnd _ hn _ =>
+    subst hc
+    cases hn
+  | altLeft _ ih => exact .altLeft (ih hc)
+  | altRight _ ih => exact .altRight (ih hc)
   | plusOne _ ih => exact .plusOne (ih hc)
   | plusMore _ _ ih1 ih2 => exact Graph.Reach.plus_snoc (ih2 hc) (ih1 rfl)
+  | starZero =>
+    cases hc
+    exact .starZero
+  | starMore _ ih => exact .starMore (ih hc)
 
 theorem Path.reverse_reverse {P : Type} (p : Path P) : p.reverse.reverse = p := by
   induction p with
   | prop _ => rfl
   | inv _ => rfl
   | seq a b iha ihb => simp [Path.reverse, iha, ihb]
+  | alternative a b iha ihb => simp [Path.reverse, iha, ihb]
   | plus a ih => simp [Path.reverse, ih]
+  | zeroOrMore a ih => simp [Path.reverse, ih]
 
 theorem Graph.reach_reverse_iff {S : Schema} {g : Graph S} {p : Path S.Property}
     {v w : Value NodeId} : g.Reach p.reverse w (.filled v) ↔ g.Reach p v (.filled w) := by
@@ -154,18 +163,162 @@ theorem Graph.reach_reverse_iff {S : Schema} {g : Graph S} {p : Path S.Property}
     rwa [Path.reverse_reverse] at this
   · exact Graph.Reach.reverse
 
-theorem Query.mem_starts {S : Schema} {g : Graph S} {p : Path S.Property} {v : Value NodeId}
-    {c : Cell} (h : g.Reach p v c) : v ∈ Query.starts (Check.Index.build g) := by
-  rw [Query.starts, Util.mem_dedup]
+theorem Graph.Reach.occurs {S : Schema} {g : Graph S} {p : Path S.Property} {v : Value NodeId}
+    {c : Cell} (h : g.Reach p v c) : c = .filled v ∨ g.Occurs v := by
   induction h with
-  | prop hc =>
-    exact List.mem_append_left _ (List.mem_map_of_mem (Check.Index.mem_subjects_of_cell hc))
-  | inv hc =>
-    exact List.mem_append_right _
-      (Std.HashMap.mem_keys.mpr (Check.Index.mem_holders_of_cell hc))
-  | seq _ _ ih _ => exact ih
-  | plusOne _ ih => exact ih
-  | plusMore _ _ ih _ => exact ih
+  | prop hc => exact Or.inr (Or.inl ⟨_, rfl, Or.inr ⟨_, _, hc⟩⟩)
+  | inv hc => exact Or.inr (Or.inr ⟨_, _, hc⟩)
+  | seq _ _ ih1 ih2 | plusMore _ _ ih1 ih2 =>
+    rcases ih1 with h | h
+    · injection h with h
+      subst h
+      exact ih2
+    · exact Or.inr h
+  | seqEnd _ _ _ ih | altLeft _ ih | altRight _ ih | plusOne _ ih | starMore _ ih => exact ih
+  | starZero => exact Or.inl rfl
+
+theorem Graph.Reach.occurs_of_not_nullable {S : Schema} {g : Graph S} {p : Path S.Property}
+    {v : Value NodeId} {c : Cell} (h : g.Reach p v c) (hp : p.nullable = false) : g.Occurs v := by
+  induction h with
+  | prop hc => exact Or.inl ⟨_, rfl, Or.inr ⟨_, _, hc⟩⟩
+  | inv hc => exact Or.inr ⟨_, _, hc⟩
+  | seq h1 _ ih1 ih2 =>
+    simp only [Path.nullable, Bool.and_eq_false_iff] at hp
+    rcases hp with hp | hp
+    · exact ih1 hp
+    · rcases h1.occurs with h | h
+      · injection h with h
+        subst h
+        exact ih2 hp
+      · exact h
+  | seqEnd h1 hn _ _ =>
+    rcases h1.occurs with h | h
+    · subst h
+      cases hn
+    · exact h
+  | altLeft _ ih =>
+    simp only [Path.nullable, Bool.or_eq_false_iff] at hp
+    exact ih hp.1
+  | altRight _ ih =>
+    simp only [Path.nullable, Bool.or_eq_false_iff] at hp
+    exact ih hp.2
+  | plusOne _ ih => exact ih hp
+  | plusMore _ _ ih1 _ => exact ih1 hp
+  | starZero | starMore _ _ => simp [Path.nullable] at hp
+
+theorem Graph.sat_path_iff {S : Schema} {g : Graph S} {find : IRI → Option NodeId}
+    {σ : Query.Assignment} {s o : Query.Term} {p : Path S.Property} (hp : p.nullable = false) :
+    g.Sat find σ (.path s p o) ↔
+      ∃ v w, s.value? find σ = some v ∧ o.value? find σ = some w ∧ g.Reach p v (.filled w) := by
+  constructor
+  · rintro ⟨v, w, hs, ho, -, hr⟩
+    exact ⟨v, w, hs, ho, hr⟩
+  · rintro ⟨v, w, hs, ho, hr⟩
+    exact ⟨v, w, hs, ho, hr.occurs_of_not_nullable hp, hr⟩
+
+theorem Util.mem_group_iff {α κ : Type} [BEq κ] [Hashable κ] [LawfulBEq κ] (rows : List α)
+    (keys : α → List κ) (k : κ) :
+    k ∈ Util.group rows keys ↔ ∃ a, a ∈ (Util.group rows keys).getD k [] := by
+  constructor
+  · have hfile : ∀ (b : α) (ks : List κ) (m : Std.HashMap κ (List α)),
+        k ∈ ks.foldl (fun m k => m.insert k (b :: m.getD k [])) m → k ∈ m ∨ k ∈ ks := by
+      intro b ks
+      induction ks with
+      | nil => exact fun _ h => Or.inl h
+      | cons k' ks ih =>
+        intro m h
+        rw [List.foldl_cons] at h
+        rcases ih _ h with h | h
+        · rcases Std.HashMap.mem_insert.mp h with h | h
+          · exact Or.inr (List.mem_cons.mpr (Or.inl (beq_iff_eq.mp h).symm))
+          · exact Or.inl h
+        · exact Or.inr (List.mem_cons_of_mem _ h)
+    have hrows : ∀ (m : Std.HashMap κ (List α)),
+        k ∈ rows.foldl (fun m a => (keys a).foldl
+          (fun m k => m.insert k (a :: m.getD k [])) m) m → k ∈ m ∨ ∃ a ∈ rows, k ∈ keys a := by
+      induction rows with
+      | nil => exact fun _ h => Or.inl h
+      | cons b rest ih =>
+        intro m h
+        rw [List.foldl_cons] at h
+        rcases ih _ h with h | ⟨a, ha, hk⟩
+        · rcases hfile b (keys b) m h with h | h
+          · exact Or.inl h
+          · exact Or.inr ⟨b, List.mem_cons_self, h⟩
+        · exact Or.inr ⟨a, List.mem_cons_of_mem _ ha, hk⟩
+    intro h
+    rcases hrows {} h with h | ⟨a, ha, hk⟩
+    · simp at h
+    · exact ⟨a, (Util.mem_group rows keys k a).mpr ⟨ha, hk⟩⟩
+  · rintro ⟨a, ha⟩
+    apply Classical.byContradiction
+    intro hk
+    rw [Std.HashMap.getD_eq_fallback hk] at ha
+    cases ha
+
+theorem Check.Index.mem_holders_iff {S : Schema} (g : Graph S) (v : Value NodeId) :
+    v ∈ (Check.Index.build g).holders ↔ ∃ x p, Slot.filled v ∈ g.cells x p := by
+  rw [show (Check.Index.build g).holders = Util.group _ _ from rfl, Util.mem_group_iff,
+    ← show (Check.Index.build g).holders = Util.group _ _ from rfl]
+  constructor
+  · rintro ⟨⟨x, p, c⟩, h⟩
+    obtain ⟨rfl, hc⟩ := (Check.Index.mem_holders_getD g v x p c).mp h
+    exact ⟨x, p, hc⟩
+  · rintro ⟨x, p, hc⟩
+    exact ⟨_, (Check.Index.mem_holders_getD g v x p _).mpr ⟨rfl, hc⟩⟩
+
+theorem Check.Index.mem_cells_iff {S : Schema} (g : Graph S) (n : NodeId) :
+    n ∈ (Check.Index.build g).cells ↔ ∃ p c, c ∈ g.cells n p := by
+  rw [show (Check.Index.build g).cells = Util.group _ _ from rfl, Util.mem_group_iff,
+    ← show (Check.Index.build g).cells = Util.group _ _ from rfl]
+  constructor
+  · rintro ⟨⟨x, p, c⟩, h⟩
+    obtain ⟨rfl, hc⟩ := (Check.Index.mem_cells_getD g n x p c).mp h
+    exact ⟨p, c, hc⟩
+  · rintro ⟨p, c, hc⟩
+    exact ⟨_, (Check.Index.mem_cells_getD g n n p c).mpr ⟨rfl, hc⟩⟩
+
+theorem Check.Index.mem_classes_iff {S : Schema} (g : Graph S) (n : NodeId) :
+    n ∈ (Check.Index.build g).classes ↔ ∃ k, (n, k) ∈ g.types := by
+  rw [show (Check.Index.build g).classes = Util.group _ _ from rfl, Util.mem_group_iff]
+  simp only [Util.mem_group, List.mem_flatMap, List.mem_map, List.mem_singleton,
+    Check.Index.closure_eq_supers]
+  constructor
+  · rintro ⟨_, ⟨⟨m, c⟩, hc, k, -, rfl⟩, rfl⟩
+    exact ⟨c, hc⟩
+  · rintro ⟨k, hk⟩
+    exact ⟨(n, k), ⟨(n, k), hk, k, Schema.mem_supers_self S k, rfl⟩, rfl⟩
+
+theorem Query.occurs_build {S : Schema} (g : Graph S) (v : Value NodeId) :
+    Query.occurs (Check.Index.build g) v = true ↔ g.Occurs v := by
+  simp only [Query.occurs, Bool.or_eq_true, Std.HashMap.contains_iff_mem,
+    Check.Index.mem_holders_iff, Graph.Occurs, Graph.Entity]
+  cases v with
+  | node n =>
+    simp only [Bool.or_eq_true, Std.HashMap.contains_iff_mem, Check.Index.mem_cells_iff,
+      Check.Index.mem_classes_iff, Value.node.injEq, exists_eq_left']
+    constructor
+    · rintro (h | h | h)
+      · exact Or.inr h
+      · exact Or.inl (Or.inr h)
+      · exact Or.inl (Or.inl h)
+    · rintro ((h | h) | h)
+      · exact Or.inr (Or.inr h)
+      · exact Or.inr (Or.inl h)
+      · exact Or.inl h
+  | lit l => simp
+
+theorem Query.mem_starts {S : Schema} {g : Graph S} {v : Value NodeId} :
+    v ∈ Query.starts (Check.Index.build g) ↔ g.Occurs v := by
+  simp only [Query.starts, Util.mem_dedup, List.mem_append, List.mem_map, Std.HashMap.mem_keys,
+    Check.Index.mem_holders_iff, Graph.Occurs, ← Graph.entity_iff_subject]
+  constructor
+  · rintro (⟨n, hn, rfl⟩ | h)
+    · exact Or.inl ⟨n, rfl, hn⟩
+    · exact Or.inr h
+  · rintro (⟨n, rfl, hn⟩ | h)
+    · exact Or.inl ⟨n, hn, rfl⟩
+    · exact Or.inr h
 
 theorem Query.mem_ends {S : Schema} (g : Graph S) (p : Path S.Property) (v v' w : Value NodeId) :
     (v', w) ∈ Query.ends (Check.Index.build g) p v ↔ v' = v ∧ g.Reach p v (.filled w) := by
@@ -185,10 +338,12 @@ theorem Query.pairs_sound {S : Schema} {g : Graph S} {find : IRI → Option Node
     g.Reach p v (.filled w) := by
   unfold Query.pairs at h
   split at h
-  · obtain ⟨rfl, hr⟩ := (Query.mem_ends g p _ v w).mp h
-    exact hr
-  · simp only [List.mem_map, Prod.mk.injEq, Prod.exists] at h
-    obtain ⟨w', v', hm, h1, h2⟩ := h
+  · split at h
+    · obtain ⟨rfl, hr⟩ := (Query.mem_ends g p _ v w).mp h
+      exact hr
+    · cases h
+  · simp only [List.mem_filter, List.mem_map, Prod.mk.injEq, Prod.exists] at h
+    obtain ⟨⟨w', v', hm, h1, h2⟩, -⟩ := h
     subst h1 h2
     obtain ⟨rfl, hr⟩ := (Query.mem_ends g p.reverse _ w' v').mp hm
     exact Graph.reach_reverse_iff.mp hr
@@ -197,26 +352,44 @@ theorem Query.pairs_sound {S : Schema} {g : Graph S} {find : IRI → Option Node
     subst hv
     exact hr
 
+theorem Query.pairs_occurs {S : Schema} {g : Graph S} {find : IRI → Option NodeId}
+    {β : Query.Solution} {s o : Query.Term} {p : Path S.Property} {v w : Value NodeId}
+    (h : (v, w) ∈ Query.pairs (Check.Index.build g) find β s p o) : g.Occurs v := by
+  unfold Query.pairs at h
+  split at h
+  · split at h
+    · rename_i hv
+      obtain ⟨rfl, -⟩ := (Query.mem_ends g p _ v w).mp h
+      exact (Query.occurs_build g _).mp hv
+    · cases h
+  · exact (Query.occurs_build g v).mp (List.mem_filter.mp h).2
+  · obtain ⟨u, hu, hm⟩ := List.mem_flatMap.mp h
+    obtain ⟨rfl, -⟩ := (Query.mem_ends g p u v w).mp hm
+    exact Query.mem_starts.mp hu
+
 theorem Query.pairs_complete {S : Schema} {g : Graph S} {find : IRI → Option NodeId}
     {β : Query.Solution} {σ : Query.Assignment} {s o : Query.Term} {p : Path S.Property}
     {v w : Value NodeId} (hβ : Query.Extends β.assignment σ) (hs : s.value? find σ = some v)
-    (ho : o.value? find σ = some w) (hr : g.Reach p v (.filled w)) :
+    (ho : o.value? find σ = some w) (hv : g.Occurs v) (hr : g.Reach p v (.filled w)) :
     (v, w) ∈ Query.pairs (Check.Index.build g) find β s p o := by
+  have hk := (Query.occurs_build g v).mpr hv
   unfold Query.pairs
   split
   · rename_i v' hv'
     have := Query.Term.value?_mono hβ hv'
     rw [hs] at this
     cases this
+    rw [ite_eq_left hk]
     exact (Query.mem_ends g p v v w).mpr ⟨rfl, hr⟩
   · rename_i w' _ hw'
     have := Query.Term.value?_mono hβ hw'
     rw [ho] at this
     cases this
-    exact List.mem_map.mpr
+    refine List.mem_filter.mpr ⟨List.mem_map.mpr
       ⟨(w, v), (Query.mem_ends g p.reverse w w v).mpr ⟨rfl, Graph.reach_reverse_iff.mpr hr⟩,
-        rfl⟩
-  · exact List.mem_flatMap.mpr ⟨v, Query.mem_starts hr, (Query.mem_ends g p v v w).mpr ⟨rfl, hr⟩⟩
+        rfl⟩, hk⟩
+  · exact List.mem_flatMap.mpr
+      ⟨v, Query.mem_starts.mpr hv, (Query.mem_ends g p v v w).mpr ⟨rfl, hr⟩⟩
 
 theorem Query.members_sound {S : Schema} {g : Graph S} {find : IRI → Option NodeId}
     {β : Query.Solution} {t : Query.Term} {c : S.Class} {v : Value NodeId}
@@ -253,7 +426,8 @@ theorem Query.step_sound {S : Schema} {g : Graph S} {find : IRI → Option NodeI
     obtain ⟨β1, h1, h2⟩ := Option.bind_eq_some_iff.mp hb
     obtain ⟨e1, hs⟩ := Query.Term.bind_sound h1
     obtain ⟨e2, ho⟩ := Query.Term.bind_sound h2
-    exact ⟨e1.trans e2, v, w, Query.Term.value?_mono e2 hs, ho, Query.pairs_sound hvw⟩
+    exact ⟨e1.trans e2, v, w, Query.Term.value?_mono e2 hs, ho, Query.pairs_occurs hvw,
+      Query.pairs_sound hvw⟩
   | isA t c =>
     obtain ⟨v, hv, hb⟩ := List.mem_filterMap.mp h
     obtain ⟨e, ht⟩ := Query.Term.bind_sound hb
@@ -267,10 +441,10 @@ theorem Query.step_complete {S : Schema} {g : Graph S} {find : IRI → Option No
       Query.Extends β'.assignment σ ∧ ∀ x ∈ a.vars, (β'.assignment x).isSome := by
   cases a with
   | path s p o =>
-    obtain ⟨v, w, hs, ho, hr⟩ := ha
+    obtain ⟨v, w, hs, ho, hv, hr⟩ := ha
     obtain ⟨β1, h1, e1⟩ := Query.Term.bind_complete hβ hs
     obtain ⟨β2, h2, e2⟩ := Query.Term.bind_complete e1 ho
-    refine ⟨β2, List.mem_filterMap.mpr ⟨(v, w), Query.pairs_complete hβ hs ho hr,
+    refine ⟨β2, List.mem_filterMap.mpr ⟨(v, w), Query.pairs_complete hβ hs ho hv hr,
       by simp [h1, h2]⟩, e2, ?_⟩
     have ⟨f1, hs1⟩ := Query.Term.bind_sound h1
     have ⟨f2, ho2⟩ := Query.Term.bind_sound h2

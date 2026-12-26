@@ -72,23 +72,24 @@ def Index.follow {S : Schema} (idx : Index S) : Path S.Property → Value NodeId
   | .inv p, v => (idx.holdersOf v p).map fun x => .filled (.node x)
   | .seq a b, v => Util.dedup ((idx.follow a v).flatMap fun c => match c with
       | .filled w => idx.follow b w
-      | _ => [])
+      | m => if b.nullable then [m] else [])
+  | .alternative a b, v => Util.dedup (idx.follow a v ++ idx.follow b v)
   | .plus a, v => Util.dedup (plusCells (idx.follow a) idx.fuel v)
+  | .zeroOrMore a, v => Util.dedup (.filled v :: plusCells (idx.follow a) idx.fuel v)
 
-def Index.when {S : Schema} (idx : Index S) (iri : NodeId → IRI) :
-    Condition S.Class S.Property → NodeId → Bool
-  | .always, _ => true
-  | .is c, e => idx.hasType e c
-  | .some path t, e => (idx.follow path (.node e)).any fun
-    | .filled x => t.test idx.hasType iri x
-    | _ => false
-  | .not c, e => !idx.when iri c e
-  | .and a b, e => idx.when iri a e && idx.when iri b e
-  | .or a b, e => idx.when iri a e || idx.when iri b e
+def Index.frame {S : Schema} (idx : Index S) (iri : NodeId → IRI) : Frame S.Class S.Property :=
+  { hasType := idx.hasType, iri, reach := fun path v c => c ∈ idx.follow path v }
 
 def Index.isTarget {S : Schema} (idx : Index S) : Target S.Class S.Property → NodeId → Bool
   | .classes cs, e => cs.any (idx.hasType e)
   | .subjectsOf p, e => (idx.cells.getD e []).any fun (_, q, _) => q == p
+  | .objectsOf p, e => (idx.holders.getD (.node e) []).any fun (_, q, _) => q == p
+
+def Index.candidates {S : Schema} (idx : Index S) : Target S.Class S.Property → List NodeId
+  | .objectsOf p => Util.dedup (idx.subjects ++ idx.holders.keys.filterMap fun
+    | .node e => if idx.isTarget (.objectsOf p) e then some e else none
+    | .lit _ => none)
+  | _ => idx.subjects
 
 inductive Detail where
   | noValue
@@ -97,6 +98,10 @@ inductive Detail where
   | tooMany (found : Nat)
   | failing (values : List (Value NodeId))
   | mixed (markers : List Cell) (values : List (Value NodeId))
+  | differs (onlyHere onlyThere : List (Value NodeId))
+  | shared (values : List (Value NodeId))
+  | unordered (pairs : List (Value NodeId × Value NodeId))
+  | negated
   deriving Repr
 
 def atLeast (n : Nat) (counted cells : List Cell) : Option Detail :=
@@ -108,29 +113,140 @@ def atLeast (n : Nat) (counted cells : List Cell) : Option Detail :=
 def atMost (n : Nat) (counted : List Cell) : Option Detail :=
   if counted.length ≤ n then none else some (.tooMany counted.length)
 
-def Test.judge {C : Type} (vt : ValueTest C → Value NodeId → Bool) (t : Test C)
-    (cells : List Cell) : Option Detail :=
-  match t with
-  | .stated => if cells.isEmpty then some .noValue else none
-  | .minCount n => atLeast n (cells.filter Slot.promisesValue) cells
-  | .maxCount n => atMost n (cells.filter Slot.hasValue)
-  | .each t =>
+def ordered (strict : Bool) (cells other : List Cell) : Option Detail :=
+  match (cells.filterMap Slot.filled?).flatMap fun x =>
+      ((other.filterMap Slot.filled?).filter (!before strict x ·)).map (x, ·) with
+  | [] => none
+  | pairs => some (.unordered pairs)
+
+def noVoid (sure : Bool) (cells other : List Cell) : Bool :=
+  !sure || (cells ++ other).all fun c => c.void?.isNone
+
+def eachPair (ok : Value NodeId → Value NodeId → Bool) (cells other : List Cell) : Bool :=
+  cells.all fun c => other.all fun o => match c, o with
+    | .filled x, .filled y => ok x y
+    | _, _ => true
+
+mutual
+
+def ValueTest.passes {S : Schema} (idx : Index S) (iri : NodeId → IRI) (sure : Bool) :
+    ValueTest S.Class S.Property → Value NodeId → Bool
+  | .not t, x => !ValueTest.passes idx iri (!sure) t x
+  | .and a b, x => ValueTest.passes idx iri sure a x && ValueTest.passes idx iri sure b x
+  | .or a b, x => ValueTest.passes idx iri sure a x || ValueTest.passes idx iri sure b x
+  | .property path t, x => Test.passes idx iri sure t x (idx.follow path x)
+  | t, x => t.atom idx.hasType iri x
+
+def Test.passes {S : Schema} (idx : Index S) (iri : NodeId → IRI) (sure : Bool) :
+    Test S.Class S.Property → Value NodeId → List Cell → Bool
+  | .stated, _, cells => !cells.isEmpty
+  | .minCount n, _, cells =>
+    decide (n ≤ (cells.filter fun c =>
+      if sure then Slot.hasValue c else Slot.promisesValue c).length)
+  | .maxCount n, _, cells =>
+    decide ((cells.filter fun c =>
+      if sure then Slot.promisesValue c else Slot.hasValue c).length ≤ n)
+  | .each t, _, cells => cells.all fun c => match c with
+    | .filled x => ValueTest.passes idx iri sure t x
+    | .void _ => !sure
+    | _ => true
+  | .minCountOf n t, _, cells =>
+    decide (n ≤ (cells.filter fun c => match c with
+      | .filled x => ValueTest.passes idx iri sure t x
+      | .unknown _ => true
+      | .absent => false
+      | .void _ => !sure).length)
+  | .maxCountOf n t, _, cells =>
+    decide ((cells.filter fun c => match c with
+      | .filled x => ValueTest.passes idx iri (!sure) t x
+      | .void _ => sure
+      | _ => false).length ≤ n)
+  | .consistent, _, cells =>
+    !((cells.any fun c => c.filled?.isSome || (sure && c.void?.isSome)) && cells.any Slot.isMarker)
+  | .equals p, e, cells =>
+    let other := idx.follow (.prop p) e
+    (cells.all fun c => match c with
+      | .filled x => other.contains (.filled x)
+      | _ => true) &&
+    (other.all fun c => match c with
+      | .filled x => cells.contains (.filled x)
+      | _ => true) && noVoid sure cells other
+  | .disjoint p, e, cells =>
+    let other := idx.follow (.prop p) e
+    (cells.all fun c => match c with
+      | .filled x => !other.contains (.filled x)
+      | _ => true) && noVoid sure cells other
+  | .lessThan p, e, cells =>
+    let other := idx.follow (.prop p) e
+    eachPair (before true) cells other && noVoid sure cells other
+  | .lessThanOrEquals p, e, cells =>
+    let other := idx.follow (.prop p) e
+    eachPair (before false) cells other && noVoid sure cells other
+  | .not t, e, cells => !Test.passes idx iri (!sure) t e cells
+
+end
+
+def Index.when {S : Schema} (idx : Index S) (iri : NodeId → IRI) (sure : Bool) :
+    Condition S.Class S.Property → NodeId → Bool
+  | .always, _ => true
+  | .is c, e => idx.hasType e c
+  | .some path t, e => (idx.follow path (.node e)).any fun
+    | .filled x => ValueTest.passes idx iri sure t x
+    | _ => false
+  | .not c, e => !idx.when iri (!sure) c e
+  | .and a b, e => idx.when iri sure a e && idx.when iri sure b e
+  | .or a b, e => idx.when iri sure a e || idx.when iri sure b e
+
+inductive Verdict where
+  | satisfied
+  | violated
+  | pending
+  deriving DecidableEq, Repr
+
+def Test.verdict {S : Schema} (idx : Index S) (iri : NodeId → IRI) (t : Test S.Class S.Property)
+    (e : Value NodeId) (cells : List Cell) : Verdict :=
+  if !Test.passes idx iri false t e cells then .violated
+  else if Test.passes idx iri true t e cells then .satisfied
+  else .pending
+
+def Test.judge {S : Schema} (idx : Index S) (iri : NodeId → IRI) :
+    Test S.Class S.Property → Value NodeId → List Cell → Option Detail
+  | .stated, _, cells => if cells.isEmpty then some .noValue else none
+  | .minCount n, _, cells => atLeast n (cells.filter Slot.promisesValue) cells
+  | .maxCount n, _, cells => atMost n (cells.filter Slot.hasValue)
+  | .each t, _, cells =>
     match cells.filterMap fun c => match c with
-        | .filled x => if vt t x then none else some x
+        | .filled x => if ValueTest.passes idx iri false t x then none else some x
         | _ => none with
     | [] => none
     | bad => some (.failing bad)
-  | .minCountOf n t => atLeast n (cells.filter (Slot.mayMatch (vt t))) cells
-  | .maxCountOf n t => atMost n (cells.filter (Slot.passes (vt t)))
-  | .consistent =>
+  | .minCountOf n t, _, cells =>
+    atLeast n (cells.filter (Slot.mayMatch (ValueTest.passes idx iri false t))) cells
+  | .maxCountOf n t, _, cells =>
+    atMost n (cells.filter (Slot.passes (ValueTest.passes idx iri true t)))
+  | .consistent, _, cells =>
     let markers := cells.filter Slot.isMarker
     let values := cells.filterMap Slot.filled?
     if markers.isEmpty || values.isEmpty then none else some (.mixed markers values)
+  | .equals p, e, cells =>
+    let here := cells.filterMap Slot.filled?
+    let there := (idx.follow (.prop p) e).filterMap Slot.filled?
+    match here.filter (!there.contains ·), there.filter (!here.contains ·) with
+    | [], [] => none
+    | onlyHere, onlyThere => some (.differs onlyHere onlyThere)
+  | .disjoint p, e, cells =>
+    let there := (idx.follow (.prop p) e).filterMap Slot.filled?
+    match (cells.filterMap Slot.filled?).filter there.contains with
+    | [] => none
+    | values => some (.shared values)
+  | .lessThan p, e, cells => ordered true cells (idx.follow (.prop p) e)
+  | .lessThanOrEquals p, e, cells => ordered false cells (idx.follow (.prop p) e)
+  | .not t, e, cells => if Test.passes idx iri true t e cells then some .negated else none
 
 def judge {S : Schema} (idx : Index S) (iri : NodeId → IRI) (r : Rule S.Class S.Property)
     (e : NodeId) : Option Detail :=
-  if idx.isTarget r.target e && idx.when iri r.when e then
-    Test.judge (fun t x => t.test idx.hasType iri x) r.test (idx.follow r.path (.node e))
+  if idx.isTarget r.target e && idx.when iri true r.when e then
+    Test.judge idx iri r.test (.node e) (idx.follow r.path (.node e))
   else none
 
 end Check
@@ -144,7 +260,7 @@ def Check.bindingFailures {O : Ontology} (base : Check.Index O.base) (gs : Graph
   let right := (gs.aspects b.right).members b.rightClass
   (Util.dedup (gs.base.types.map (·.1))).filterMap fun e =>
     let inLeft := left.contains e
-    if inLeft != right.contains e && base.when iri b.when e then some (e, inLeft) else none
+    if inLeft != right.contains e && base.when iri true b.when e then some (e, inLeft) else none
 
 inductive Finding (O : Ontology) where
   | rule (context : Context O.Aspect)
@@ -169,15 +285,10 @@ structure Check.Result (O : Ontology) where
 
 def Check.context {O : Ontology} (iri : NodeId → IRI) (c : Context O.Aspect)
     (idx : Check.Index (O.schemaOf c)) : List (Finding O) × List (Pending O) :=
-  let rules := (O.schemaOf c).allRules
-  (idx.subjects.flatMap fun e => rules.filterMap fun r =>
+  ((O.schemaOf c).allRules.flatMap fun r => (idx.candidates r.target).filterMap fun e =>
       (Check.judge idx iri r e).map (Finding.rule c r e),
     idx.subjects.flatMap fun e => (idx.voids e).map fun (p, v) =>
       { context := c, entity := e, slot := p, void := v })
-
-def Slot.void? {Ref α : Type} : Slot Ref α → Option Ref
-  | .void v => some v
-  | _ => none
 
 def voidFinding {O : Ontology} (c : Context O.Aspect) (idx : Check.Index (O.schemaOf c))
     (slot : NodeId × (O.schemaOf c).Property) : Finding O :=

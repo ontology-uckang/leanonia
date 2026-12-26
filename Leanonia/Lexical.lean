@@ -60,12 +60,60 @@ def parseBoolean : String → Option Bool
   | "false" | "0" => some false
   | _ => none
 
+end Leanonia.Lexical
+
+namespace Leanonia.DateTime
+
+def parseOffset (s : String) : Option (Option Int) :=
+  match s.toList with
+  | [] => some none
+  | ['Z'] => some (some 0)
+  | [sign, h1, h2, ':', m1, m2] =>
+    match Lexical.natOf [h1, h2], Lexical.natOf [m1, m2] with
+    | some h, some m =>
+      if (sign == '+' || sign == '-') && (h < 14 && m < 60 || h == 14 && m == 0) then
+        some (some ((if sign == '-' then -1 else 1) * ((h * 60 + m : Nat) : Int)))
+      else none
+    | _, _ => none
+  | _ => none
+
+def parse (s : String) : Option DateTime :=
+  match s.splitOn "T" with
+  | [day, time] =>
+    let clock := String.ofList (time.toList.take 8)
+    let tail := time.toList.drop 8
+    let digits := (tail.drop 1).takeWhile Char.isDigit
+    let (fraction, zone) :=
+      if tail.head? == some '.' then (digits, tail.drop (1 + digits.length)) else ([], tail)
+    if tail.head? == some '.' && digits.isEmpty then none
+    else match (Lexical.parseDate day).filter Date.valid, clock.splitOn ":",
+        parseOffset (String.ofList zone) with
+      | some date, [h, m, sec], some offset =>
+        if day.length != 10 || date.year < 1 || h.length != 2 || m.length != 2 || sec.length != 2 then
+          none
+        else match Lexical.natOf h.toList, Lexical.natOf m.toList,
+            Lexical.natOf (sec.toList ++ fraction) with
+          | some h, some m, some mantissa =>
+            if h < 24 && m < 60 && mantissa < 60 * 10 ^ fraction.length then
+              (some (ofCivil date h m ⟨mantissa, fraction.length⟩ offset)).filter valid
+            else none
+          | _, _, _ => none
+      | _, _, _ => none
+  | _ => none
+
+end Leanonia.DateTime
+
+namespace Leanonia.Lexical
+open Rdf
+
 def datatypes : List (String × (String → Option Literal)) := [
   ("string", fun s => some (.string s)),
   ("boolean", fun s => (parseBoolean s).map .boolean),
   ("integer", fun s => (parseInteger s).map .integer),
   ("decimal", fun s => (parseDecimal s).map .decimal),
-  ("date", fun s => ((parseDate s).filter Date.valid).map .date) ]
+  ("date", fun s => ((parseDate s).filter Date.valid).map .date),
+  ("dateTime", fun s => (DateTime.parse s).map .dateTime),
+  ("dateTimeStamp", fun s => ((DateTime.parse s).filter (·.zoned)).map .dateTime) ]
 
 def literal (lexical : String) (datatype : IRI) : Literal :=
   match datatypes.find? (fun (name, _) => xsd name == datatype) with
@@ -74,14 +122,8 @@ def literal (lexical : String) (datatype : IRI) : Literal :=
 
 def withoutZone (s : String) : String :=
   if s.endsWith "Z" then (s.dropEnd 1).toString
-  else match (s.takeEnd 6).toString.toList with
-    | [sign, h1, h2, ':', m1, m2] =>
-      match natOf [h1, h2], natOf [m1, m2] with
-      | some h, some m =>
-        if (sign == '+' || sign == '-') && (h < 14 && m < 60 || h == 14 && m == 0) then
-          (s.dropEnd 6).toString
-        else s
-      | _, _ => s
+  else match DateTime.parseOffset (s.takeEnd 6).toString with
+    | some (some _) => (s.dropEnd 6).toString
     | _ => s
 
 def isDouble (s : String) : Bool :=

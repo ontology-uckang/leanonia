@@ -1,9 +1,11 @@
 import Leanonia
+import LeanoniaTest.Rdf
 
 namespace LeanoniaTest.Csvw
 open Leanonia
 
-def convert (csv metadata : String) : List String :=
+def convert (csv metadata : String) (render : Rdf.Quad → String := Rdf.Quad.nquads) :
+    List String :=
   let described := Csvw.tableFor "http://example.org/t.csv" "t.csv-metadata.json"
     "http://example.org/t.csv-metadata.json" metadata.toUTF8
   (Rdf.byPosition described.warnings).toList.map Rdf.Warning.show ++ match described.result with
@@ -12,7 +14,7 @@ def convert (csv metadata : String) : List String :=
   | .ok (some table) =>
     let r := Csvw.quads 1 "t.csv" "http://example.org/t.csv" csv.toUTF8 table
     r.warnings.toList.map Rdf.Warning.show ++ match r.result with
-      | .ok qs => qs.toList.map Rdf.Quad.nquads
+      | .ok qs => qs.toList.map render
       | .error e => [e.show]
 
 def failure (place label message : String) : List String := [s!"{place}: {label}: {message}"]
@@ -282,8 +284,9 @@ def valueTable (datatype : String) : String :=
   "tableSchema": {"aboutUrl": "http://example.org/{_row}", "columns": [
     {"name": "v", "datatype": ""# ++ datatype ++ r#"", "propertyUrl": "http://example.org/v"}]}}"#
 
-def readCells (datatype : String) (cells : List String) : List String :=
-  convert (String.join (("v" :: cells).map (· ++ "\n"))) (valueTable datatype)
+def readCells (datatype : String) (cells : List String)
+    (render : Rdf.Quad → String := Rdf.Quad.nquads) : List String :=
+  convert (String.join (("v" :: cells).map (· ++ "\n"))) (valueTable datatype) render
 
 def inRow (k : Nat) (object : String) : String := quad (ex (toString k)) (ex "v") object
 
@@ -319,7 +322,8 @@ def inRow (k : Nat) (object : String) : String := quad (ex (toString k)) (ex "v"
   notValid "t.csv:4:1" "inf" "float" "v",
   inRow 1 (typed "-.5e+2" "float"), inRow 2 (typed "INF" "float"), inRow 3 (lit "inf")]
 #guard readCells "datetime" ["2026-12-14T08:00:00", "garbage"] ==
-  [inRow 1 (typed "2026-12-14T08:00:00" "dateTime"), inRow 2 (typed "garbage" "dateTime")]
+  [notValid "t.csv:3:1" "garbage" "datetime" "v",
+   inRow 1 (typed "2026-12-14T08:00:00" "dateTime"), inRow 2 (lit "garbage")]
 
 #guard convert "id,count\na1,5\na2,five\n" r#"{"@context": "http://www.w3.org/ns/csvw",
   "url": "t.csv", "tableSchema": {"aboutUrl": "http://example.org/{id}", "columns": [
@@ -898,6 +902,25 @@ def expands (template : String) : String :=
   "tableSchema": {"aboutUrl": "http://example.org/{id}", "primaryKey": "id", "rowTitles": "text",
     "columns": [{"name": "id", "required": true, "suppressOutput": true},
       {"name": "text", "propertyUrl": "http://example.org/text"}]}}"# == [textLine "1" "a"]
+
+open LeanoniaTest.Rdf (DateTimeCase dateTimeCases reading)
+
+def cellReadings (datatype : String) (cases : List DateTimeCase) : List String :=
+  let warning := (cases.zipIdx.find? (·.1.normalized.isNone)).map fun (c, k) =>
+    notValid s!"t.csv:{k + 2}:1" c.lexical datatype "v"
+  warning.toList ++ cases.map fun c => match c.normalized with
+    | some lexical => s!"{lexical} dateTime"
+    | none => s!"string {c.lexical}"
+
+def dateTimeRows : List DateTimeCase := dateTimeCases.filter (·.datatype == "dateTime")
+def stampRows : List DateTimeCase := dateTimeCases.filter (·.datatype == "dateTimeStamp")
+
+#guard readCells "dateTime" (dateTimeRows.map (·.lexical)) (reading ·.object) ==
+  cellReadings "dateTime" dateTimeRows
+#guard readCells "datetime" (dateTimeRows.map (·.lexical)) (reading ·.object) ==
+  cellReadings "datetime" dateTimeRows
+#guard readCells "dateTimeStamp" (stampRows.map (·.lexical)) (reading ·.object) ==
+  cellReadings "dateTimeStamp" stampRows
 
 def csvw (name : String) : String := "LeanoniaTest/data/csvw/" ++ name
 

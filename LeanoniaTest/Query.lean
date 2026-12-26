@@ -95,4 +95,45 @@ def rows (q : Query ontology) : List (List String) :=
     .fact (.var "y") .name (.lit (.string "A")),
     .fact (.var "x") .size (.var "s")]) == []
 
+#guard (rows (query ["y"] [.path (.node (ex "a")) (.zeroOrMore (.prop .next)) (.var "y")])).isPerm
+  [["a"], ["b"], ["c"]]
+
+#guard (rows (query ["x"] [.path (.var "x") (.zeroOrMore (.prop .next)) (.node (ex "a"))])).isPerm
+  [["a"], ["b"], ["c"]]
+
+#guard rows (query ["y"] [.path (.node (ex "e")) (.zeroOrMore (.prop .next)) (.var "y")]) == [["e"]]
+
+#guard rows (query ["y"] [.path (.node (ex "d")) (.zeroOrMore (.prop .next)) (.var "y")]) == [["d"]]
+
+#guard rows (query ["x"] [.path (.lit (.string "A")) (.zeroOrMore (.inv .name)) (.var "x")]) ==
+  [["\"A\""], ["a"]]
+
+#guard rows (query ["x"] [.path (.var "x") (.zeroOrMore (.prop .next)) (.lit (.string "A"))]) ==
+  [["\"A\""]]
+
+#guard rows (query ["y"] [.path (.lit (.string "Zed")) (.zeroOrMore (.prop .next)) (.var "y")]) ==
+  []
+
+#guard rows (query ["x"] [.path (.var "x") (.zeroOrMore (.prop .next)) (.lit (.string "Zed"))]) ==
+  []
+
+#guard (rows (query ["x", "y"] [.path (.var "x") (.zeroOrMore (.prop .next)) (.var "y")])).isPerm
+  [["a", "a"], ["a", "b"], ["a", "c"], ["b", "a"], ["b", "b"], ["b", "c"],
+   ["c", "a"], ["c", "b"], ["c", "c"], ["d", "d"], ["e", "e"], ["f", "f"], ["g", "g"],
+   ["\"A\"", "\"A\""], ["\"B\"", "\"B\""], ["\"C\"", "\"C\""], ["\"D\"", "\"D\""],
+   ["\"E, \"\"the\"\" last\"", "\"E, \"\"the\"\" last\""], ["\"heavy\"", "\"heavy\""],
+   ["2.5 http://example.org/toy#kg", "2.5 http://example.org/toy#kg"], ["85", "85"], ["85", "85"]]
+
+#guard rows (query ["y"]
+    [.path (.node (ex "a")) (.alternative (.prop .next) (.prop .name)) (.var "y")]) ==
+  [["b"], ["\"A\""]]
+
+#guard (rows (query ["x"]
+    [.path (.var "x") (.alternative (.prop .next) (.inv .next)) (.node (ex "b"))])).isPerm
+  [["a"], ["c"]]
+
+#guard (query ["y"] [.path (.node (ex "a"))
+    (.alternative (.prop .next) (.zeroOrMore (.inv .next))) (.var "y")]).show ==
+  "<http://example.org/toy#a> (next|(^next)*) ?y"
+
 end LeanoniaTest.Query

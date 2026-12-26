@@ -1,13 +1,15 @@
 import Leanonia
+import LeanoniaTest.Rdf
 
 namespace LeanoniaTest.Turtle
 open Leanonia
 
 def lines (ls : List String) : String := "\n".intercalate ls
 
-def showParse (format : Import.RdfSyntax) (text : String) (file : Nat := 1) : String :=
+def showParse (format : Import.RdfSyntax) (text : String) (file : Nat := 1)
+    (render : Rdf.Quad → String := Rdf.Quad.nquads) : String :=
   match (Import.parse format file "inline" "http://example.org/doc" text.toUTF8).result with
-  | .ok qs => lines (qs.toList.map Rdf.Quad.nquads)
+  | .ok qs => lines (qs.toList.map render)
   | .error e => e.show
 
 def ttl (text : String) : String := showParse .turtle text
@@ -310,5 +312,20 @@ def rdfNil : String := "<http://www.w3.org/1999/02/22-rdf-syntax-ns#nil>"
 #guard Import.Format.ofPath "data/line3.TTL" == some .turtle
 #guard Import.Format.ofPath "data/line3.trig" == some .trig
 #guard Import.Format.ofPath "data/line3.TriG" == some .trig
+
+open LeanoniaTest.Rdf (dateTimeCases reading)
+
+def xsdPrefix : String := "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n"
+
+def dateTimeObjects : String :=
+  ", ".intercalate (dateTimeCases.map fun c => s!"\"{c.lexical}\"^^xsd:{c.datatype}")
+
+def readDateTimes (format : Import.RdfSyntax) (body : String) : String :=
+  showParse format (ex ++ xsdPrefix ++ body) (render := (reading ·.object))
+
+#guard readDateTimes .turtle s!"ex:s ex:p {dateTimeObjects} ." ==
+  lines (dateTimeCases.map (·.expected))
+#guard readDateTimes .trig ("ex:g { ex:s ex:p " ++ dateTimeObjects ++ " }") ==
+  lines (dateTimeCases.map (·.expected))
 
 end LeanoniaTest.Turtle

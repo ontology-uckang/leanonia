@@ -97,13 +97,42 @@ memberships: 1
   default  AnomalousEquipment  ex:press_1  definition(AnomalousEquipment)
 ```
 
-In `evals/cases/edge/07/data.ttl`, `anomaly_71` is the only entity recorded in a defined class. It is on `press_71`, so `press_71` is watched. `anomaly_72` is on `press_71` and `press_72`, so it is escalated, `press_72` is watched, and `anomaly_73` on `press_72` is escalated. `press_74` and `anomaly_74` would only support each other, so they are in neither class:
+In this file, `cycle.ttl`, `anomaly_71` is the only entity recorded in a defined class:
+
+```turtle
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+
+ex:press_71 a plant:Equipment ; plant:label "Press 71" .
+ex:press_72 a plant:Equipment ; plant:label "Press 72" .
+ex:press_74 a plant:Equipment ; plant:label "Press 74" .
+
+ex:anomaly_71 a plant:EscalatedAnomaly ; plant:onEquipment ex:press_71 ;
+    plant:temperature [ qudt:numericValue 93.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 2.4 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+ex:anomaly_72 a plant:Anomaly ; plant:onEquipment ex:press_71 , ex:press_72 ;
+    plant:temperature [ qudt:numericValue 61.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 0.9 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+ex:anomaly_73 a plant:Anomaly ; plant:onEquipment ex:press_72 ;
+    plant:temperature [ qudt:numericValue 58.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 0.7 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+ex:anomaly_74 a plant:Anomaly ; plant:onEquipment ex:press_74 ;
+    plant:temperature [ qudt:numericValue 66.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 1.4 ; qudt:unit unit:MilliM-PER-SEC ] .
+```
+
+`anomaly_71` is on `press_71`, so `press_71` is watched. `anomaly_72` is on `press_71` and `press_72`, so it is escalated, `press_72` is watched, and `anomaly_73` on `press_72` is escalated. `press_74` and `anomaly_74` would only support each other, so they are in neither class:
 
 ```text
-$ lake exe plant classify evals/cases/edge/07/data.ttl
-read: 77 quads, 1 context (default)
-classified: 10 entities in 4 contexts (default, maintenance, quality, safety)
-memberships: 9
+$ lake exe plant classify cycle.ttl
+read: 39 quads, 1 context (default)
+classified: 7 entities in 4 contexts (default, maintenance, quality, safety)
+memberships: 8
   context  class               entity         basis
   default  AnomalousEquipment  ex:press_71    definition(AnomalousEquipment)
   default  AnomalousEquipment  ex:press_72    definition(AnomalousEquipment)
@@ -113,7 +142,6 @@ memberships: 9
   default  EscalatedAnomaly    ex:anomaly_71  recorded
   default  EscalatedAnomaly    ex:anomaly_72  definition(EscalatedAnomaly)
   default  EscalatedAnomaly    ex:anomaly_73  definition(EscalatedAnomaly)
-  default  EscalatedAnomaly    ex:anomaly_76  definition(EscalatedAnomaly)
 ```
 
 With `--json`, the command prints the keys `read` (with files only), `contexts`, `entities`, and `memberships`. Each membership has `context`, `entity` and `class` as full IRIs, `recorded`, and `definitions`, the labels of every matching definition. A recorded membership also lists its matching definitions here.

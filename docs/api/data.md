@@ -45,6 +45,8 @@ Write entries with these helpers. Each helper builds one constructor.
 | `void p v` | `Stmt.slot p (.void v)` |
 | `accepts v classes` | `Entry.accepts v classes` |
 
+The value of `has` has the Lean type of the range. For a `langString` property it is a pair such as `("Presse", "de")`, for a `datatypes` property a `Typed` value such as `{ datatype := .integer, value := (5 : Int) }`, and for a `dateTime` property a `DateTime` (see [Date-times](#date-times)).
+
 An entity can have entries in several contexts, with different classes in each. Several `has` statements for one property give the property several values. A value of the wrong type fails the build. For `has .dueDate "May"`, Lean prints a message that begins ``Application type mismatch: The argument "May" has type String but is expected to have type (ontology.base.range Property.dueDate).El IRI``.
 
 These records add one loan whose due date is unknown. The event `ev_loan_9` begins the loan, and its status commits it.
@@ -60,6 +62,56 @@ def moreLoans : Records ontology where
 ```
 
 `Library.records` in `examples/library/Library.lean` uses `has`, `unknown`, `void`, and `accepts`, and `Plant.records` in `examples/plant/Plant.lean` uses `absent`.
+
+## Date-times
+
+A `Literal.dateTime t` holds a `DateTime` (see [schema.md](schema.md#value-ranges)). In Lean data, write `DateTime.utc year month day hour minute second` for a value with a time zone and `DateTime.unzoned` for a value without one. The second is a `Decimal` and defaults to `0`, as in `has .started (DateTime.utc 2026 3 1 8 0)`.
+
+Both functions take a last argument `_valid`, a proof of `DateTime.fieldsValid year month day hour minute second = true`, which defaults to `by decide`. `DateTime.fieldsValid` accepts the fields that the importers read: a year from 1 to 9999, a day of the calendar, an hour below 24, a minute below 60, and a second from 0 to below 60. A `DateTime` stores only its instant, so a field out of range would silently give another instant, such as 2024-03-01 for February 30. A constant out of range fails the build instead. For `DateTime.utc 2024 2 30 0 0`, Lean prints these errors, shown here without the file name and the position:
+
+```text
+error: could not synthesize default value for parameter '_valid' using tactics
+error: Tactic `decide` proved that the proposition
+  DateTime.fieldsValid 2024 2 30 0 0 0 = true
+is false
+```
+
+A program that builds a date-time from fields that are not constants must prove `DateTime.fieldsValid` itself, or read the literal with `DateTime.parse`.
+
+The importers read the literals of `xsd:dateTime` and `xsd:dateTimeStamp` in every format with `Lexical.literal` (`Leanonia/Lexical.lean`). In CSVW, the column datatypes `dateTime`, `datetime`, and `dateTimeStamp` give these literals. The lexical form is `YYYY-MM-DDThh:mm:ss`, with an optional fraction of the second and an optional time zone:
+
+- The year has four digits and is at least `0001`. A sign and a year of five or more digits are not read.
+- The date is a day of the calendar. The hour is `00` to `23`, the minute `00` to `59`, and the second below 60. `24:00:00` and a leap second are not read.
+- A fraction is a period and one or more digits. leanonia keeps every digit as an exact decimal. rdflib and pySHACL keep only microseconds, so two date-times that differ only below a microsecond can compare differently in pySHACL (see [shacl.md](shacl.md#running-pyshacl)).
+- A time zone is `Z` or `+hh:mm` or `-hh:mm`, at most `14:00` away from UTC. An `xsd:dateTimeStamp` literal needs a time zone.
+
+A value with a time zone is stored as its instant in UTC. leanonia does not keep the offset, so `2024-01-01T09:00:00+09:00` and `2024-01-01T00:00:00Z` are the same value. Trailing zeros of the fraction are removed. Reports, `quads`, the view, and the shapes write the value in this form, with `Z` for a value with a time zone and no time zone otherwise. The datatype they write is always `xsd:dateTime`, also for a value read from `xsd:dateTimeStamp`. A value without a time zone stays without one. It has no order with a value that has a time zone, and comparisons between the two fail.
+
+`LeanoniaTest/data/datetimes.ttl` states three date-times. The first two name the same instant, so `quads` prints two quads:
+
+```text
+$ lake exe plant quads LeanoniaTest/data/datetimes.ttl
+<http://example.org/meeting> <http://example.org/starts> "2024-01-01T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<http://example.org/meeting> <http://example.org/starts> "2024-01-01T09:00:00"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+```
+
+A literal that does not have this form becomes `Literal.raw`, which fails the `range` rule and every comparison. So does a literal whose form and date are right but whose instant in UTC falls outside the years 0001 to 9999, such as `0001-01-01T00:30:00+01:00`. A SHACL engine reads such a literal as a date-time, so `shacl --view` refuses data that has one (see [shacl.md](shacl.md#refused-rules-and-data)).
+
+```lean
+open Leanonia in
+#guard DateTime.parse "2024-01-01T09:00:00+09:00" == some (DateTime.utc 2024 1 1 0 0)
+
+open Leanonia in
+#guard (DateTime.parse "2024-01-01T09:00:00+09:00").map DateTime.lexical == some "2024-01-01T00:00:00Z"
+
+open Leanonia in
+#guard Lexical.literal "2024-01-01T24:00:00Z" (Rdf.xsd "dateTime") ==
+  .raw "2024-01-01T24:00:00Z" (Rdf.xsd "dateTime")
+
+open Leanonia in
+#guard Lexical.literal "0001-01-01T00:30:00+01:00" (Rdf.xsd "dateTime") ==
+  .raw "0001-01-01T00:30:00+01:00" (Rdf.xsd "dateTime")
+```
 
 ## Events
 

@@ -1,10 +1,10 @@
 # leanonia 사용 설명서
 
-이 문서는 leanonia 0.2.0의 설치, 예제 실행, 첫 사용 프로젝트의 작성, 검사 보고서의 해석, 명령과 입력 형식, 정리, 제한을 설명한다. 독자는 RDF와 SHACL에 익숙하고 Lean을 처음 사용하는 지식 그래프 엔지니어이다.
+이 문서는 leanonia 0.3.0의 설치, 예제 실행, 첫 사용 프로젝트의 작성, 검사 보고서의 해석, 명령과 입력 형식, 정리, 제한을 설명한다. 독자는 RDF와 SHACL에 익숙하고 Lean을 처음 사용하는 지식 그래프 엔지니어이다.
 
 같은 내용의 영문 안내는 저장소 최상위의 [README.md](../../README.md)이며, 공개 API의 세부는 `docs/api/`의 영문 문서에 있다. [index.html](index.html)은 이 문서와 같은 내용에 그림과 도표를 추가한 HTML 판이다.
 
-출력 예시는 모두 2026-12-15에 Windows에서 이 저장소의 실행 파일로 실행한 결과이다. 긴 출력에서 생략한 부분은 `...`로 표시하였다.
+출력 예시는 모두 Windows에서 이 저장소의 실행 파일로 실행한 결과이다. 긴 출력에서 생략한 부분은 `...`로 표시하였다.
 
 ## 1. leanonia 소개
 
@@ -12,7 +12,7 @@ leanonia는 Lean을 처음 사용하는 지식 그래프 엔지니어를 위한,
 
 라이브러리의 Lean 증명은 검사기가 위반을 보고하는 경우와 내보낸 SHACL shape가 위반을 보고하는 경우가 정확히 같음을 보인다. 스키마에서 클래스나 속성의 이름에 오기가 있으면 `lake build`가 실패한다.
 
-현재 버전은 0.2.0이다. 0.x 버전 사이에서는 API가 변경될 수 있다.
+현재 버전은 0.3.0이다. 0.x 버전 사이에서는 API가 변경될 수 있다.
 
 <!-- figure: structure -->
 
@@ -42,7 +42,7 @@ leanonia는 Lean 핵심 라이브러리에만 의존하며, Mathlib과 Batteries
 [[require]]
 name = "leanonia"
 git = "https://github.com/ontology-uckang/leanonia"
-rev = "v0.2.0"
+rev = "v0.3.0"
 ```
 
 leanonia를 로컬에 복제하였으면 `git`과 `rev` 대신 경로를 사용한다. 경로는 프로젝트 폴더를 기준으로 한 상대 경로이다.
@@ -152,7 +152,7 @@ http://example.org/library/data#loan_2,"Bob","Dune",2026-04-01
 | `plant` | `examples/plant/line3.trig` | 40 | 6 | 4 |
 | `library` | `examples/library/library.ttl` | 41 | 6 | 1 |
 | `caffeine` | `examples/caffeine/caffeine.ttl` | 236 | 42 | 1 |
-| `lab` | `evals/cases/consumer/data.trig` | 18 | 3 | 2 |
+| `lab` | 4절의 `data.trig` | 18 | 3 | 2 |
 
 `plant`, `library`, `caffeine`의 JSON-LD 파일(`line3.jsonld`, `library.jsonld`, `caffeine.jsonld`)도 같은 수의 쿼드와 개체를 출력한다. `library`와 `caffeine`의 출력은 다음과 같다. 두 명령의 종료 코드는 0이다.
 
@@ -207,7 +207,7 @@ defaultTargets = ["lab"]
 [[require]]
 name = "leanonia"
 git = "https://github.com/ontology-uckang/leanonia"
-rev = "v0.2.0"
+rev = "v0.3.0"
 
 [[lean_lib]]
 name = "Lab"
@@ -221,7 +221,6 @@ root = "Main"
 
 `Lab.lean`에 스키마를 작성한다. 기본 맥락과 관점 세 개를 가진 `examples/plant/Plant.lean`의 사본에서 시작하여, 기본 맥락과 관점 하나를 유지하고 클래스와 속성의 이름을 변경한다.
 
-<!-- src: evals/cases/consumer/Lab.lean -->
 ```lean
 import Leanonia
 
@@ -381,7 +380,6 @@ Note: Inferred this name from the expected resulting type of `.temperature`:
 
 `Main.lean`의 내용을 다음 정의 하나로 바꾼다. 이 정의는 명령줄 인수를 leanonia에 전달한다.
 
-<!-- src: evals/cases/consumer/Main.lean -->
 ```lean
 import Leanonia
 import Lab
@@ -393,7 +391,6 @@ def main (args : List String) : IO UInt32 := Leanonia.cli Lab.ontology Lab.app a
 
 다음 데이터를 `data.trig`로 저장한다. 이 데이터에는 술어 하나의 오기 `lab:temprature`와, 사건을 기다리는 미정 자리 하나가 있다.
 
-<!-- src: evals/cases/consumer/data.trig -->
 ```trig
 @prefix lab:  <http://example.org/lab#> .
 @prefix chem: <http://example.org/lab/chem#> .
@@ -667,9 +664,9 @@ $ lake exe library quads examples/library/library.ttl
 파일을 읽는 명령은 표준 오류에 경고를 출력할 수 있다. 경고의 형식은 `<file>:<line>:<column>: warning: <message>`이다. 다음 예에서는 표준 출력을 파일로 보냈으므로 터미널에는 경고만 표시된다. 종료 코드는 0이다.
 
 ```text
-$ lake exe plant quads evals/cases/import/jsonld/dropped.jsonld > dropped.nq
-evals/cases/import/jsonld/dropped.jsonld:15:3: warning: ignored the key "inspecter": it does not expand to an IRI (define it in the context or set @vocab)
-evals/cases/import/jsonld/dropped.jsonld:16:3: warning: ignored the key "@comment": it has the form of a keyword, and JSON-LD has no keyword @comment
+$ lake exe plant quads examples/plant/dropped.jsonld > dropped.nq
+examples/plant/dropped.jsonld:15:3: warning: ignored the key "inspecter": it does not expand to an IRI (define it in the context or set @vocab)
+examples/plant/dropped.jsonld:16:3: warning: ignored the key "@comment": it has the form of a keyword, and JSON-LD has no keyword @comment
 ```
 
 경고는 다음 규칙을 따른다.
@@ -737,8 +734,29 @@ leanonia는 명령의 모든 파일을 읽은 뒤 변환하며, 파일 사이의
 | `xsd:integer` | `Literal.integer` |
 | `xsd:decimal` | `Literal.decimal`. 소수점 아래 자릿수를 유지한다 |
 | 시간대가 없는 `xsd:date` | `Literal.date` |
+| 시간대가 있거나 없는 `xsd:dateTime` | `Literal.dateTime`. 시간대가 있는 값은 UTC로 저장되므로 `09:00:00+09:00`은 `00:00:00Z`가 된다 |
+| `xsd:dateTimeStamp` | `Literal.dateTime`. 리터럴은 시간대를 가져야 한다 |
 | 열의 datatype과 일치하지 않는 CSV 셀(예: `integer` 열의 `twelve`) | 경고와 함께 `Literal.string`. 정수 속성의 `range` 규칙을 위반한다 |
-| 다른 datatype, 다른 잘못된 어휘 형식, `xsd:double`, 시간대가 있는 날짜 | `Literal.raw`. `range` 규칙을 위반한다 |
+| 다른 datatype, 다른 잘못된 어휘 형식, `xsd:double`, 시간대가 있는 날짜, UTC로 0001~9999년 밖인 날짜·시각 | `Literal.raw`. `range` 규칙을 위반한다 |
+
+날짜·시각의 어휘 형식은 `YYYY-MM-DDThh:mm:ss`이며, 초의 소수부와 시간대(`Z`, `+hh:mm`, `-hh:mm`)는 선택이다. leanonia는 시간대의 차이를 보존하지 않으므로 `2024-01-01T09:00:00+09:00`과 `2024-01-01T00:00:00Z`는 같은 값이다. 보고서, `quads`, 렌더링, shape는 이 값을 `Z`를 붙여 기록하며, `xsd:dateTimeStamp`에서 읽은 값도 `xsd:dateTime`으로 기록한다. `LeanoniaTest/data/datetimes.ttl`의 날짜·시각 세 개 가운데 처음 두 개는 같은 시각이므로, `quads`는 쿼드 두 개를 출력한다. 종료 코드는 0이다.
+
+```text
+$ lake exe plant quads LeanoniaTest/data/datetimes.ttl
+<http://example.org/meeting> <http://example.org/starts> "2024-01-01T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<http://example.org/meeting> <http://example.org/starts> "2024-01-01T09:00:00"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+```
+
+Lean 데이터에서는 `DateTime.utc 연 월 일 시 분 초`로 시간대가 있는 값을, `DateTime.unzoned`로 시간대가 없는 값을 작성한다. 초는 `Decimal`이며 생략하면 0이다. 필드는 `DateTime.fieldsValid`를 만족해야 하며, 이 범위는 가져오기가 해석하는 필드의 범위와 같다. 범위 밖의 상수는 빌드 오류가 된다. 예를 들어 `DateTime.utc 2024 2 30 0 0`에서 Lean은 다음 오류를 출력한다(파일 이름과 위치는 생략하였다).
+
+```text
+error: could not synthesize default value for parameter '_valid' using tactics
+error: Tactic `decide` proved that the proposition
+  DateTime.fieldsValid 2024 2 30 0 0 0 = true
+is false
+```
+
+형식, 날짜, 시간대의 범위는 [docs/api/data.md](../api/data.md)에 있다.
 
 ### 표준과 다르게 처리하는 항목
 
@@ -775,7 +793,7 @@ leanonia는 명령의 모든 파일을 읽은 뒤 변환하며, 파일 사이의
   - `lang`이나 `titles` 맵의 언어 태그는 BCP 47의 형태만 검사한다. 하위 태그를 레지스트리에서 확인하지 않으므로 `english`도 통과한다.
   - 대체 후 열이 없는 표 스키마(예: `"columns": {"name": "id"}`)는 `the table schema has no columns` 오류로 중단한다. CSVW는 표를 읽고 열 이름을 `_col.<n>`으로 정한다.
 - CSVW 메타데이터의 `@context` 객체는 `@base`와 `@language`만 가질 수 있다(예: `"@context": ["http://www.w3.org/ns/csvw", {"@language": "en"}]`). CSVW는 이 두 속성만 허용하고 다른 속성(예: `@vocab`)에 오류를 요구하므로, 이 오류는 표준을 따른다.
-- CSV 셀의 어휘 형식은 datatype `boolean`, `integer`, `decimal`, `date`, `number`, `double`, `float`과, 이 가운데 하나를 `base`로 가진 datatype에서만 검사한다. 다른 datatype(예: `dateTime`)의 잘못된 셀은 datatype을 유지한다. `format`을 적용하지 않으므로 셀은 datatype의 표준 형식과 비교한다.
+- CSV 셀의 어휘 형식은 datatype `boolean`, `integer`, `decimal`, `date`, `dateTime`, `datetime`, `dateTimeStamp`, `number`, `double`, `float`과, 이 가운데 하나를 `base`로 가진 datatype에서만 검사한다. 다른 datatype(예: `gYear`)의 잘못된 셀은 datatype을 유지한다. `format`을 적용하지 않으므로 셀은 datatype의 표준 형식과 비교한다.
 - CSVW 속성 `required`, `primaryKey`, `rowTitles`의 값은 검사하지만 셀에 적용하지 않는다. 누락된 값은 스키마의 자리와 규칙이 보고한다.
 - `--context`는 CSV 파일 뒤에만 사용할 수 있다. TriG, N-Quads, JSON-LD는 파일 안에서 그래프 이름을 정한다.
 - RDF 1.2 구문은 읽지 않는다. `@base`가 없는 상대 IRI는 파일의 위치를 기준으로 해석된다.
@@ -960,7 +978,7 @@ memberships: 2
 
 ## 12. 질의
 
-질의는 실행 파일의 `App.queries`에 Lean 값으로 작성한다. 질의는 한 맥락 안의 트리플 원자와 클래스 원자로 구성되며, 경로에는 `prop`, `inv`, `seq`, `plus`를 사용할 수 있다. 인수 없는 `query`는 질의 목록을 출력한다.
+질의는 실행 파일의 `App.queries`에 Lean 값으로 작성한다. 질의는 한 맥락 안의 트리플 원자와 클래스 원자로 구성되며, 경로에는 `prop`, `inv`, `seq`, `alternative`, `plus`, `zeroOrMore`를 사용할 수 있다. 질의 목록과 보고서는 `alternative a b`를 `(a|b)`로, `zeroOrMore a`를 `(a)*`로 표시한다. 인수 없는 `query`는 질의 목록을 출력한다.
 
 ```text
 $ lake exe plant query
@@ -991,9 +1009,274 @@ http://example.org/plant/data#press_1,http://example.org/plant/data#site_1,"Site
 
 질의 변수는 채워진 값에만 대응하며, 알 수 없음, 없음, 미정인 자리에는 대응하지 않는다. 예를 들어 질의 `vibrations`의 결과에는 진동이 알 수 없음인 `anomaly_85`와 없음인 `anomaly_80`이 포함되지 않는다. `query`는 가져오기 진단과 알 수 없는 어휘를 출력하지 않으므로, 먼저 `check`를 실행한다. [docs/api/queries.md](../api/queries.md)는 질의의 작성과 CSV 형식을 설명한다.
 
-## 13. SHACL 내보내기
+경로 원자는 그래프에 나타나는 값(`Graph.Occurs`)에서만 시작한다. 그래프에 나타나는 값은 개체이거나 어느 칸의 채워진 값이다. 0회로 통과할 수 없는 경로에서는 이 조건이 결과를 변경하지 않는다(`Graph.sat_path_iff`). `zeroOrMore`처럼 0회로 통과할 수 있는 경로는 시작 값 자체에 도달하므로, 이 조건은 그래프에 없는 시작 값의 행을 제외한다.
+
+예를 들어 plant 데이터에서 `ex:press_1`에서 시작한 `(partOf)*`의 `?unit`은 `press_1`, `line_3`, `site_1`의 세 행이다. 데이터에 없는 `ex:press_9`에서 시작하면 행이 없다. SPARQL은 `ex:press_9 plant:partOf* ?unit`에 `ex:press_9`의 행을 반환한다. [docs/api/queries.md](../api/queries.md)의 `unitsOrSelf`와 `fromMissing`이 이 두 질의이다.
+
+## 13. 중첩 형상
+
+값 시험 `property path t`는 값 노드에서 경로 `path`가 도달하는 칸이 시험 `t`를 만족하는지 판정한다. 값 노드는 바깥 시험이 읽는 채워진 값이며, 이 값 시험은 SHACL의 `sh:node`에 해당한다. `ValueTest.node [(p, t), (q, u)]`는 목록의 모든 쌍을 만족하는 값 시험이며, 빈 목록은 모든 값이 만족한다.
+
+이 절은 4절의 `lab` 스키마에 시료 클래스 `sample`과 속성 `uses`를 추가하고, 실험에 사용한 모든 시료가 라벨을 가지는지 검사한다. `Lab.lean`의 `namespace Base` 블록을 다음 내용으로 바꾼다.
+
+```lean
+namespace Base
+
+inductive Class where
+  | run | sample
+  deriving DecidableEq, Repr
+
+inductive Property where
+  | label | temperature | uses
+  deriving DecidableEq, Repr
+
+abbrev schema : Schema where
+  name := "default"
+  shapeNamespace := "http://example.org/lab/shapes/default#"
+  Class := Class
+  Property := Property
+  classes := [.run, .sample]
+  properties := [.label, .temperature, .uses]
+  classIri
+    | .run => lab "Run"
+    | .sample => lab "Sample"
+  propertyIri
+    | .label => lab "label"
+    | .temperature => lab "temperature"
+    | .uses => lab "uses"
+  range
+    | .label => .string
+    | .temperature => .quantity [degC]
+    | .uses => .entity .sample
+  slots
+    | .run => [.label, .temperature]
+    | .sample => []
+  rules := [
+    { name := "temperature-max", target := .classes [.run], path := .prop .temperature,
+      test := .each (.atMost (.quantity ⟨150.0, degC⟩)) },
+    { name := "sample-labelled", target := .classes [.run], path := .prop .uses,
+      test := .each (.property (.prop .label) (.minCount 1)) } ]
+
+end Base
+```
+
+규칙 `sample-labelled`는 `run`의 `uses` 값마다 `label`의 값이 하나 이상 있어야 한다는 규칙이다. 알 수 없음, 없음, 미정 표시는 값 노드가 아니며, `each`는 채워진 값에만 값 시험을 적용한다. 리터럴과 수량에서 정방향 경로는 값에 도달하지 않으므로, `uses`의 값이 문자열이면 중첩 시험 `minCount 1`이 실패한다.
+
+다음 데이터를 `samples.ttl`로 저장한다. `run_4`는 라벨이 있는 시료와 라벨이 없는 시료를 사용하고, `run_5`는 라벨이 미정인 시료를 사용한다.
+
+```turtle
+@prefix lab:  <http://example.org/lab#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix hrdf: <http://example.org/hrdf-core#> .
+@prefix ex:   <http://example.org/lab/data#> .
+
+ex:run_4 a lab:Run ;
+    lab:label "Run 4" ;
+    lab:temperature [ qudt:numericValue 65.0 ; qudt:unit unit:DEG_C ] ;
+    lab:uses ex:sample_1, ex:sample_2 .
+
+ex:run_5 a lab:Run ;
+    lab:label "Run 5" ;
+    lab:temperature [ qudt:numericValue 70.0 ; qudt:unit unit:DEG_C ] ;
+    lab:uses ex:sample_3 .
+
+ex:sample_1 a lab:Sample ;
+    lab:label "Sample 1" .
+
+ex:sample_2 a lab:Sample .
+
+ex:sample_3 a lab:Sample ;
+    lab:label ex:label_3 .
+
+ex:label_3 a hrdf:Void .
+```
+
+`lake build`로 다시 빌드한 뒤 검사한다. 종료 코드는 1이다.
+
+```text
+$ lake exe lab check samples.ttl
+read: 19 quads, 1 context (default)
+checked: 5 entities in 2 contexts (default, chem)
+violations: 1
+  context  entity    rule             detail
+  default  ex:run_4  sample-labelled  value ex:sample_2 fails (label has at least 1 value)
+pending: 1
+  context  entity       void        detail
+  default  ex:sample_3  ex:label_3  waiting for an event to fill label
+unknown vocabulary: 0
+```
+
+`run_4`의 위반 상세는 시험을 만족하지 않은 값 노드 `ex:sample_2`와 중첩 시험의 문구를 기록한다. 중첩 시험의 문구 `(label has at least 1 value)`는 경로와 시험으로 구성된다. `run_5`는 위반으로 보고되지 않는다. `sample_3`의 미정 라벨이 채워지면 시험이 성립할 수 있으므로 `run_5`의 판정은 미정이다. 미정 목록은 미정 자리를 가진 개체 `ex:sample_3`을 기록하며, 바깥 규칙과 대상 개체 `ex:run_5`는 기록하지 않는다.
+
+활성 조건의 `some`도 중첩 형상을 포함할 수 있다. 규칙은 중첩 형상이 읽는 미정 자리를 어떻게 채워도 조건이 성립할 때만 활성이다. 예를 들어 `when := .some (.prop .uses) (.property (.prop .label) (.minCount 1))`인 규칙은 `run_4`에서 활성이고, 라벨이 미정인 시료만 사용하는 `run_5`에서는 활성이 아니다. `some`의 경로가 도달하는 미정 자리는 중첩 형상이 읽지 않는다. 경로가 미정 자리에만 도달하는 개체에서 `some`은 성립하지 않으며, `not (some ...)`인 조건은 활성이다.
+
+`shacl`은 중첩 형상을 `sh:node`로 내보낸다. 다음 명령의 종료 코드는 0이다.
+
+```text
+$ lake exe lab shacl out
+wrote out\default.shapes.ttl
+wrote out\chem.shapes.ttl
+```
+
+`default.shapes.ttl`에서 규칙 `sample-labelled`는 다음 shape가 된다.
+
+```text
+shapes:sample-labelled a sh:PropertyShape ;
+  sh:targetClass lab:Run ;
+  sh:path lab:uses ;
+  sh:or (
+    [ sh:class hrdf:Unknown ]
+    [ sh:hasValue hrdf:Absent ]
+    [ sh:class hrdf:Void ]
+    [
+      sh:node [
+        sh:property [
+          sh:path lab:label ;
+          sh:qualifiedValueShape [ sh:not [ sh:hasValue hrdf:Absent ] ] ;
+          sh:qualifiedMinCount 1
+        ]
+      ]
+    ]
+  ) .
+```
+
+`sh:or`의 앞 세 항은 표시를 통과시키고, 넷째 항의 `sh:node`는 채워진 값에 중첩 시험의 shape를 적용한다. `ValueTest.node`는 쌍마다 `sh:node` 하나를 기록하며, SHACL은 한 노드의 모든 `sh:node`를 요구한다. `minCountOf`와 `maxCountOf` 안의 중첩 형상은 `sh:qualifiedValueShape` 안의 `sh:node`가 된다.
+
+`shacl`은 역방향 단계로 시작할 수 있는 중첩 경로를 거부한다. SHACL 엔진은 표시 값 노드에서도 중첩 형상을 평가하며, 역방향 단계는 표시에서 다른 개체로 진행하기 때문이다. 예를 들어 시료마다 그 시료를 사용한 실험이 하나 이하인지 검사하는 다음 규칙을 `rules`에 추가하면, `shacl`은 종료 코드 2로 종료한다.
+
+```lean
+    { name := "single-use", target := .classes [.run], path := .prop .uses,
+      test := .each (.property (.inv .uses) (.maxCount 1)) }
+```
+
+```text
+$ lake exe lab shacl out
+default: rule single-use: the path of a nested shape may start with an inverse step; SHACL engines also evaluate a nested shape at a marker and would continue from the marker
+```
+
+역방향 단계는 규칙의 경로에 작성한다. `target := .classes [.sample], path := .inv .uses, test := .maxCount 1`인 규칙은 `sample`의 개체에서 같은 조건을 검사하며, `shacl`은 이 규칙을 내보낸다. 중첩 형상의 다른 거부 조건은 15절에 있다.
+
+## 14. 스키마 합성
+
+스키마를 코어와 모듈로 나누어 작성하고 `Schema.extend`로 합성할 수 있다. 모듈은 `Extension B` 타입의 값이며, `B`는 기반 스키마이다. 모듈의 필드는 `Schema`의 필드와 이름이 같으며, `name`과 `shapeNamespace`는 없다. `parents`, `range`, `slots`, `rules`, `defs`는 기반의 클래스와 속성을 `.inl`로, 모듈의 클래스와 속성을 `.inr`로 참조한다.
+
+다음 모듈은 13절의 스키마에 HPLC 실험 클래스 `hplcRun`과 속성 `column`을 추가한다. `hplcRun`의 상위 클래스는 코어의 `run`이며, 모듈 규칙 `hplc-temperature-max`는 코어 속성 `temperature`를 사용한다. 이 블록을 `Lab.lean`의 `end Base` 다음에 추가한다.
+
+```lean
+namespace Hplc
+
+inductive Class where
+  | hplcRun
+  deriving DecidableEq, Repr
+
+inductive Property where
+  | column
+  deriving DecidableEq, Repr
+
+abbrev ext : Extension Base.schema where
+  Class := Class
+  Property := Property
+  classes := [.hplcRun]
+  properties := [.column]
+  classIri
+    | .hplcRun => lab "HplcRun"
+  propertyIri
+    | .column => lab "column"
+  parents
+    | .hplcRun => [.inl .run]
+  range
+    | .column => .string
+  slots
+    | .inr .hplcRun => [.column]
+    | _ => []
+  rules := [
+    { name := "hplc-temperature-max", target := .classes [.inr .hplcRun],
+      path := .prop (.inl .temperature), test := .each (.atMost (.quantity ⟨40.0, degC⟩)) } ]
+
+end Hplc
+```
+
+`ontology`의 `base`를 합성한 스키마로 바꾼다. 다른 필드는 변경하지 않는다.
+
+```lean
+abbrev ontology : Ontology where
+  name := "lab"
+  base := Base.schema.extend Hplc.ext
+```
+
+합성한 스키마의 클래스 타입은 `Base.Class ⊕ Hplc.Class`이고, 속성 타입은 `Base.Property ⊕ Hplc.Property`이다. `vocab`은 코어의 어휘 다음에 모듈의 어휘를 출력한다.
+
+```text
+$ lake exe lab vocab
+default	class	http://example.org/lab#Run
+default	class	http://example.org/lab#Sample
+default	class	http://example.org/lab#HplcRun
+default	property	http://example.org/lab#label
+default	property	http://example.org/lab#temperature
+default	property	http://example.org/lab#uses
+default	property	http://example.org/lab#column
+chem	class	http://example.org/lab/chem#Reaction
+chem	property	http://example.org/lab/chem#product
+```
+
+다음 데이터를 `hplc.ttl`로 저장하고 검사한다. 종료 코드는 1이다.
+
+```turtle
+@prefix lab:  <http://example.org/lab#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix ex:   <http://example.org/lab/data#> .
+
+ex:hplc_1 a lab:HplcRun ;
+    lab:label "HPLC 1" ;
+    lab:temperature [ qudt:numericValue 35.0 ; qudt:unit unit:DEG_C ] ;
+    lab:column "C18" .
+
+ex:hplc_2 a lab:HplcRun ;
+    lab:label "HPLC 2" ;
+    lab:temperature [ qudt:numericValue 160.0 ; qudt:unit unit:DEG_C ] .
+```
+
+```text
+$ lake exe lab check hplc.ttl
+read: 11 quads, 1 context (default)
+checked: 2 entities in 2 contexts (default, chem)
+violations: 3
+  context  entity     rule                  detail
+  default  ex:hplc_2  slot(column)          slot missing without a marker
+  default  ex:hplc_2  temperature-max       value 160.0 DEG_C fails <= 150.0 DEG_C
+  default  ex:hplc_2  hplc-temperature-max  value 160.0 DEG_C fails <= 40.0 DEG_C
+pending: 0
+unknown vocabulary: 0
+```
+
+`hplc_2`는 모듈의 자리에서 도출된 `slot(column)`, 코어 규칙 `temperature-max`, 모듈 규칙 `hplc-temperature-max`를 위반한다. 코어 규칙은 `run`의 하위 클래스인 `hplcRun`의 개체에도 적용된다. 모듈은 `slots`의 `.inl` 경우로 코어 클래스에 자리를 추가할 수도 있으며, 이 자리도 `slot(p)` 규칙을 생성한다.
+
+합성한 스키마는 기반 스키마의 이름과 shape 이름공간을 사용한다. 따라서 보고서의 맥락은 `default`이며, `shacl`은 모듈 규칙의 shape도 `default.shapes.ttl`에 작성한다. 이 파일에서 코어 규칙 `temperature-max`의 shape는 `sh:targetClass lab:Run`과 `sh:targetClass lab:HplcRun`을 함께 가진다. 이름을 변경하려면 `base := { Base.schema.extend Hplc.ext with name := "core" }`로 작성한다. 이 경우 보고서의 맥락과 shape 파일의 이름이 `core`로 변경된다.
+
+서로 참조하지 않는 두 모듈 `X`와 `Y`는 `B.extend (X.also Y)`로 합성한다. 모듈이 다른 모듈 `X`의 클래스나 속성을 참조하면, 그 모듈을 `Extension (B.extend X)`로 작성한다.
+
+모듈의 클래스나 속성이 코어와 같은 IRI나 이름을 가지면, `check`는 문제를 출력하고 종료 코드 2로 종료한다. 다음은 `hplcRun`의 IRI를 `lab "Run"`으로 작성한 경우의 출력이다.
+
+```text
+$ lake exe lab check hplc.ttl
+default: duplicate class IRI http://example.org/lab#Run
+default: duplicate class name Run
+```
+
+## 15. SHACL 내보내기
 
 `shacl <dir>`은 맥락마다 SHACL Core shape 파일 `<context>.shapes.ttl` 하나를 작성한다. 스키마의 각 규칙은 이름 있는 shape 하나가 된다. leanonia가 스키마에서 도출하는 규칙 `slot(p)`, `consistent(p)`, `range(p)`, `unit(p)`도 각각 shape 하나가 된다. 자리 상태는 H-RDF 어휘와 `sh:or`, `sh:not`으로 표현한다.
+
+규칙의 모든 시험, 경로, 대상은 다음과 같이 SHACL Core의 형태로 내보낸다.
+
+- `not t`는 미정 자리를 모두 `t`에 불리하게 해석한 `t`의 shape에 `sh:not`을 적용한다. 따라서 `not t`는 미정 자리를 어떻게 채워도 `t`가 성립할 때만 위반이다.
+- `equals`, `disjoint`, `lessThan`, `lessThanOrEquals`는 `sh:equals`, `sh:disjoint`, `sh:lessThan`, `sh:lessThanOrEquals`가 된다. 이 shape는 일부 개체를 비교 없이 통과시키는 `sh:or` 안에 있다. `equals`는 경로와 `p`의 두 쪽 모두 채워진 값이 없는 개체를 통과시키고, 나머지 세 가지는 한쪽에 채워진 값이 없는 개체를 통과시킨다. SHACL 엔진은 문자열과 IRI도 순서로 비교하므로, 순서 비교는 두 쪽이 같은 종류의 수, 날짜, 날짜·시각일 것도 요구한다.
+- `alternative`와 `zeroOrMore`는 `sh:alternativePath`와 `sh:zeroOrMorePath`가 된다. 대상 `objectsOf p`는 `sh:targetObjectsOf p`가 되며, 이 대상이 함께 선택하는 리터럴과 값 노드는 보호 조건이 통과시킨다.
+- `minLength`와 `maxLength`는 `sh:minLength`와 `sh:maxLength`가 된다. `pattern`은 문자 클래스 하나와 횟수로 구성된 `sh:pattern`과, 끝의 줄바꿈을 거부하는 두 번째 `sh:pattern`이 된다. Python의 `$`는 마지막 줄바꿈 앞에서도 일치하기 때문이다.
+- 범위 `dateTime`과 `dateTimeStamp`는 어휘 형식의 패턴을 가진 `xsd:dateTime`, `langString`은 `rdf:langString`, `datatypes`는 자료형들의 `sh:or`가 된다. pySHACL은 `xsd:dateTimeStamp` 리터럴을 문자열로 비교하므로, 렌더링은 모든 날짜·시각을 `xsd:dateTime`으로 기록한다.
+- 값 시험 `property path t`는 `t`의 shape를 가진 `sh:node`가 된다(13절).
 
 `--view [<file>...]`를 추가하면 현재 상태의 렌더링을 맥락마다 `<context>.view.nt`로 작성한다. 다음 명령의 종료 코드는 0이며, 경로 구분자는 운영 체제의 구분자이다.
 
@@ -1030,11 +1313,32 @@ wrote out\safety.view.nt
 
 `shacl`은 SHACL Core가 규칙의 의미를 표현할 수 없으면 규칙의 이름을 출력하고 종료 코드 2로 내보내기를 거부한다.
 
-- 표시로 끝날 수 있는 단계 뒤의 역방향 단계(예: 경로 `madeBy/^madeBy`)
-- 언어 태그가 있는 문자열을 나열한 `oneOf`
+- 표시로 끝날 수 있는 단계 뒤의 역방향 단계(예: 경로 `madeBy/^madeBy`). `p/(q)*/^r`도 해당하며, `(q)*`는 0회로 통과할 수 있다
+- 역방향 단계로 시작할 수 있는 중첩 형상의 경로. SHACL 엔진은 표시 값 노드에서도 중첩 형상을 평가한다. 중첩 형상의 경로에는 앞 항목의 조건도 적용된다
+- 0회로 통과할 수 있는 경로를 가진 중첩 형상의 `lessThan`이나 `lessThanOrEquals`(예: 경로 `(part)*`). 표시 값 노드에서 이 경로는 표시 노드 자체에 도달하며, pySHACL은 순서 비교가 빈 노드에 도달하면 검증을 중단한다
+- 언어 태그가 있는 문자열을 나열한 `oneOf`. SHACL 엔진은 언어 태그를 대소문자의 구분 없이 비교한다
+- 문자가 없거나 시작이 끝보다 뒤인 구간을 가진 `pattern`. SHACL 엔진은 이 정규식을 거부한다
+- 최대 길이가 최소 길이보다 작거나 반복 횟수가 2147483647을 초과하는 `pattern`. SHACL 엔진은 이 정규식도 거부한다
+- 제어 문자를 허용하는 `pattern`. 값의 끝에 있는 줄바꿈의 판정이 SHACL 엔진마다 다르다
+- 값이 0인 `minLength`. 검사기와 SHACL은 수량(RDF의 빈 노드)을 위반으로 판정하지만, pySHACL은 이 빈 노드를 통과시킨다
+- 0회로 통과할 수 있거나 역방향 단계로 시작하는 경로를 가진, `objectsOf p` 대상의 `lessThan`이나 `lessThanOrEquals`. 비교가 시험의 중첩 형상 안에 있으면 규칙의 경로에, 활성 조건의 중첩 형상 안에 있으면 `some`의 경로에 이 조건을 적용한다. `sh:targetObjectsOf`는 빈 노드도 선택하며, pySHACL은 보호 조건이 통과시킨 빈 노드에서도 비교를 수행하므로 검증을 중단할 수 있다
+- shape가 15단계 이상 중첩되는 규칙. pySHACL 0.40.2는 기본 설정에서 이 깊이에 도달하면 검증을 중단한다. 검사기에는 깊이의 제한이 없다
 - 내보내기가 예약한 규칙 이름이나 IRI, 파일 이름이 될 수 없는 맥락 이름
 
-수량을 나열한 `oneOf`는 `Schema.problems`가 모든 명령에서 거부한다. `shacl --view`는 출력 후 다른 값으로 해석되는 리터럴을 가진 Lean 데이터도 거부한다.
+`pattern`과 값이 0인 `minLength`의 위 조건은 중첩 형상 안의 시험에도 적용한다.
+
+수량을 나열한 `oneOf`는 `Schema.problems`가 모든 명령에서 거부한다. `shacl --view`는 렌더링과 `check`가 다른 값을 보는 다음 데이터도 거부한다.
+
+- 출력 후 다른 값으로 해석되는 리터럴을 가진 Lean 데이터
+- UTC로 0001~9999년 밖인 `xsd:dateTime` 원시 리터럴. leanonia는 이 리터럴을 날짜·시각으로 해석하지 않지만, SHACL 엔진은 날짜·시각으로 해석한다
+- 한쪽에 채워진 값과 표시 또는 미정 자리가 함께 있는 쌍 비교. SHACL은 모든 값 노드를 비교한다
+- 대문자를 포함한 언어 태그에 도달하는 `equals`나 `disjoint`
+- 알 수 없음, 미정 자리, 수량에 도달하는 `lessThan`이나 `lessThanOrEquals`. RDF는 이 값을 빈 노드로 기록하며, SHACL 엔진은 빈 노드의 순서 비교에서 검증을 중단한다
+- `_:x`로 이름을 붙인 개체에 도달하는 길이 시험이나 `pattern`. 렌더링은 이 개체를 `urn:leanonia:blank:` IRI로 기록한다
+- IRI가 `urn:leanonia:blank:`로 시작하는 개체. 렌더링은 이 접두어를 `_:x` 개체의 IRI에 사용한다
+- 한 속성에 텍스트가 같고 언어 태그가 대소문자만 다른 두 값을 가진 개체(예: `"hello"@en-US`와 `"hello"@en-us`). RDF는 두 값을 하나의 값으로 센다
+
+쌍 비교, 길이 시험, `pattern`에 대한 위 조건은 중첩 형상이 도달하는 값 노드에도 적용되며, 거부 메시지는 그 값 노드를 기록한다.
 
 일치 정리 `Leanonia.Shacl.shacl_agreement`는 렌더링된 현재 상태, 즉 `shacl <dir> --view [<file>...]`가 작성한 `<context>.view.nt`를 대상으로 하며, 입력 파일은 대상이 아니다. pySHACL에서 `check`와 같은 위반을 얻으려면 `.view.nt` 파일을 `inference="none"`으로 검증하고, rdflib의 리터럴 정규화를 사용하지 않는다(`rdflib.NORMALIZE_LITERALS = False`).
 
@@ -1051,41 +1355,36 @@ wrote out\safety.view.nt
 | 연도가 1부터 9999 밖인 날짜 | 추가 위반 | 추가 위반 |
 | `100.0000000000000001` 같은 `xsd:double` 값 | rdflib이 반올림한다 | `check`와 같다 |
 | 대소문자가 다른 언어 태그 | rdflib은 대소문자를 무시한다 | rdflib은 대소문자를 무시한다 |
+| 마이크로초 아래에서만 다른 날짜·시각(예: `00:00:00.0000001Z`와 `00:00:00.0000002Z`) | rdflib은 같은 시각으로 해석한다 | rdflib은 같은 시각으로 해석한다 |
 | 데이터의 `rdfs:subClassOf` 트리플 | `sh:targetClass`와 `sh:class`의 범위를 확장한다 | `check`와 같다 |
 
-이 차이를 피하려면 `--view`의 출력을 검증하고, 리터럴 정규화를 사용하지 않으며, 데이터 그래프에 `rdfs:subClassOf`를 포함하지 않는다. 연도가 1부터 9999 밖인 날짜와 언어 태그가 있는 문자열의 `oneOf` 목록도 사용하지 않는다. [docs/api/shacl.md](../api/shacl.md)는 각 규칙 형태가 생성하는 shape를 나열한다.
+이 차이를 피하려면 `--view`의 출력을 검증하고, 리터럴 정규화를 사용하지 않으며, 데이터 그래프에 `rdfs:subClassOf`를 포함하지 않는다. 연도가 1부터 9999 밖인 날짜, 소수 초가 6자리를 초과하는 날짜·시각, 언어 태그가 있는 문자열의 `oneOf` 목록도 사용하지 않는다. [docs/api/shacl.md](../api/shacl.md)는 각 규칙 형태가 생성하는 shape를 나열한다.
 
-## 14. 정리와 공리 확인
+## 16. 정리와 공리 확인
 
-`evals/Statements.lean`은 각 정리의 문장을 고정하며, `lake env lean evals/Statements.lean`은 라이브러리가 그 문장을 증명하는지 확인한다. 라이브러리가 고정된 문장을 모두 증명하면 이 명령은 아무것도 출력하지 않고 종료 코드 0으로 끝난다. 증명은 `sorry`, `admit`, `native_decide`를 사용하지 않는다.
+라이브러리는 다음 정리를 Lean으로 증명하며, `lake build`가 모든 증명을 검사한다. 각 정리는 공리 `propext`, `Classical.choice`, `Quot.sound` 이외의 공리를 사용하지 않는다. 증명은 `sorry`, `admit`, `native_decide`를 사용하지 않는다.
 
-```text
-$ lake env lean evals/Statements.lean
-```
+| 정리 | 파일 | 내용 |
+|---|---|---|
+| `Leanonia.check_sound`, `check_complete` | `Leanonia/CheckSound.lean` | `check d`가 위반을 보고하지 않는 것은 `d.Satisfies`가 성립하는 것과 동치이다. `d.Satisfies`는 모든 스키마 규칙이 성립하고, 값과 미정 자리를 함께 가진 자리가 없고, 모든 사건 규칙과 대응 규칙이 성립한다는 의미이다 |
+| `Leanonia.Test.not_holds_iff`, `Test.not_settled_iff` | `Leanonia/Semantics.lean` | `not t`의 `Holds`는 `t`의 `Settled`가 성립하지 않는 것과 동치이고, `not t`의 `Settled`는 `t`의 `Holds`가 성립하지 않는 것과 동치이다 |
+| `Leanonia.Graph.mem_instances`, `Graph.classified_fixpoint`, `Graph.classified_least` | `Leanonia/ClassifySound.lean` | 분류기가 개체를 클래스에 나열하는 것은, 기록된 타입에서 시작한 정의식의 최소 고정점이 그 소속을 포함하는 것과 동치이다 |
+| `Leanonia.apply_preserves`, `localCheck_sound` | `Leanonia/Preserve.lean` | `d.Satisfies`가 성립하고 `d.apply step`이 단계를 수락하면, 새 데이터셋 `d'`에서도 `d'.Satisfies`가 성립한다 |
+| `Leanonia.apply_preserves_rules`, `localCheck_rules_sound` | `Leanonia/Preserve.lean` | 스키마 규칙과 대응 규칙만 가정한 경우의 보존이다. `d.RulesHold`와 `d.BindingsHold`가 성립하고 `d.apply step`이 단계를 수락하면, 데이터가 미정 자리나 사건의 조건을 위반하여도 `d'`에서 두 조건이 성립한다 |
+| `Leanonia.Shacl.shacl_agreement` | `Leanonia/ShaclAgree.lean` | `shacl`이 받아들이는 스키마와 데이터에서, SHACL Core 모형이 내보낸 규칙의 shape 위반을 노드에서 찾는 것은 `check`가 그 개체의 그 규칙을 보고하는 것과 동치이다 |
+| `Leanonia.Query.mem_run`, `Query.nodup_run` | `Leanonia/QuerySound.lean` | 행이 `q.run d`에 있는 것은 `q.Answers d row`가 성립하는 것과 동치이며, `q.run d`는 각 행을 한 번 나열한다 |
+| `Leanonia.Query.mem_lines`, `Query.nodup_lines` | `Leanonia/QuerySound.lean` | `query`가 머리글 아래에 출력하는 CSV 줄은 `q.run d`의 행이며, 각 행은 한 번 출력된다 |
+| `Leanonia.Graph.sat_path_iff` | `Leanonia/QuerySound.lean` | 0회로 통과할 수 없는 경로에서, 경로 원자가 성립하는 것은 경로가 끝 값에 도달하는 것과 동치이다. 시작 값이 그래프에 나타난다는 조건은 결과를 변경하지 않는다 |
 
-| 정리 | 내용 |
-|---|---|
-| `Leanonia.check_sound`, `check_complete` | `check d`가 위반을 보고하지 않는 것은 `d.Satisfies`가 성립하는 것과 동치이다. `d.Satisfies`는 모든 스키마 규칙이 성립하고, 값과 미정 자리를 함께 가진 자리가 없고, 모든 사건 규칙과 대응 규칙이 성립한다는 의미이다 |
-| `Leanonia.Graph.mem_instances`, `classified_fixpoint`, `classified_least` | 분류기가 개체를 클래스에 나열하는 것은, 기록된 타입에서 시작한 정의식의 최소 고정점이 그 소속을 포함하는 것과 동치이다 |
-| `Leanonia.apply_preserves`, `localCheck_sound` | `d.Satisfies`가 성립하고 `d.apply step`이 단계를 수락하면, 새 데이터셋 `d'`에서도 `d'.Satisfies`가 성립한다 |
-| `Leanonia.Shacl.shacl_agreement` | `shacl`이 받아들이는 스키마와 데이터에서, SHACL Core 모형이 내보낸 규칙의 shape 위반을 노드에서 찾는 것은 `check`가 그 개체의 그 규칙을 보고하는 것과 동치이다 |
-
-`Leanonia.apply_preserves_rules`와 `localCheck_rules_sound`는 고정된 네 문장 밖의 라이브러리 정리이다. 이 정리들은 스키마 규칙과 대응 규칙만 가정한 경우의 보존을 보인다. `d.RulesHold`와 `d.BindingsHold`가 성립하고 `d.apply step`이 단계를 수락하면, 데이터가 미정 자리나 사건의 조건을 위반하여도 새 데이터셋 `d'`에서 두 조건이 성립한다.
-
-`Leanonia/QuerySound.lean`은 질의 평가가 건전하고 완전함을 증명한다. 이 정리들도 고정된 문장 밖의 라이브러리 정리이다.
-
-| 정리 | 내용 |
-|---|---|
-| `Leanonia.Query.mem_run`, `Query.nodup_run` | 행이 `q.run d`에 있는 것은 `q.Answers d row`가 성립하는 것과 동치이며, `q.run d`는 각 행을 한 번 나열한다 |
-| `Leanonia.Query.mem_lines`, `Query.nodup_lines` | `query`가 머리글 아래에 출력하는 CSV 줄은 `q.run d`의 행이며, 각 행은 한 번 출력된다 |
-
-정리의 공리를 출력하려면 `Leanonia`를 `import`하는 Lean 파일에 `#print axioms Leanonia.check_sound` 같은 줄을 추가하고, 그 파일을 `lake env lean <file>`로 실행한다. 다음은 주요 정리 9개의 공리를 출력한 결과이다.
+정리의 공리를 출력하려면 `Leanonia`를 `import`하는 Lean 파일에 `#print axioms Leanonia.check_sound` 같은 줄을 추가하고, 저장소의 최상위 폴더에서 그 파일을 `lake env lean <file>`로 실행한다. 다음은 주요 정리 12개의 공리를 출력한 결과이다.
 
 ```lean
 import Leanonia
 
 #print axioms Leanonia.check_sound
 #print axioms Leanonia.check_complete
+#print axioms Leanonia.Test.not_holds_iff
+#print axioms Leanonia.Test.not_settled_iff
 #print axioms Leanonia.Graph.mem_instances
 #print axioms Leanonia.Graph.classified_fixpoint
 #print axioms Leanonia.Graph.classified_least
@@ -1093,12 +1392,15 @@ import Leanonia
 #print axioms Leanonia.localCheck_sound
 #print axioms Leanonia.Shacl.shacl_agreement
 #print axioms Leanonia.Query.mem_run
+#print axioms Leanonia.Graph.sat_path_iff
 ```
 
 ```text
 $ lake env lean Axioms.lean
 'Leanonia.check_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Leanonia.check_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leanonia.Test.not_holds_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leanonia.Test.not_settled_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Leanonia.Graph.mem_instances' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Leanonia.Graph.classified_fixpoint' depends on axioms: [propext]
 'Leanonia.Graph.classified_least' depends on axioms: [propext]
@@ -1106,17 +1408,19 @@ $ lake env lean Axioms.lean
 'Leanonia.localCheck_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Leanonia.Shacl.shacl_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Leanonia.Query.mem_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Leanonia.Graph.sat_path_iff' depends on axioms: [propext]
 ```
 
-모든 정리는 Lean의 표준 공리 `propext`, `Classical.choice`, `Quot.sound` 이외의 공리를 사용하지 않는다. `classified_fixpoint`와 `classified_least`는 `propext`만 사용한다. `sorry`를 사용한 증명의 공리에는 `sorryAx`가 포함된다. [docs/api/theorems.md](../api/theorems.md)는 정리의 전체 문장을 제시한다.
+모든 정리는 Lean의 표준 공리 `propext`, `Classical.choice`, `Quot.sound` 이외의 공리를 사용하지 않는다. `classified_fixpoint`, `classified_least`, `sat_path_iff`는 `propext`만 사용한다. `sorry`를 사용한 증명의 공리에는 `sorryAx`가 포함된다. [docs/api/theorems.md](../api/theorems.md)는 정리의 전체 문장과 각 정리의 공리를 제시한다.
 
-## 15. 제한과 가정
+## 17. 제한과 가정
 
 ### 스키마와 빌드
 
 - Lean의 오류 메시지는 영어이며 길 수 있다.
 - 원소가 32개를 초과하는 리스트 리터럴에서는 Lean이 원소에 기대 타입을 전달하지 않으므로, `.hplcRun` 같은 점 표기가 `Unknown constant`로 실패한다. `examples/caffeine/Caffeine.lean`의 `analyses`, `preparation`, `validation`처럼 타입을 가진 하위 리스트로 나눈다.
 - 정의식은 자기 맥락만 읽는다.
+- 합성한 스키마는 기반 스키마의 이름과 shape 이름공간을 사용한다.
 
 ### 검사
 
@@ -1124,6 +1428,13 @@ $ lake env lean Axioms.lean
 - 현재 상태만 검사한다. 확정된 사건이 종료한 개체(예: 반납된 대출)는 검사하지 않는다.
 - `not`을 가진 조건은 미정이거나 알 수 없는 자리에서 활성이다. 조건은 현재 값을 두 진릿값으로 판정하기 때문이다.
 - 대응 규칙에는 미정 상태가 없다. 미정 자리는 대응 규칙의 판정을 연기하지 않는다.
+- `pattern`은 문자 구간의 집합과 길이를 검사하며, 일반 정규식이 아니다.
+- 날짜·시각은 시간대의 차이를 보존하지 않는다. 시간대가 있는 값은 UTC의 시각으로 저장되며 `Z`를 붙여 기록된다.
+- 시간대가 있는 날짜·시각과 시간대가 없는 날짜·시각에는 순서가 없으므로, 두 값의 비교는 실패한다.
+- leanonia는 날짜·시각의 소수 초를 모든 자릿수로 비교한다. rdflib과 pySHACL은 마이크로초까지만 구분하므로, 마이크로초 아래에서만 다른 두 날짜·시각의 순서 비교와 상수 비교는 pySHACL과 결과가 다를 수 있다. `shacl --view`는 이 데이터를 거부하지 않는다.
+- `equals`와 `disjoint`는 값을 기록된 형태로 비교하므로 `1`과 `1.0`은 다른 값이다.
+- 중첩 형상의 위반은 바깥 규칙의 위반 하나로 보고된다. `each`의 상세는 시험을 만족하지 않은 값 노드를 나열하며, 중첩 시험 안의 상세는 기록하지 않는다.
+- 미정 목록은 중첩 형상이 읽는 미정 자리를 그 자리의 개체로 기록하며, 바깥 규칙과 대상 개체는 기록하지 않는다.
 
 ### 사건과 액션
 
@@ -1141,6 +1452,7 @@ $ lake env lean Axioms.lean
 - `classify`와 `query`는 가져오기 진단과 알 수 없는 어휘를 출력하지 않으며, 경고만 표준 오류에 출력한다. `@vocab`이 없을 때의 JSON-LD 키 `temprature`처럼 가져오기가 무시한 오기는 경고를 받는다. `plant:temperature` 대신 `plant:temprature`를 사용한 경우처럼 IRI로 확장되는 오기는 메시지 없이 결과의 행을 감소시킨다. 따라서 먼저 `check`를 실행한다.
 - `classify`는 정의식이 있는 클래스의 소속만 출력하며, 도출된 클래스의 상위 클래스는 출력하지 않는다.
 - 긴 사슬의 `plus` 경로에는 길이의 제곱에 비례하는 시간이 소요된다. 설비 4,000개의 라인을 분류하는 데 7 s, 시작점이 정해지지 않은 `p+` 질의에 약 3.6 s가 소요되었다.
+- 경로 원자는 그래프에 나타나는 값에서만 시작한다. SPARQL에서 `ex:press_9 plant:partOf* ?unit`은 `ex:press_9`가 데이터에 없어도 `ex:press_9`의 행을 반환하지만, 질의는 행을 반환하지 않는다.
 - 질의 번호는 `App.queries`에서 질의의 위치이며, 질의를 추가하거나 순서를 변경하면 함께 변경된다. 스크립트에서는 이름을 사용한다.
 - 원자의 결합에만 사용하는 변수의 오타는 빌드 오류가 아니다. 그 변수는 아무것도 결합하지 않으므로 질의가 더 많은 행을 반환한다. 선택한 변수의 오타는 빌드에서 `decide`가 실패한다.
 - 쉼표나 따옴표를 포함한 IRI는 RFC 4180에 따라 CSV에서 따옴표로 감싼다. 따라서 CSV 판독기는 그 IRI를 문자열로 해석한다.
@@ -1157,16 +1469,18 @@ $ lake env lean Axioms.lean
 
 0.1.0 공개 전의 검토는 자리, caffeine 데이터, SHACL 일치, `shacl`의 거부, 질의에 대한 선택을 유지하였다. 가져오기는 JSON-LD 1.1과 CSVW를 따르도록 변경하였으며, 현재의 차이는 8절에 정리하였다.
 
-검토는 그 차이 가운데 일부를 선택하였다. 아래의 decimal 변환, leanonia가 적용하지 않는 CSVW 기능, `not supported`로 유지하는 CSVW 값, 셀을 검사하는 datatype이 이에 해당한다. leanonia는 이 선택을 따르며, 이후의 0.x 버전은 다른 검토를 거쳐 선택을 변경할 수 있다.
+검토는 그 차이 가운데 일부를 선택하였다. 아래의 decimal 변환, leanonia가 적용하지 않는 CSVW 기능, `not supported`로 유지하는 CSVW 값, 셀을 검사하는 datatype이 이에 해당한다. 마지막 세 항목은 이후의 SHACL Core 확장에 대한 검토에서 선택하였다. 이 확장은 시험의 `not`, 쌍 비교, 경로 `alternative`와 `zeroOrMore`를 추가하였다. leanonia는 이 선택을 따르며, 이후의 0.x 버전은 다른 검토를 거쳐 선택을 변경할 수 있다.
 
 - `slots`의 자리는 값이나 어느 표시(알 수 없음, 없음, 미정)로도 만족된다. 필수 속성을 의미하지 않으며, 값을 요구하려면 `test := .minCount 1`인 규칙을 추가한다.
 - caffeine 예제의 RDF 데이터는 각 측정을 QUDT 값 노드로 기록한다. 가져오기는 OBI 방식의 값과 단위 진술을 읽지 않는다.
 - `xsd:decimal`로 변환한 JSON 수는 rdflib 7.6.0과 같이 작성한 자릿수를 유지하므로, leanonia와 rdflib은 같은 값을 읽는다. JSON-LD 1.1은 `79.9`를 `"7.99E1"^^xsd:decimal`로 기록한다.
 - SHACL 일치는 입력 파일 대신 렌더링(`--view`)에서 확인한다.
 - `shacl`은 SHACL Core가 표현할 수 없는 규칙을 거부하며, `check`는 그 규칙을 받아들인다.
-- 질의 경로는 모든 `Path` 형태(`prop`, `inv`, `seq`, `plus`)를 사용할 수 있다. 질의 변수는 채워진 값에만 대응하며, 표시에는 대응하지 않는다.
+- 질의 경로는 모든 `Path` 형태(`prop`, `inv`, `seq`, `alternative`, `plus`, `zeroOrMore`)를 사용할 수 있다. 질의 변수는 채워진 값에만 대응하며, 표시에는 대응하지 않는다.
+- 시험의 `not t`는 미정 자리를 어떻게 채워도 `t`가 성립할 때만 위반이며, 미정 자리의 채움으로 `t`가 성립할 수 있으면 미정이다. 조건의 `not`은 현재 값을 두 진릿값으로 판정한다.
+- 쌍 비교 `equals`, `disjoint`, `lessThan`, `lessThanOrEquals`는 두 쪽 모두 채워진 값만 읽는다. 어느 쪽의 표시도 무시한다.
 
-## 16. 더 읽을 문서
+## 18. 더 읽을 문서
 
 - [README.md](../../README.md). 영문 사용 안내이며, 이 문서와 같은 사실을 다룬다.
 - [docs/api/schema.md](../api/schema.md). `Schema`, `Rule`, `Ontology`, `Binding`을 포함한 스키마의 이름

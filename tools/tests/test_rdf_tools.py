@@ -8,6 +8,7 @@ import rdflib
 
 TOOLS = Path(__file__).resolve().parent.parent
 XSD = "http://www.w3.org/2001/XMLSchema#"
+DATE_TIME = "<http://www.w3.org/2001/XMLSchema#dateTime>"
 DECIMAL = "<http://www.w3.org/2001/XMLSchema#decimal>"
 DOUBLE = "<http://www.w3.org/2001/XMLSchema#double>"
 INTEGER = "<http://www.w3.org/2001/XMLSchema#integer>"
@@ -247,3 +248,66 @@ def test_expected_keeps_decimal_coerced_numbers_and_integers(tmp_path):
         f'<http://example.org/s> <http://example.org/n> "12"^^{INTEGER} .',
         f'<http://example.org/s> <http://example.org/n> "-7"^^{INTEGER} .'])
     assert tool("rdf_compare.py", meant, written).returncode == 0
+
+
+DATE_TIMES = [
+    ("2026-12-01T09:30:00+09:00", "dateTime", "2026-12-01T00:30:00Z"),
+    ("2026-12-01T00:30:00-00:00", "dateTimeStamp", "2026-12-01T00:30:00Z"),
+    ("2026-12-01T09:30:00", "dateTime", "2026-12-01T09:30:00"),
+    ("2026-12-01T09:30:00", "dateTimeStamp", None),
+    ("2026-12-01T09:30:00+14:00", "dateTime", "2026-11-30T19:30:00Z"),
+    ("2026-12-01T09:30:00-14:00", "dateTimeStamp", "2026-12-01T23:30:00Z"),
+    ("2026-12-01T09:30:00+14:01", "dateTime", None),
+    ("2026-12-01T09:30:00-14:01", "dateTimeStamp", None),
+    ("2026-12-01T09:30:00+13:60", "dateTime", None),
+    ("2026-12-01T24:00:00", "dateTime", None),
+    ("2026-12-01T24:00:00Z", "dateTimeStamp", None),
+    ("2026-12-31T23:59:60Z", "dateTime", None),
+    ("2026-12-01T09:60:00Z", "dateTime", None),
+    ("2024-02-29T12:00:00", "dateTime", "2024-02-29T12:00:00"),
+    ("2000-02-29T12:00:00Z", "dateTime", "2000-02-29T12:00:00Z"),
+    ("2023-02-29T12:00:00", "dateTime", None),
+    ("1900-02-29T12:00:00Z", "dateTime", None),
+    ("2024-03-01T05:30:00+14:00", "dateTime", "2024-02-29T15:30:00Z"),
+    ("2023-03-01T05:30:00+14:00", "dateTime", "2023-02-28T15:30:00Z"),
+    ("2026-12-31T23:30:00-01:00", "dateTime", "2027-01-01T00:30:00Z"),
+    ("9999-12-31T23:59:59Z", "dateTime", "9999-12-31T23:59:59Z"),
+    ("9999-12-31T23:30:00", "dateTime", "9999-12-31T23:30:00"),
+    ("9999-12-31T23:30:00-01:00", "dateTime", None),
+    ("0001-01-01T00:00:00Z", "dateTimeStamp", "0001-01-01T00:00:00Z"),
+    ("0001-01-01T00:30:00+01:00", "dateTime", None),
+    ("0000-01-01T00:00:00Z", "dateTime", None),
+    ("10000-01-01T00:00:00Z", "dateTime", None),
+    ("-0001-01-01T00:00:00Z", "dateTime", None),
+    ("2026-12-01T09:30:00.1234567890+09:00", "dateTime", "2026-12-01T00:30:00.123456789Z"),
+    ("2026-12-01T09:30:00.0000001Z", "dateTimeStamp", "2026-12-01T09:30:00.0000001Z"),
+    ("2026-12-01T09:30:00.000", "dateTime", "2026-12-01T09:30:00"),
+    ("2026-12-01T09:30:00.", "dateTime", None),
+    ("2026-12-01 09:30:00Z", "dateTime", None),
+    ("2026-12-1T09:30:00Z", "dateTime", None),
+    ("2026-12-01T09:30:00+09:00", "string", None),
+]
+
+
+@pytest.mark.parametrize("lexical, datatype, written", DATE_TIMES)
+def test_expected_writes_date_times_in_utc(rdf_expected, lexical, datatype, written):
+    read = rdflib.Literal(lexical, datatype=XSD + datatype)
+    meant = read if written is None else rdflib.Literal(written, datatype=XSD + "dateTime")
+    term = rdf_expected.normalize_date_time(read)
+    assert (str(term), term.datatype) == (str(meant), meant.datatype)
+
+
+def test_expected_writes_one_quad_for_one_instant(tmp_path):
+    case = tmp_path / "cases" / "ttl" / "times.ttl"
+    case.parent.mkdir(parents=True)
+    case.write_text("\n".join([
+        "@prefix ex: <http://example.org/> .",
+        "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .",
+        'ex:s ex:at "2026-12-01T09:30:00+09:00"^^xsd:dateTime ,',
+        '    "2026-12-01T00:30:00.000Z"^^xsd:dateTimeStamp ,',
+        '    "2026-12-01T24:00:00"^^xsd:dateTime .']), encoding="utf-8")
+    out = tmp_path / "expected"
+    assert tool("rdf_expected.py", tmp_path / "cases", out).returncode == 0
+    assert (out / "ttl" / "times.nq").read_text(encoding="utf-8").splitlines() == [
+        f'<http://example.org/s> <http://example.org/at> "2026-12-01T00:30:00Z"^^{DATE_TIME} .',
+        f'<http://example.org/s> <http://example.org/at> "2026-12-01T24:00:00"^^{DATE_TIME} .']

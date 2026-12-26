@@ -55,11 +55,16 @@ def Term.value? (find : IRI → Option NodeId) (σ : Assignment) : Term → Opti
 
 end Query
 
+-- ANCHOR: sat
+def Graph.Occurs {S : Schema} (g : Graph S) (v : Value NodeId) : Prop :=
+  (∃ n, v = .node n ∧ g.Entity n) ∨ ∃ x p, Slot.filled v ∈ g.cells x p
+
 def Graph.Sat {S : Schema} (g : Graph S) (find : IRI → Option NodeId)
     (σ : Query.Assignment) : Query.Atom S → Prop
   | .path s p o => ∃ v w, s.value? find σ = some v ∧ o.value? find σ = some w ∧
-      g.Reach p v (.filled w)
+      g.Occurs v ∧ g.Reach p v (.filled w)
   | .isA t c => ∃ n, t.value? find σ = some (.node n) ∧ g.hasType n c = true
+-- ANCHOR_END: sat
 
 def Graph.Answers {S : Schema} (g : Graph S) (find : IRI → Option NodeId)
     (pattern : List (Query.Atom S)) (select : List String) (row : List (Value NodeId)) : Prop :=
@@ -87,6 +92,11 @@ def Term.bind (find : IRI → Option NodeId) (β : Solution) (t : Term) (v : Val
 def starts {S : Schema} (idx : Check.Index S) : List (Value NodeId) :=
   Util.dedup (idx.subjects.map .node ++ idx.holders.keys)
 
+def occurs {S : Schema} (idx : Check.Index S) (v : Value NodeId) : Bool :=
+  idx.holders.contains v || match v with
+    | .node n => idx.cells.contains n || idx.classes.contains n
+    | .lit _ => false
+
 def ends {S : Schema} (idx : Check.Index S) (p : Path S.Property) (v : Value NodeId) :
     List (Value NodeId × Value NodeId) :=
   (idx.follow p v).filterMap fun c => c.filled?.map (v, ·)
@@ -94,8 +104,9 @@ def ends {S : Schema} (idx : Check.Index S) (p : Path S.Property) (v : Value Nod
 def pairs {S : Schema} (idx : Check.Index S) (find : IRI → Option NodeId) (β : Solution)
     (s : Term) (p : Path S.Property) (o : Term) : List (Value NodeId × Value NodeId) :=
   match s.value? find β.assignment, o.value? find β.assignment with
-  | some v, _ => ends idx p v
-  | none, some w => (ends idx p.reverse w).map fun (w, v) => (v, w)
+  | some v, _ => if occurs idx v then ends idx p v else []
+  | none, some w =>
+    ((ends idx p.reverse w).map fun (w, v) => (v, w)).filter fun pair => occurs idx pair.1
   | none, none => (starts idx).flatMap (ends idx p)
 
 def members {S : Schema} (idx : Check.Index S) (find : IRI → Option NodeId) (β : Solution)
@@ -146,6 +157,7 @@ def Literal.csv : Literal → String
   | .integer i => toString i
   | .decimal d => toString d
   | .date d => toString d
+  | .dateTime t => t.lexical
   | .quantity q => s!"{q.value} {q.unit.val}"
   | .raw lexical datatype => Util.csvQuote lexical ++ "^^" ++ datatype.val
   | l@(.rawQuantity _ _) => Util.csvQuote l.show

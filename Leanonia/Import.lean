@@ -140,6 +140,12 @@ def intoContext (context : Option IRI) (quads : Array Quad) : Array Quad :=
   | some g => quads.map ({ · with graph := some (.iri g) })
   | none => quads
 
+def normalized : Term → Term
+  | .typed lexical datatype => match Lexical.literal lexical datatype with
+    | .dateTime t => .typed t.lexical (xsd "dateTime")
+    | _ => .typed lexical datatype
+  | t => t
+
 def read (sources : List Source) : IO (Warned (Except (List ReadError) Input)) := do
   let mut all : Array Quad := #[]
   let mut errors : Array ReadError := #[]
@@ -156,7 +162,8 @@ def read (sources : List Source) : IO (Warned (Except (List ReadError) Input)) :
       | .ok quads => all := all ++ intoContext source.context quads
       | .error e => errors := errors.push e
   let result := if errors.isEmpty then
-      .ok { files := sources.map (·.path), quads := dedup all }
+      .ok { files := sources.map (·.path),
+            quads := dedup (all.map fun q => { q with object := normalized q.object }) }
     else .error errors.toList
   return { warnings := byPosition warnings, result }
 

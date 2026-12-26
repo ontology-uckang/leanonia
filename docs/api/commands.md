@@ -223,7 +223,7 @@ These are the usage errors of `run`:
 | `argument <token> comes after the files; give arguments right after the action name` | `<name>=<value>` after a file |
 | `--strict-vocabulary belongs to check` | `--strict-vocabulary` |
 
-[actions.md](actions.md) describes how arguments are read for each range, the local check, and the JSON output.
+An argument is read by the range of its parameter. A `langString` argument is written `<text>@<tag>` and split at the last `@`, such as `title=Presse@de`. A `datatypes` argument gets the first datatype of the list that reads its text. [actions.md](actions.md) describes how arguments are read for each range, the local check, and the JSON output.
 
 ### `query`
 
@@ -348,35 +348,112 @@ The position is the start of the key, the term, the `@id` or `@reverse` value, t
 - In `read the property "<property>" in <place> as <value>`, `<value>` is the value that leanonia uses, written in JSON, such as `false`, `"und"`, `""`, `[]`, or `{}`. It is the default of the property, or the empty value that CSVW gives a property without a default, such as `""` for `aboutUrl`.
 - `<reason>` for a CSVW property value that CSVW does not allow is `it must be <what CSVW allows>, found <found>`, such as `it must be true or false, found "yes"`, or a sentence about the value, such as `"en_US" is not a language tag` or `"decimals" is not a built-in datatype`. `<found>` shows a number as written, a string in quotes, `true` or `false` as written, and any other value by its kind: `an array`, `an object`, or `null`.
 - `<reason>` for a CSVW feature that leanonia does not apply is `leanonia does not apply transformations` for `transformations`, `leanonia does not check foreign keys` for `foreignKeys`, `leanonia reads each cell in the standard form of its datatype` for `format`, and `leanonia does not check datatype constraints` for the other nine datatype constraints, such as `minimum`.
-- leanonia checks the cells of the datatypes `boolean`, `integer`, `decimal`, `date`, `number`, `double`, and `float`, and of a datatype whose `base` is one of them. `<datatype>` is that name or that base. A cell of another datatype keeps its datatype without a warning.
+- leanonia checks the cells of the datatypes `boolean`, `integer`, `decimal`, `date`, `dateTime`, `datetime`, `dateTimeStamp`, `number`, `double`, and `float`, and of a datatype whose `base` is one of them. `<datatype>` is that name or that base. A cell of another datatype keeps its datatype without a warning.
 - A line break inside a key or a cell appears as `\n`, and a carriage return as `\r`, so each warning is one line, such as `read the cell "4\r\n2" as a string: it is not a valid integer (column "n")`.
 
 ### Examples of each kind
 
-In these three examples, standard output goes to a file, so the terminal shows only the warnings:
+In these examples, standard output goes to a file, so the terminal shows only the warnings. `examples/plant/dropped.jsonld` uses a misspelled key and a key in the form of a keyword:
 
 ```text
-$ lake exe plant quads evals/cases/import/jsonld/dropped.jsonld > dropped.nq
-evals/cases/import/jsonld/dropped.jsonld:15:3: warning: ignored the key "inspecter": it does not expand to an IRI (define it in the context or set @vocab)
-evals/cases/import/jsonld/dropped.jsonld:16:3: warning: ignored the key "@comment": it has the form of a keyword, and JSON-LD has no keyword @comment
-$ lake exe plant quads evals/cases/import/csvw/ignored.csv > ignored.nq
-evals/cases/import/csvw/ignored.csv-metadata.json:5:3: warning: ignored the property "note" in a table: CSVW does not define it there
-evals/cases/import/csvw/ignored.csv-metadata.json:6:31: warning: ignored the property "delimeter" in a dialect: CSVW does not define it there
-evals/cases/import/csvw/ignored.csv-metadata.json:9:5: warning: ignored the property "language" in a table schema: CSVW does not define it there
-evals/cases/import/csvw/ignored.csv-metadata.json:14:62: warning: ignored the property "datatyp" in a column: CSVW does not define it there
-$ lake exe plant quads evals/cases/import/csvw/invalid.csv > invalid.nq
-evals/cases/import/csvw/invalid.csv-metadata.json:4:3: warning: ignored the property "transformations" in a table: leanonia does not apply transformations
-evals/cases/import/csvw/invalid.csv-metadata.json:6:20: warning: read the property "textDirection" in a table as "inherit": it must be "ltr", "rtl", "auto", or "inherit", found "forwards"
-evals/cases/import/csvw/invalid.csv-metadata.json:7:25: warning: read the property "header" in a dialect as true: it must be true or false, found "yes"
-evals/cases/import/csvw/invalid.csv-metadata.json:7:44: warning: read the property "skipRows" in a dialect as 0: it must be a whole number, found -1
-evals/cases/import/csvw/invalid.csv-metadata.json:7:56: warning: read the property "trim" in a dialect as true: it must be true, false, "true", "false", "start", or "end", found 1
-evals/cases/import/csvw/invalid.csv-metadata.json:10:13: warning: read the property "lang" in a table schema as "und": "en_US" is not a language tag
-evals/cases/import/csvw/invalid.csv-metadata.json:11:5: warning: ignored the property "foreignKeys" in a table schema: leanonia does not check foreign keys
-evals/cases/import/csvw/invalid.csv-metadata.json:14:50: warning: read the property "required" in a column as false: it must be true or false, found "yes"
-evals/cases/import/csvw/invalid.csv-metadata.json:15:59: warning: ignored an item of the property "titles" in a column: it must be a string, found 1
-evals/cases/import/csvw/invalid.csv-metadata.json:18:40: warning: ignored the property "maximum" in a datatype: leanonia does not check datatype constraints
-evals/cases/import/csvw/invalid.csv-metadata.json:20:87: warning: ignored an item of the property "null" in a column: it must be a string, found 0
-evals/cases/import/csvw/invalid.csv-metadata.json:21:26: warning: read the property "suppressOutput" in a column as false: it must be true or false, found "no"
+$ lake exe plant quads examples/plant/dropped.jsonld > dropped.nq
+examples/plant/dropped.jsonld:15:3: warning: ignored the key "inspecter": it does not expand to an IRI (define it in the context or set @vocab)
+examples/plant/dropped.jsonld:16:3: warning: ignored the key "@comment": it has the form of a keyword, and JSON-LD has no keyword @comment
+```
+
+This table, `ignored.csv`, has a metadata file, `ignored.csv-metadata.json`, with four misspelled or misplaced properties:
+
+```text
+id,failure mode,parts replaced,downtime
+anomaly_51,seal leak,2,3.5
+anomaly_52,bearing wear,1,6.25
+```
+
+```json
+{
+  "@context": "http://www.w3.org/ns/csvw",
+  "url": "ignored.csv",
+  "dc:title": "Repairs on line 3",
+  "note": "downtime is in hours",
+  "dialect": {"header": true, "delimeter": ","},
+  "tableSchema": {
+    "aboutUrl": "http://example.org/plant/data#{id}",
+    "language": "en",
+    "columns": [
+      {"name": "id", "titles": "id", "suppressOutput": true},
+      {"name": "failure_mode", "titles": "failure mode",
+       "propertyUrl": "http://example.org/plant/maintenance#failureMode"},
+      {"name": "parts_replaced", "titles": "parts replaced", "datatyp": "integer",
+       "propertyUrl": "http://example.org/plant/maintenance#partsReplaced"},
+      {"name": "downtime", "titles": "downtime", "datatype": "decimal",
+       "propertyUrl": "http://example.org/plant/maintenance#downtimeHours"},
+      {"virtual": true, "propertyUrl": "rdf:type",
+       "valueUrl": "http://example.org/plant/maintenance#Failure"}
+    ]
+  }
+}
+```
+
+```text
+$ lake exe plant quads ignored.csv > ignored.nq
+ignored.csv-metadata.json:5:3: warning: ignored the property "note" in a table: CSVW does not define it there
+ignored.csv-metadata.json:6:31: warning: ignored the property "delimeter" in a dialect: CSVW does not define it there
+ignored.csv-metadata.json:9:5: warning: ignored the property "language" in a table schema: CSVW does not define it there
+ignored.csv-metadata.json:14:62: warning: ignored the property "datatyp" in a column: CSVW does not define it there
+```
+
+This table, `invalid.csv`, has a metadata file, `invalid.csv-metadata.json`, with values that CSVW does not allow and features that leanonia does not apply:
+
+```text
+id,failure mode,parts replaced,downtime
+anomaly_61,  belt slip  ,2,1.5
+anomaly_62,motor overheat,6,-
+```
+
+```json
+{
+  "@context": "http://www.w3.org/ns/csvw",
+  "url": "invalid.csv",
+  "transformations": [{"url": "repairs.xsl", "targetFormat": "http://www.w3.org/1999/xhtml",
+                       "scriptFormat": "http://www.w3.org/1999/XSL/Transform"}],
+  "textDirection": "forwards",
+  "dialect": {"header": "yes", "skipRows": -1, "trim": 1},
+  "tableSchema": {
+    "aboutUrl": "http://example.org/plant/data#{id}",
+    "lang": "en_US",
+    "foreignKeys": [{"columnReference": "id",
+                     "reference": {"resource": "anomalies.csv", "columnReference": "id"}}],
+    "columns": [
+      {"name": "id", "titles": "id", "required": "yes", "suppressOutput": true},
+      {"name": "failure_mode", "titles": ["failure mode", 1],
+       "propertyUrl": "http://example.org/plant/maintenance#failureMode"},
+      {"name": "parts_replaced", "titles": "parts replaced",
+       "datatype": {"base": "integer", "maximum": 4},
+       "propertyUrl": "http://example.org/plant/maintenance#partsReplaced"},
+      {"name": "downtime", "titles": "downtime", "datatype": "decimal", "null": ["-", 0],
+       "suppressOutput": "no",
+       "propertyUrl": "http://example.org/plant/maintenance#downtimeHours"},
+      {"virtual": true, "propertyUrl": "rdf:type",
+       "valueUrl": "http://example.org/plant/maintenance#Failure"}
+    ]
+  }
+}
+```
+
+```text
+$ lake exe plant quads invalid.csv > invalid.nq
+invalid.csv-metadata.json:4:3: warning: ignored the property "transformations" in a table: leanonia does not apply transformations
+invalid.csv-metadata.json:6:20: warning: read the property "textDirection" in a table as "inherit": it must be "ltr", "rtl", "auto", or "inherit", found "forwards"
+invalid.csv-metadata.json:7:25: warning: read the property "header" in a dialect as true: it must be true or false, found "yes"
+invalid.csv-metadata.json:7:44: warning: read the property "skipRows" in a dialect as 0: it must be a whole number, found -1
+invalid.csv-metadata.json:7:56: warning: read the property "trim" in a dialect as true: it must be true, false, "true", "false", "start", or "end", found 1
+invalid.csv-metadata.json:10:13: warning: read the property "lang" in a table schema as "und": "en_US" is not a language tag
+invalid.csv-metadata.json:11:5: warning: ignored the property "foreignKeys" in a table schema: leanonia does not check foreign keys
+invalid.csv-metadata.json:14:50: warning: read the property "required" in a column as false: it must be true or false, found "yes"
+invalid.csv-metadata.json:15:59: warning: ignored an item of the property "titles" in a column: it must be a string, found 1
+invalid.csv-metadata.json:18:40: warning: ignored the property "maximum" in a datatype: leanonia does not check datatype constraints
+invalid.csv-metadata.json:20:87: warning: ignored an item of the property "null" in a column: it must be a string, found 0
+invalid.csv-metadata.json:21:26: warning: read the property "suppressOutput" in a column as false: it must be true or false, found "no"
 ```
 
 This file, `keys.jsonld`, defines three terms that leanonia ignores and uses two keys that give no triple:
@@ -408,11 +485,37 @@ keys.jsonld:11:3: warning: the key "a/b:c" expands to a/b:c, which is not an abs
 <http://example.org/b> <http://example.org/name> "B" .
 ```
 
-A malformed CSV cell becomes a string. The string still fails the `range` rule of an integer property:
+A malformed CSV cell becomes a string. The string still fails the `range` rule of an integer property. This table, `defects.csv`, has the metadata file `defects.csv-metadata.json`:
 
 ```text
-$ lake exe plant check evals/cases/import/csvw/defects.csv --context http://example.org/plant/graph/quality
-evals/cases/import/csvw/defects.csv:2:33: warning: read the cell "twelve" as a string: it is not a valid integer (column "affected_units")
+id,defect type,affected units
+anomaly_31,"warping, ""minor""",twelve
+anomaly_33,cracking," 7 "
+anomaly_34,pitting,0
+```
+
+```json
+{
+  "@context": "http://www.w3.org/ns/csvw",
+  "url": "defects.csv",
+  "tableSchema": {
+    "aboutUrl": "http://example.org/plant/data#{id}",
+    "columns": [
+      {"name": "id", "titles": "id", "suppressOutput": true},
+      {"name": "defect_type", "titles": "defect type",
+       "propertyUrl": "http://example.org/plant/quality#defectType"},
+      {"name": "affected_units", "titles": "affected units", "datatype": "integer",
+       "propertyUrl": "http://example.org/plant/quality#affectedUnits"},
+      {"virtual": true, "propertyUrl": "rdf:type",
+       "valueUrl": "http://example.org/plant/quality#DefectCause"}
+    ]
+  }
+}
+```
+
+```text
+$ lake exe plant check defects.csv --context http://example.org/plant/graph/quality
+defects.csv:2:33: warning: read the cell "twelve" as a string: it is not a valid integer (column "affected_units")
 read: 9 quads, 1 context (quality)
 checked: 3 entities in 4 contexts (default, maintenance, quality, safety)
 violations: 2

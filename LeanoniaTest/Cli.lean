@@ -880,6 +880,20 @@ def tagged : Schema :=
       [{ name := "severity-tagged", target := .classes [.hazard], path := .prop .severity,
          test := .each (.oneOf [.lit (.langString "high" "en")]) }] }
 
+def unassignedRule : Rule Library.Class Library.Property :=
+  { name := "unassigned", target := .classes [.reservation], path := .prop .recipient,
+    test := .not (.minCount 1) }
+
+def unassigned : Schema :=
+  { Library.schema with rules := Library.schema.rules ++ [unassignedRule] }
+
+def borrowerNamedRule : Rule Library.Class Library.Property :=
+  { name := "borrower-named", target := .objectsOf .borrower, path := .prop .name,
+    test := .minCount 1 }
+
+def borrowerNamed : Schema :=
+  { Library.schema with rules := Library.schema.rules ++ [borrowerNamedRule] }
+
 def quantityList : Schema :=
   { Plant.Base.schema with
     rules := Plant.Base.schema.rules ++
@@ -900,6 +914,599 @@ def quantityList : Schema :=
 #guard Shacl.problems quantityList == []
 #guard Schema.problems quantityList ==
   ["rule temperature-set: oneOf lists a quantity, which RDF writes as a value node"]
+#guard Shacl.problems unassigned == []
+
+#guard Shacl.namedShape
+    (Shacl.fixedPrefixes ++ [("lib", "http://example.org/library#"),
+      ("shapes", "http://example.org/library/shapes#")])
+    (Shacl.exportRule unassigned unassignedRule) ==
+  "shapes:unassigned a sh:NodeShape ;\n" ++
+  "  sh:targetClass lib:Reservation ;\n" ++
+  "  sh:not [\n" ++
+  "    sh:property [\n" ++
+  "      sh:path lib:recipient ;\n" ++
+  "      sh:qualifiedValueShape [\n" ++
+  "        sh:not [\n" ++
+  "          sh:or (\n" ++
+  "            [ sh:hasValue hrdf:Absent ]\n" ++
+  "            [ sh:class hrdf:Void ]\n" ++
+  "          )\n" ++
+  "        ]\n" ++
+  "      ] ;\n" ++
+  "      sh:qualifiedMinCount 1\n" ++
+  "    ]\n" ++
+  "  ] .\n"
+
+#guard Shacl.problems borrowerNamed == []
+
+#guard Shacl.namedShape
+    (Shacl.fixedPrefixes ++ [("lib", "http://example.org/library#"),
+      ("shapes", "http://example.org/library/shapes#")])
+    (Shacl.exportRule borrowerNamed borrowerNamedRule) ==
+  "shapes:borrower-named a sh:NodeShape ;\n" ++
+  "  sh:targetObjectsOf lib:borrower ;\n" ++
+  "  sh:or (\n" ++
+  "    [ sh:not [ sh:nodeKind sh:IRI ] ]\n" ++
+  "    [ sh:hasValue hrdf:Absent ]\n" ++
+  "    [\n" ++
+  "      sh:property [\n" ++
+  "        sh:path lib:name ;\n" ++
+  "        sh:qualifiedValueShape [ sh:not [ sh:hasValue hrdf:Absent ] ] ;\n" ++
+  "        sh:qualifiedMinCount 1\n" ++
+  "      ]\n" ++
+  "    ]\n" ++
+  "  ) .\n"
+
+namespace Pairs
+
+def voc (s : String) : IRI := ⟨"http://example.org/pairs#" ++ s⟩
+def ex (s : String) : IRI := ⟨"http://example.org/pairs/data#" ++ s⟩
+
+inductive Class where
+  | pair | band | note
+  deriving DecidableEq, Repr
+
+inductive Property where
+  | a | b | lo | hi | label | title
+  deriving DecidableEq, Repr
+
+def equalsRule : Rule Class Property :=
+  { name := "a-equals-b", target := .classes [.pair], path := .prop .a, test := .equals .b }
+
+def orderRule : Rule Class Property :=
+  { name := "lo-lt-hi", target := .classes [.band], path := .prop .lo, test := .lessThan .hi }
+
+abbrev schema : Schema where
+  name := "default"
+  shapeNamespace := "http://example.org/pairs/shapes#"
+  Class := Class
+  Property := Property
+  classes := [.pair, .band, .note]
+  properties := [.a, .b, .lo, .hi, .label, .title]
+  classIri
+    | .pair => voc "Pair"
+    | .band => voc "Band"
+    | .note => voc "Note"
+  propertyIri
+    | .a => voc "a"
+    | .b => voc "b"
+    | .lo => voc "lo"
+    | .hi => voc "hi"
+    | .label => voc "label"
+    | .title => voc "title"
+  range
+    | .a | .b => .decimal
+    | .lo => .integer
+    | .hi => .decimal
+    | .label | .title => .text
+  rules := [equalsRule, orderRule,
+    { name := "label-disjoint-title", target := .classes [.note], path := .prop .label,
+      test := .disjoint .title }]
+
+abbrev ontology : Ontology := .single "pairs" schema
+  [("voc", "http://example.org/pairs#"), ("ex", "http://example.org/pairs/data#")]
+
+def records : Records ontology where
+  base := [
+    node (ex "p1") [.pair] [has .a ⟨10, 1⟩, has .b ⟨10, 1⟩],
+    node (ex "p2") [.pair] [has .a ⟨10, 1⟩, unknown .a, has .b ⟨10, 1⟩],
+    node (ex "p3") [.pair] [has .a ⟨10, 1⟩, void .b (ex "v3")],
+    node (ex "b1") [.band] [has .lo 1, has .hi ⟨20, 1⟩],
+    node (ex "b2") [.band] [has .lo 1, unknown .hi],
+    node (ex "n1") [.note] [has .label { value := "a", lang := some "en" }],
+    node (ex "n2") [.note] [has .label { value := "a", lang := some "en-GB" }] ]
+
+def problems : List String :=
+  let d := records.build
+  ontology.contexts.flatMap fun c => Shacl.dataProblems (d.view.get c) d.iri
+
+end Pairs
+
+#guard Shacl.problems Pairs.schema == []
+#guard Pairs.problems == [
+  "rule a-equals-b: http://example.org/pairs/data#p2 has a value next to a mark or a void " ++
+    "on one side; SHACL compares every value node",
+  "rule lo-lt-hi: http://example.org/pairs/data#b2 has an unknown, void or quantity value, " ++
+    "which RDF writes as a blank node; SHACL engines stop on a blank node in an order comparison",
+  "rule label-disjoint-title: http://example.org/pairs/data#n2 has a language tag with " ++
+    "capital letters; SHACL engines compare language tags without case"]
+
+#guard Shacl.namedShape
+    (Shacl.fixedPrefixes ++ [("voc", "http://example.org/pairs#"),
+      ("shapes", "http://example.org/pairs/shapes#")])
+    (Shacl.exportRule Pairs.schema Pairs.equalsRule) ==
+  "shapes:a-equals-b a sh:NodeShape ;\n" ++
+  "  sh:targetClass voc:Pair ;\n" ++
+  "  sh:or (\n" ++
+  "    [\n" ++
+  "      sh:property [\n" ++
+  "        sh:path voc:a ;\n" ++
+  "        sh:qualifiedValueShape [\n" ++
+  "          sh:not [\n" ++
+  "            sh:or (\n" ++
+  "              [ sh:class hrdf:Unknown ]\n" ++
+  "              [ sh:hasValue hrdf:Absent ]\n" ++
+  "              [ sh:class hrdf:Void ]\n" ++
+  "            )\n" ++
+  "          ]\n" ++
+  "        ] ;\n" ++
+  "        sh:qualifiedMaxCount 0\n" ++
+  "      ] ;\n" ++
+  "      sh:property [\n" ++
+  "        sh:path voc:b ;\n" ++
+  "        sh:qualifiedValueShape [\n" ++
+  "          sh:not [\n" ++
+  "            sh:or (\n" ++
+  "              [ sh:class hrdf:Unknown ]\n" ++
+  "              [ sh:hasValue hrdf:Absent ]\n" ++
+  "              [ sh:class hrdf:Void ]\n" ++
+  "            )\n" ++
+  "          ]\n" ++
+  "        ] ;\n" ++
+  "        sh:qualifiedMaxCount 0\n" ++
+  "      ]\n" ++
+  "    ]\n" ++
+  "    [\n" ++
+  "      sh:property [\n" ++
+  "        sh:path voc:a ;\n" ++
+  "        sh:equals voc:b\n" ++
+  "      ]\n" ++
+  "    ]\n" ++
+  "  ) .\n"
+
+namespace Nested
+
+def voc (s : String) : IRI := ⟨"http://example.org/nested#" ++ s⟩
+
+inductive Class where
+  | device | box
+  deriving DecidableEq, Repr
+
+inductive Property where
+  | part | label | mass | tag | start | finish | parent | site
+  deriving DecidableEq, Repr
+
+def labelled : ValueTest Class Property := .property (.prop .label) (.minCount 1)
+
+def partLabelled : Rule Class Property :=
+  { name := "part-labelled", target := .classes [.device], path := .prop .part,
+    test := .each labelled }
+
+def oneLabelledPart : Rule Class Property :=
+  { name := "one-labelled-part", target := .classes [.device], path := .prop .part,
+    test := .maxCountOf 1 labelled }
+
+def labelledPartMass : Rule Class Property :=
+  { name := "labelled-part-mass", target := .classes [.device], path := .prop .mass,
+    test := .minCount 1, when := .some (.prop .part) labelled }
+
+def partDescribed : Rule Class Property :=
+  { name := "part-described", target := .classes [.device], path := .prop .part,
+    test := .each (.node [(.prop .label, .minCount 1), (.prop .mass, .maxCount 1)]) }
+
+abbrev schema : Schema where
+  name := "default"
+  shapeNamespace := "http://example.org/nested/shapes#"
+  Class := Class
+  Property := Property
+  classes := [.device, .box]
+  properties := [.part, .label, .mass, .tag, .start, .finish, .parent, .site]
+  classIri
+    | .device => voc "Device"
+    | .box => voc "Box"
+  propertyIri
+    | .part => voc "part"
+    | .label => voc "label"
+    | .mass => voc "mass"
+    | .tag => voc "tag"
+    | .start => voc "start"
+    | .finish => voc "end"
+    | .parent => voc "parent"
+    | .site => voc "site"
+  range
+    | .part | .parent | .site => .anyEntity
+    | .label | .tag => .string
+    | .mass => .decimal
+    | .start | .finish => .integer
+  rules := [partLabelled, oneLabelledPart, labelledPartMass, partDescribed]
+
+def refused : Schema :=
+  { schema with
+    rules := [
+      { name := "tag-holders-ordered", target := .classes [.box], path := .prop .tag,
+        test := .each (.property (.inv .tag)
+          (.each (.property (.prop .start) (.lessThan .finish)))) },
+      { name := "parent-then-inverse", target := .classes [.box], path := .prop .part,
+        test := .each (.property (.seq (.prop .parent) (.inv .site)) (.maxCount 5)) },
+      { name := "sited-part-tagged", target := .classes [.box], path := .prop .tag,
+        test := .minCount 1,
+        when := .some (.prop .part) (.property (.inv .site) (.minCount 1)) } ] }
+
+def nestedValues : Schema :=
+  { schema with
+    rules := [
+      { name := "part-label-min0", target := .classes [.device], path := .prop .part,
+        test := .each (.property (.prop .label) (.each (.minLength 0))) },
+      { name := "part-label-no-chars", target := .classes [.device], path := .prop .part,
+        test := .each (.property (.prop .label) (.each (.pattern [] 0 none))) },
+      { name := "part-label-control", target := .classes [.device], path := .prop .part,
+        test := .maxCountOf 0
+          (.property (.prop .label) (.each (.pattern [(Char.ofNat 10, 'z')] 0 none))) },
+      { name := "labelled-part-min0", target := .classes [.device], path := .prop .mass,
+        test := .minCount 1,
+        when := .some (.prop .part)
+          (.property (.prop .part) (.each (.property (.prop .label)
+            (.minCountOf 1 (.not (.minLength 0)))))) } ] }
+
+def nestedOrders : Schema :=
+  { schema with
+    rules := [
+      { name := "parts-below-finish", target := .classes [.device], path := .prop .part,
+        test := .each (.property (.zeroOrMore (.prop .part)) (.lessThan .finish)) },
+      { name := "start-or-parts-below", target := .classes [.device], path := .prop .part,
+        test := .each (.property (.prop .part)
+          (.minCountOf 1 (.property (.alternative (.prop .start) (.zeroOrMore (.prop .part)))
+            (.not (.lessThanOrEquals .finish))))) },
+      { name := "ordered-part-labelled", target := .classes [.device], path := .prop .label,
+        test := .minCount 1,
+        when := .some (.prop .part)
+          (.property (.zeroOrMore (.prop .part)) (.lessThanOrEquals .finish)) },
+      { name := "sub-parts-below-finish", target := .classes [.device], path := .prop .part,
+        test := .each (.property (.plus (.prop .part)) (.lessThan .finish)) },
+      { name := "parts-equal-tags", target := .classes [.device], path := .prop .part,
+        test := .each (.property (.zeroOrMore (.prop .part)) (.equals .tag)) } ] }
+
+def objectOrders : Schema :=
+  { schema with
+    rules := [
+      { name := "holders-ordered", target := .objectsOf .part, path := .inv .part,
+        test := .each (.property (.prop .start) (.lessThan .finish)) },
+      { name := "ordered-holder-labelled", target := .objectsOf .part, path := .prop .label,
+        test := .minCount 1,
+        when := .some (.inv .part) (.property (.prop .start) (.lessThan .finish)) },
+      { name := "held-parts-ordered", target := .objectsOf .part, path := .zeroOrMore (.prop .part),
+        test := .minCountOf 1 (.property (.prop .part)
+          (.each (.property (.prop .start) (.lessThanOrEquals .finish)))) },
+      { name := "sub-parts-ordered", target := .objectsOf .part, path := .prop .part,
+        test := .each (.property (.prop .start) (.lessThan .finish)) },
+      { name := "holders-equal", target := .objectsOf .part, path := .inv .part,
+        test := .each (.property (.prop .start) (.equals .finish)) } ] }
+
+def chain : Nat → Test Class Property → Test Class Property
+  | 0, t => t
+  | n + 1, t => .each (.property (.prop .part) (chain n t))
+
+def nots : Nat → ValueTest Class Property → ValueTest Class Property
+  | 0, t => t
+  | n + 1, t => .not (nots n t)
+
+def notConditions : Nat → Condition Class Property → Condition Class Property
+  | 0, c => c
+  | n + 1, c => .not (notConditions n c)
+
+def deep : Schema :=
+  { schema with
+    rules := [
+      { name := "deepest-chain", target := .classes [.device], path := .prop .part,
+        test := chain 3 (.each (.property (.prop .label) (.minCount 1))) },
+      { name := "chain-past-limit", target := .classes [.device], path := .prop .part,
+        test := chain 3 (.each (.property (.prop .label) (.maxCount 1))) },
+      { name := "five-chain", target := .classes [.device], path := .prop .part,
+        test := chain 4 (.each (.property (.prop .label) (.minCount 1))) },
+      { name := "deepest-not", target := .classes [.box], path := .prop .label,
+        test := .each (nots 13 (.minLength 1)) },
+      { name := "not-past-limit", target := .classes [.box], path := .prop .label,
+        test := .each (nots 14 (.minLength 1)) },
+      { name := "merged-and", target := .classes [.box], path := .prop .label,
+        test := .each (nots 13 (.and (.minLength 1) (.maxLength 9))) },
+      { name := "clashing-and", target := .classes [.box], path := .prop .label,
+        test := .each (nots 13 (.and (.minLength 1) (.minLength 2))) },
+      { name := "deepest-condition", target := .classes [.device], path := .prop .label,
+        test := .maxCount 5, when := notConditions 12 (.is .device) },
+      { name := "condition-past-limit", target := .classes [.device], path := .prop .label,
+        test := .maxCount 5, when := notConditions 13 (.is .device) } ] }
+
+def prefixes : List (String × String) :=
+  Shacl.fixedPrefixes ++ [("ex", "http://example.org/nested#"),
+    ("shapes", "http://example.org/nested/shapes#")]
+
+end Nested
+
+#guard Shacl.problems Nested.schema == []
+#guard Shacl.problems Nested.refused == [
+  "rule parent-then-inverse: an inverse step follows a step that may end at a marker; " ++
+    "a SHACL path would continue from the marker",
+  "rule tag-holders-ordered: the path of a nested shape may start with an inverse step; " ++
+    "SHACL engines also evaluate a nested shape at a marker and would continue from the marker",
+  "rule sited-part-tagged: the path of a nested shape may start with an inverse step; " ++
+    "SHACL engines also evaluate a nested shape at a marker and would continue from the marker"]
+
+#guard Shacl.problems Nested.nestedValues == [
+  "rule part-label-min0: minLength is 0; SHACL engines differ on a blank node",
+  "rule part-label-no-chars: a pattern lists no characters; SHACL engines reject an empty set",
+  "rule part-label-control: a pattern allows a control character; " ++
+    "SHACL engines differ on a line break at the end of a value",
+  "rule labelled-part-min0: minLength is 0; SHACL engines differ on a blank node"]
+
+#guard Shacl.problems Nested.nestedOrders == [
+  "rule parts-below-finish: an order comparison in a nested shape follows a path that may " ++
+    "stay at the value; SHACL engines also evaluate a nested shape at a marker " ++
+    "and stop on a blank node in an order comparison",
+  "rule start-or-parts-below: an order comparison in a nested shape follows a path that may " ++
+    "stay at the value; SHACL engines also evaluate a nested shape at a marker " ++
+    "and stop on a blank node in an order comparison",
+  "rule ordered-part-labelled: an order comparison in a nested shape follows a path that may " ++
+    "stay at the value; SHACL engines also evaluate a nested shape at a marker " ++
+    "and stop on a blank node in an order comparison"]
+
+#guard Shacl.problems Nested.objectOrders == [
+  "rule holders-ordered: an order comparison on the objects of a property follows a path " ++
+    "that may stay at the object or start with an inverse step; " ++
+    "SHACL engines stop on a blank node in an order comparison",
+  "rule ordered-holder-labelled: an order comparison on the objects of a property follows " ++
+    "a path that may stay at the object or start with an inverse step; " ++
+    "SHACL engines stop on a blank node in an order comparison",
+  "rule held-parts-ordered: an order comparison on the objects of a property follows a path " ++
+    "that may stay at the object or start with an inverse step; " ++
+    "SHACL engines stop on a blank node in an order comparison"]
+
+#guard Shacl.problems Nested.deep == [
+  "rule chain-past-limit: the SHACL shape nests shapes 15 levels deep; " ++
+    "pySHACL stops at 15 levels by default",
+  "rule five-chain: the SHACL shape nests shapes 17 levels deep; " ++
+    "pySHACL stops at 15 levels by default",
+  "rule not-past-limit: the SHACL shape nests shapes 15 levels deep; " ++
+    "pySHACL stops at 15 levels by default",
+  "rule clashing-and: the SHACL shape nests shapes 15 levels deep; " ++
+    "pySHACL stops at 15 levels by default",
+  "rule condition-past-limit: the SHACL shape nests shapes 15 levels deep; " ++
+    "pySHACL stops at 15 levels by default"]
+
+#guard Shacl.namedShape Nested.prefixes (Shacl.exportRule Nested.schema Nested.partLabelled) ==
+  "shapes:part-labelled a sh:PropertyShape ;\n" ++
+  "  sh:targetClass ex:Device ;\n" ++
+  "  sh:path ex:part ;\n" ++
+  "  sh:or (\n" ++
+  "    [ sh:class hrdf:Unknown ]\n" ++
+  "    [ sh:hasValue hrdf:Absent ]\n" ++
+  "    [ sh:class hrdf:Void ]\n" ++
+  "    [\n" ++
+  "      sh:node [\n" ++
+  "        sh:property [\n" ++
+  "          sh:path ex:label ;\n" ++
+  "          sh:qualifiedValueShape [ sh:not [ sh:hasValue hrdf:Absent ] ] ;\n" ++
+  "          sh:qualifiedMinCount 1\n" ++
+  "        ]\n" ++
+  "      ]\n" ++
+  "    ]\n" ++
+  "  ) .\n"
+
+#guard Shacl.namedShape Nested.prefixes (Shacl.exportRule Nested.schema Nested.oneLabelledPart) ==
+  "shapes:one-labelled-part a sh:PropertyShape ;\n" ++
+  "  sh:targetClass ex:Device ;\n" ++
+  "  sh:path ex:part ;\n" ++
+  "  sh:qualifiedValueShape [\n" ++
+  "    sh:not [\n" ++
+  "      sh:or (\n" ++
+  "        [ sh:class hrdf:Unknown ]\n" ++
+  "        [ sh:hasValue hrdf:Absent ]\n" ++
+  "        [ sh:class hrdf:Void ]\n" ++
+  "      )\n" ++
+  "    ] ;\n" ++
+  "    sh:node [\n" ++
+  "      sh:property [\n" ++
+  "        sh:path ex:label ;\n" ++
+  "        sh:qualifiedValueShape [\n" ++
+  "          sh:not [\n" ++
+  "            sh:or (\n" ++
+  "              [ sh:hasValue hrdf:Absent ]\n" ++
+  "              [ sh:class hrdf:Void ]\n" ++
+  "            )\n" ++
+  "          ]\n" ++
+  "        ] ;\n" ++
+  "        sh:qualifiedMinCount 1\n" ++
+  "      ]\n" ++
+  "    ]\n" ++
+  "  ] ;\n" ++
+  "  sh:qualifiedMaxCount 1 .\n"
+
+#guard Shacl.namedShape Nested.prefixes (Shacl.exportRule Nested.schema Nested.labelledPartMass) ==
+  "shapes:labelled-part-mass a sh:NodeShape ;\n" ++
+  "  sh:targetClass ex:Device ;\n" ++
+  "  sh:or (\n" ++
+  "    [\n" ++
+  "      sh:not [\n" ++
+  "        sh:property [\n" ++
+  "          sh:path ex:part ;\n" ++
+  "          sh:qualifiedValueShape [\n" ++
+  "            sh:not [\n" ++
+  "              sh:or (\n" ++
+  "                [ sh:class hrdf:Unknown ]\n" ++
+  "                [ sh:hasValue hrdf:Absent ]\n" ++
+  "                [ sh:class hrdf:Void ]\n" ++
+  "              )\n" ++
+  "            ] ;\n" ++
+  "            sh:node [\n" ++
+  "              sh:property [\n" ++
+  "                sh:path ex:label ;\n" ++
+  "                sh:qualifiedValueShape [\n" ++
+  "                  sh:not [\n" ++
+  "                    sh:or (\n" ++
+  "                      [ sh:hasValue hrdf:Absent ]\n" ++
+  "                      [ sh:class hrdf:Void ]\n" ++
+  "                    )\n" ++
+  "                  ]\n" ++
+  "                ] ;\n" ++
+  "                sh:qualifiedMinCount 1\n" ++
+  "              ]\n" ++
+  "            ]\n" ++
+  "          ] ;\n" ++
+  "          sh:qualifiedMinCount 1\n" ++
+  "        ]\n" ++
+  "      ]\n" ++
+  "    ]\n" ++
+  "    [\n" ++
+  "      sh:property [\n" ++
+  "        sh:path ex:mass ;\n" ++
+  "        sh:qualifiedValueShape [ sh:not [ sh:hasValue hrdf:Absent ] ] ;\n" ++
+  "        sh:qualifiedMinCount 1\n" ++
+  "      ]\n" ++
+  "    ]\n" ++
+  "  ) .\n"
+
+#guard Shacl.namedShape Nested.prefixes (Shacl.exportRule Nested.schema Nested.partDescribed) ==
+  "shapes:part-described a sh:PropertyShape ;\n" ++
+  "  sh:targetClass ex:Device ;\n" ++
+  "  sh:path ex:part ;\n" ++
+  "  sh:or (\n" ++
+  "    [ sh:class hrdf:Unknown ]\n" ++
+  "    [ sh:hasValue hrdf:Absent ]\n" ++
+  "    [ sh:class hrdf:Void ]\n" ++
+  "    [\n" ++
+  "      sh:node [\n" ++
+  "        sh:property [\n" ++
+  "          sh:path ex:label ;\n" ++
+  "          sh:qualifiedValueShape [ sh:not [ sh:hasValue hrdf:Absent ] ] ;\n" ++
+  "          sh:qualifiedMinCount 1\n" ++
+  "        ]\n" ++
+  "      ] ;\n" ++
+  "      sh:node [\n" ++
+  "        sh:property [\n" ++
+  "          sh:path ex:mass ;\n" ++
+  "          sh:qualifiedValueShape [\n" ++
+  "            sh:not [\n" ++
+  "              sh:or (\n" ++
+  "                [ sh:hasValue hrdf:Absent ]\n" ++
+  "                [ sh:class hrdf:Void ]\n" ++
+  "              )\n" ++
+  "            ]\n" ++
+  "          ] ;\n" ++
+  "          sh:qualifiedMaxCount 1\n" ++
+  "        ]\n" ++
+  "      ]\n" ++
+  "    ]\n" ++
+  "  ) .\n"
+
+namespace NestedData
+
+def voc (s : String) : IRI := ⟨"http://example.org/nested-data#" ++ s⟩
+def ex (s : String) : IRI := ⟨"http://example.org/nested-data/data#" ++ s⟩
+
+inductive Class where
+  | kit | part
+  deriving DecidableEq, Repr
+
+inductive Property where
+  | part | start | finish | a | b | label | title | ref
+  deriving DecidableEq, Repr
+
+abbrev schema : Schema where
+  name := "default"
+  shapeNamespace := "http://example.org/nested-data/shapes#"
+  Class := Class
+  Property := Property
+  classes := [.kit, .part]
+  properties := [.part, .start, .finish, .a, .b, .label, .title, .ref]
+  classIri
+    | .kit => voc "Kit"
+    | .part => voc "Part"
+  propertyIri
+    | .part => voc "part"
+    | .start => voc "start"
+    | .finish => voc "end"
+    | .a => voc "a"
+    | .b => voc "b"
+    | .label => voc "label"
+    | .title => voc "title"
+    | .ref => voc "ref"
+  range
+    | .part | .ref => .anyEntity
+    | .start | .finish => .integer
+    | .a | .b => .decimal
+    | .label | .title => .text
+  rules := [
+    { name := "part-ordered", target := .classes [.kit], path := .prop .part,
+      test := .each (.property (.prop .start) (.lessThan .finish)) },
+    { name := "part-equals", target := .classes [.kit], path := .prop .part,
+      test := .each (.property (.prop .a) (.equals .b)) },
+    { name := "part-disjoint", target := .classes [.kit], path := .prop .part,
+      test := .each (.property (.prop .label) (.disjoint .title)) },
+    { name := "part-ref-short", target := .classes [.kit], path := .prop .part,
+      test := .each (.property (.prop .ref) (.each (.maxLength 40))) } ]
+
+abbrev ontology : Ontology := .single "nested-data" schema
+
+def records : Records ontology where
+  base := [
+    node (ex "p_ok") [.part] [has .start 1, has .finish 2, has .a ⟨10, 1⟩, has .b ⟨10, 1⟩,
+      has .label { value := "a", lang := some "en" }, has .ref (ex "p_ok")],
+    node (ex "k1") [.kit] [has .part (ex "p_ok")] ]
+
+def refused : Records ontology where
+  base := [
+    node (ex "p_blankstart") [.part] [unknown .start, has .finish 2],
+    node (ex "p_mixed") [.part] [has .a ⟨10, 1⟩, absent .a, has .b ⟨10, 1⟩],
+    node (ex "p_tagged") [.part] [has .label { value := "a", lang := some "en-US" },
+      has .title { value := "a", lang := some "en-us" }],
+    node (ex "p_blankref") [.part] [has .ref ⟨"_:c"⟩],
+    node (ex "k20") [.kit] [has .part (ex "p_blankstart")],
+    node (ex "k21") [.kit] [has .part (ex "p_blankstart")],
+    node (ex "k24") [.kit] [has .part (ex "p_mixed")],
+    node (ex "k25") [.kit] [has .part (ex "p_tagged")],
+    node (ex "k26") [.kit] [has .part (ex "p_blankref")] ]
+
+def tagCases : Records ontology where
+  base := [
+    node (ex "p_twins") [.part] [has .label { value := "hello", lang := some "en-US" },
+      has .label { value := "hello", lang := some "en-us" }],
+    node (ex "p_apart") [.part] [has .label { value := "hello", lang := some "en-US" },
+      has .label { value := "hi", lang := some "en-us" },
+      has .title { value := "hello", lang := some "en-us" }] ]
+
+def problems (r : Records ontology) : List String :=
+  let d := r.build
+  ontology.contexts.flatMap fun c => Shacl.dataProblems (d.view.get c) d.iri
+
+end NestedData
+
+#guard Shacl.problems NestedData.schema == []
+#guard NestedData.problems NestedData.records == []
+#guard NestedData.problems NestedData.refused == [
+  "rule part-ordered: http://example.org/nested-data/data#p_blankstart has an unknown, void or " ++
+    "quantity value, which RDF writes as a blank node; " ++
+    "SHACL engines stop on a blank node in an order comparison",
+  "rule part-equals: http://example.org/nested-data/data#p_mixed has a value next to a mark " ++
+    "or a void on one side; SHACL compares every value node",
+  "rule part-disjoint: http://example.org/nested-data/data#p_tagged has a language tag with " ++
+    "capital letters; SHACL engines compare language tags without case",
+  "rule part-ref-short: http://example.org/nested-data/data#p_blankref has the value _:c, " ++
+    "which the view writes as an urn:leanonia:blank: IRI; " ++
+    "SHACL engines would measure that IRI instead"]
+
+#guard NestedData.problems NestedData.tagCases == [
+  "http://example.org/nested-data/data#p_twins: http://example.org/nested-data#label has " ++
+    "\"hello\"@en-US and \"hello\"@en-us, which differ only in the case of the language tag; " ++
+    "RDF counts them as one value"]
 
 #guard Shacl.twin (.integer 20) == [.decimal ⟨200, 1⟩]
 #guard Shacl.twin (.decimal ⟨215, 1⟩) == [.decimal ⟨2150, 2⟩]

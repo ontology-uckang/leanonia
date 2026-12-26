@@ -28,6 +28,7 @@ def Literal.show : Literal → String
   | .integer i => toString i
   | .decimal d => toString d
   | .date d => toString d
+  | .dateTime t => t.lexical
   | .quantity q => s!"{q.value} {q.unit.localName}"
   | .rawQuantity v u => s!"{v.show} {(u.map IRI.localName).getD "(no unit)"}"
   | .raw lexical datatype => "\"" ++ lexical ++ "\"^^" ++ datatype.localName
@@ -36,18 +37,47 @@ def Value.show (showIri : IRI → String) : Value IRI → String
   | .node i => showIri i
   | .lit l => l.show
 
-def Range.show (S : Schema) : Range S.Class → String
+def Datatype.show : Datatype → String
   | .string => "string"
-  | .text => "text"
+  | .langString => "langString"
   | .boolean => "boolean"
   | .integer => "integer"
   | .decimal => "decimal"
   | .date => "date"
+  | .dateTime => "dateTime"
+  | .dateTimeStamp => "dateTimeStamp"
+
+def Range.show (S : Schema) : Range S.Class → String
+  | .string => "string"
+  | .text => "text"
+  | .langString => "langString"
+  | .boolean => "boolean"
+  | .integer => "integer"
+  | .decimal => "decimal"
+  | .date => "date"
+  | .dateTime => "dateTime"
+  | .dateTimeStamp => "dateTimeStamp"
+  | .datatypes allowed => " or ".intercalate (allowed.map Datatype.show)
   | .quantity _ => "quantity"
   | .entity c => S.className c
   | .anyEntity => "entity"
 
-def ValueTest.show (S : Schema) (showIri : IRI → String) : ValueTest S.Class → String
+def charShow (ch : Char) : String :=
+  if ch.val ≤ 32 || ch.val == 127 then "U+" ++ Util.hex4 ch.toNat else ch.toString
+
+def intervalShow (r : Char × Char) : String :=
+  if r.1 == r.2 then charShow r.1 else charShow r.1 ++ "-" ++ charShow r.2
+
+def Path.show (S : Schema) : Path S.Property → String := Path.showWith S.propertyName
+
+def ValueTest.operand {C P : Type} (t : ValueTest C P) (text : String) : String :=
+  match t with
+  | .property _ _ => text
+  | _ => s!"({text})"
+
+mutual
+
+def ValueTest.show (S : Schema) (showIri : IRI → String) : ValueTest S.Class S.Property → String
   | .isA c => s!"type {S.className c}"
   | .fits r => s!"range {Range.show S r}"
   | .unitIn units => s!"unit in ({", ".intercalate (units.map IRI.localName)})"
@@ -56,15 +86,37 @@ def ValueTest.show (S : Schema) (showIri : IRI → String) : ValueTest S.Class �
   | .greaterThan k => s!"> {k.show}"
   | .lessThan k => s!"< {k.show}"
   | .oneOf values => s!"in ({", ".intercalate (values.map (Value.show showIri))})"
-  | .not t => s!"not ({ValueTest.show S showIri t})"
-  | .and a b => s!"({ValueTest.show S showIri a}) and ({ValueTest.show S showIri b})"
-  | .or a b => s!"({ValueTest.show S showIri a}) or ({ValueTest.show S showIri b})"
+  | .minLength n => s!"length >= {n}"
+  | .maxLength n => s!"length <= {n}"
+  | .pattern allowed min max =>
+    let length := match max with
+      | some m => s!"length {min} to {m}"
+      | none => s!"length >= {min}"
+    s!"characters in ({", ".intercalate (allowed.map intervalShow)}), {length}"
+  | .not t => s!"not {t.operand (ValueTest.show S showIri t)}"
+  | .and a b =>
+    s!"{a.operand (ValueTest.show S showIri a)} and {b.operand (ValueTest.show S showIri b)}"
+  | .or a b =>
+    s!"{a.operand (ValueTest.show S showIri a)} or {b.operand (ValueTest.show S showIri b)}"
+  | .property path t => s!"({Path.show S path} has {Test.show S showIri t})"
 
-def Path.show (S : Schema) : Path S.Property → String
-  | .prop p => S.propertyName p
-  | .inv p => "^" ++ S.propertyName p
-  | .seq a b => Path.show S a ++ "/" ++ Path.show S b
-  | .plus a => "(" ++ Path.show S a ++ ")+"
+def Test.show (S : Schema) (showIri : IRI → String) : Test S.Class S.Property → String
+  | .minCount n => s!"at least {Util.plural n "value" "values"}"
+  | .maxCount n => s!"at most {Util.plural n "value" "values"}"
+  | .each t => s!"each value {ValueTest.show S showIri t}"
+  | .minCountOf n t =>
+    s!"at least {Util.plural n "value" "values"} matching {ValueTest.show S showIri t}"
+  | .maxCountOf n t =>
+    s!"at most {Util.plural n "value" "values"} matching {ValueTest.show S showIri t}"
+  | .stated => "a stated slot"
+  | .consistent => "no value next to a marker"
+  | .equals p => s!"the same values as {S.propertyName p}"
+  | .disjoint p => s!"no value of {S.propertyName p}"
+  | .lessThan p => s!"values below {S.propertyName p}"
+  | .lessThanOrEquals p => s!"values not above {S.propertyName p}"
+  | .not t => s!"not ({Test.show S showIri t})"
+
+end
 
 def Condition.show (S : Schema) (showIri : IRI → String) : Condition S.Class S.Property → String
   | .always => "always"
@@ -112,6 +164,27 @@ def Check.Detail.text (S : Schema) (showIri : IRI → String) (iri : NodeId → 
     let markers := ", ".intercalate (markers.map (Cell.show showIri iri))
     let values := ", ".intercalate (values.map fun x => Value.show showIri (x.map iri))
     s!"{markers} together with {values}"
+  | .differs onlyHere onlyThere =>
+    let other := ", ".intercalate (r.test.others.map S.propertyName)
+    let shown (values : List (Value NodeId)) :=
+      ", ".intercalate (values.map fun x => Value.show showIri (x.map iri))
+    let parts := (if onlyHere.isEmpty then [] else [s!"only here {shown onlyHere}"]) ++
+      (if onlyThere.isEmpty then [] else [s!"only there {shown onlyThere}"])
+    s!"differs from {other}: {"; ".intercalate parts}"
+  | .shared values =>
+    let other := ", ".intercalate (r.test.others.map S.propertyName)
+    let shown := ", ".intercalate (values.map fun x => Value.show showIri (x.map iri))
+    s!"shares {shown} with {other}"
+  | .unordered pairs =>
+    let other := ", ".intercalate (r.test.others.map S.propertyName)
+    let word := match r.test with
+      | .lessThanOrEquals _ => "is above"
+      | _ => "is not below"
+    let shown := pairs.map fun (x, y) =>
+      let word := if (pairOrder? x y).isSome then word else "has no order with"
+      s!"{Value.show showIri (x.map iri)} {word} {Value.show showIri (y.map iri)}"
+    s!"{", ".intercalate shown} ({other})"
+  | .negated => "the negated test is satisfied"
 
 structure Row where
   contextRank : Nat

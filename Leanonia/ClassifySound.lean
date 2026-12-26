@@ -27,6 +27,7 @@ theorem matches_some_some {M : NodeId → S.Class → Prop} (p q : Path S.Proper
   · rintro ⟨y, hy, hm⟩
     cases hy with
     | seq hx hy => exact ⟨_, hx, y, hy, hm⟩
+    | seqEnd _ hn _ => cases hn
 
 theorem Classified.recorded {n : NodeId} {k : S.Class} (h : g.hasType n k = true) :
     g.Classified n k :=

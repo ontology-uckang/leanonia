@@ -2,12 +2,6 @@ import Leanonia.Check
 
 namespace Leanonia
 
-def Path.reverse {P : Type} : Path P → Path P
-  | .prop p => .inv p
-  | .inv p => .prop p
-  | .seq a b => .seq b.reverse a.reverse
-  | .plus a => .plus a.reverse
-
 def ClassExpr.paths {C P : Type} : ClassExpr C P → List (Path P)
   | .cls _ => []
   | .and a b => a.paths ++ b.paths

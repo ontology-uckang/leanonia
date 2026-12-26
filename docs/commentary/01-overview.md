@@ -12,7 +12,7 @@ leanonia에서는 조건을 Lean으로 작성한 스키마 하나에만 기록�
 
 ## 1.2 사용자 프로젝트
 
-사용자는 자기 Lake 프로젝트에 leanonia를 의존성으로 추가하고 스키마를 작성한다. `evals/cases/consumer/`는 README의 첫 사용 흐름대로 작성한 프로젝트이며, 주요 파일은 다음과 같다.
+사용자는 자기 Lake 프로젝트에 leanonia를 의존성으로 추가하고 스키마를 작성한다. README의 `First use` 절은 이 프로젝트를 작성하는 순서를 설명하며, 프로젝트의 주요 파일은 다음과 같다.
 
 | 파일 | 내용 |
 |---|---|
@@ -23,7 +23,6 @@ leanonia에서는 조건을 Lean으로 작성한 스키마 하나에만 기록�
 
 다음은 `Main.lean`의 전체 내용이다.
 
-<!-- src: evals/cases/consumer/Main.lean -->
 ```lean
 import Leanonia
 import Lab
@@ -35,7 +34,7 @@ def main (args : List String) : IO UInt32 := Leanonia.cli Lab.ontology Lab.app a
 
 `cli`가 제공하는 명령은 `vocab`, `check`, `classify`, `query`, `quads`, `shacl`, `run`이다. `check`는 위반이 없으면 0, 위반이 있으면 1을 반환하며, 미정 자리만 있는 경우에도 0을 반환한다. 사용법 오류, 구문 오류, 온톨로지 자체의 문제가 있으면 모든 명령이 2를 반환한다. 명령별 인수와 출력은 README의 `Commands and exit codes` 절에 있다.
 
-`data.trig`에는 세 가지 문제가 포함되어 있다. `ex:run_2`의 온도는 오기 `lab:temprature`로 기록되어 있다. `ex:run_3`의 온도 160.0 ℃는 규칙 `temperature-max`의 상한 150.0 ℃를 초과한다. `ex:product_1`은 사건이 채울 미정 자리이다. `lake exe lab check data.trig`의 기대 결과(`expected.txt`)는 다음과 같다.
+`data.trig`에는 세 가지 문제가 포함되어 있다. `ex:run_2`의 온도는 오기 `lab:temprature`로 기록되어 있다. `ex:run_3`의 온도 160.0 ℃는 규칙 `temperature-max`의 상한 150.0 ℃를 초과한다. `ex:product_1`은 사건이 채울 미정 자리이다. `lake exe lab check data.trig`의 출력(README의 `First use` 절 7단계)은 다음과 같다.
 
 - 오기는 스키마에 없는 IRI이므로 알 수 없는 어휘로 보고된다.
 - 그 결과 `ex:run_2`에는 온도 자리가 없으며, 표시 없이 누락된 자리로 판정되어 `slot(temperature)` 위반이 된다.
@@ -86,4 +85,4 @@ def main (args : List String) : IO UInt32 := Leanonia.cli Lab.ontology Lab.app a
 
 SHACL 일치 정리는 스키마와 데이터가 내보내기의 전제 조건을 만족할 때 성립한다. 전제 조건은 `Schema.problems`, `Shacl.problems`, `Shacl.dataProblems`가 모두 빈 목록이라는 것이다. `shacl` 명령은 이 조건을 확인하고, 만족하지 않으면 내보내기를 거부한다(9장). 대응 규칙과 미정 목록은 SHACL로 내보내지 않으므로 이 정리의 범위에 포함되지 않는다.
 
-표의 처음 네 행에 있는 정리는 `evals/Statements.lean`에 고정한 문장으로 다시 진술되어 있다. 이 파일이 컴파일되면 정리의 문장이 약해지지 않았음이 확인된다. 각 정리가 표준 공리(propext, Classical.choice, Quot.sound)만 사용하는지는 `#print axioms`로 확인한다.
+각 정리가 표준 공리(propext, Classical.choice, Quot.sound)만 사용하는지는 `#print axioms`로 확인한다.

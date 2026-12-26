@@ -2,6 +2,7 @@ import argparse
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -16,6 +17,11 @@ FORMATS = {"nt": "nt", "nq": "nquads", "ttl": "turtle", "trig": "trig", "jsonld"
 NO_BASE = "http://no-base.invalid/"
 SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:")
 CANONICAL_DOUBLE = re.compile(r"-?[0-9]\.[0-9]+E-?[0-9]+")
+DATE_TIME = re.compile(r"(?P<year>[0-9]{4})-(?P<month>[0-9]{2})-(?P<day>[0-9]{2})"
+                       r"T(?P<hour>[0-9]{2}):(?P<minute>[0-9]{2}):(?P<second>[0-9]{2})"
+                       r"(?P<fraction>\.[0-9]+)?"
+                       r"(?P<zone>Z|(?P<sign>[+-])(?P<zone_hour>[0-9]{2}):"
+                       r"(?P<zone_minute>[0-9]{2}))?")
 
 
 def rdf_dataset(case):
@@ -108,8 +114,35 @@ def jsonld_dataset(case):
     return dataset
 
 
+def normalize_date_time(term):
+    if not isinstance(term, Literal) or term.datatype not in (XSD.dateTime, XSD.dateTimeStamp):
+        return term
+    match = DATE_TIME.fullmatch(term)
+    if not match or (match["zone"] is None and term.datatype == XSD.dateTimeStamp):
+        return term
+    hour, minute, second = int(match["hour"]), int(match["minute"]), int(match["second"])
+    zone_minute = int(match["zone_minute"] or 0)
+    offset = int(match["zone_hour"] or 0) * 60 + zone_minute
+    if hour > 23 or minute > 59 or second > 59 or zone_minute > 59 or offset > 14 * 60:
+        return term
+    try:
+        day = date(int(match["year"]), int(match["month"]), int(match["day"])).toordinal()
+    except ValueError:
+        return term
+    sign = -1 if match["sign"] == "-" else 1
+    day, seconds = divmod(day * 86400 + hour * 3600 + minute * 60 + second - sign * offset * 60,
+                          86400)
+    if not 1 <= day <= date.max.toordinal():
+        return term
+    fraction = (match["fraction"] or "").rstrip("0").rstrip(".")
+    clock = f"T{seconds // 3600:02}:{seconds // 60 % 60:02}:{seconds % 60:02}{fraction}"
+    return Literal(date.fromordinal(day).isoformat() + clock + ("Z" if match["zone"] else ""),
+                   datatype=XSD.dateTime)
+
+
 def expected_lines(case):
-    dataset = jsonld_dataset(case) if case.suffix == ".jsonld" else rdf_dataset(case)
+    read = jsonld_dataset(case) if case.suffix == ".jsonld" else rdf_dataset(case)
+    dataset = {(s, p, normalize_date_time(o), g) for s, p, o, g in read}
     return nquad_lines(canonical(dataset), {})
 
 
@@ -117,7 +150,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Write the quads that rdflib reads from each RDF and JSON-LD case as sorted "
                     "N-Quads: <cases>/<format>/<case>.<format> becomes "
-                    "<expected>/<format>/<case>.nq.")
+                    "<expected>/<format>/<case>.nq. A valid xsd:dateTime or xsd:dateTimeStamp "
+                    "literal is written as an xsd:dateTime with no trailing zeros in its "
+                    "fraction of a second, in UTC and ending in Z when it has a time zone.")
     parser.add_argument("cases", nargs="?", type=Path, default=ROOT / "evals/cases/import")
     parser.add_argument("expected", nargs="?", type=Path, default=ROOT / "evals/expected/import")
     args = parser.parse_args(argv)

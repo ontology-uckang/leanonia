@@ -45,15 +45,13 @@ theorem Graph.Reach.plus_induction {S : Schema} {g : Graph S} {a : Path S.Proper
     {v : Value NodeId} {c : Cell} (hv : Q v) (h : g.Reach (.plus a) v c) : R c := by
   generalize hp : Path.plus a = q at h
   induction h with
-  | prop _ => cases hp
-  | inv _ => cases hp
-  | seq _ _ => cases hp
   | plusOne h1 =>
     cases hp
     exact hR _ _ hv h1
   | plusMore h1 _ _ ih2 =>
     cases hp
     exact ih2 (hQ _ _ hv h1) rfl
+  | _ => cases hp
 
 theorem Schema.mem_supers_self (S : Schema) (c : S.Class) : c ∈ S.supers c := by
   unfold Schema.supers
@@ -162,7 +160,7 @@ theorem plusCells_sound (step : Value NodeId → List Cell) (P : Value NodeId �
   plusCells.go_sound step P hP c fuel _ [start] [] (by simpa using hstart) (by simp) hc
 
 theorem plusCells.go_complete (step : Value NodeId → List Cell) (start : Value NodeId)
-    (U : List (Value NodeId)) (hU : ∀ w x, Slot.filled x ∈ step w → x ∈ U) (fuel : Nat) :
+    (U : List (Value NodeId)) (hU : ∀ w x, Slot.filled x ∈ step w → x = w ∨ x ∈ U) (fuel : Nat) :
     ∀ seen frontier rounds,
       (∀ x, seen.contains x = true → x = start ∨ x ∈ U) →
       (∀ w ∈ frontier, seen.contains w = true) →
@@ -214,8 +212,10 @@ theorem plusCells.go_complete (step : Value NodeId → List Cell) (start : Value
       · intro x hx
         rcases (hc' x).mp hx with hx | hx
         · exact hseen x hx
-        · obtain ⟨w, -, hxw⟩ := List.mem_flatMap.mp hx
-          exact Or.inr (hU w x hxw)
+        · obtain ⟨w, hwf, hxw⟩ := List.mem_flatMap.mp hx
+          rcases hU w x hxw with rfl | hxU
+          · exact hseen x (hfr x hwf)
+          · exact Or.inr hxU
       · exact fun w hw => (hc' w).mpr (Or.inr ((hfresh w).mp (List.mem_reverse.mp hw)).1)
       · intro l hl x hx
         rcases List.mem_cons.mp hl with rfl | hl
@@ -233,7 +233,7 @@ theorem plusCells.go_complete (step : Value NodeId → List Cell) (start : Value
         · exact Or.inr hu
 
 theorem plusCells_closed (step : Value NodeId → List Cell) (U : List (Value NodeId))
-    (hU : ∀ w x, Slot.filled x ∈ step w → x ∈ U) (fuel : Nat) (hfuel : U.length + 1 ≤ fuel)
+    (hU : ∀ w x, Slot.filled x ∈ step w → x = w ∨ x ∈ U) (fuel : Nat) (hfuel : U.length + 1 ≤ fuel)
     (start w : Value NodeId) (hw : w = start ∨ Slot.filled w ∈ plusCells step fuel start) :
     ∀ c ∈ step w, c ∈ plusCells step fuel start := by
   refine plusCells.go_complete step start U hU fuel _ [start] [] ?_ ?_ ?_ ?_ ?_ w ?_
@@ -334,17 +334,52 @@ theorem mem_voids (g : Graph S) (e : NodeId) (p : S.Property) (v : NodeId) :
 
 theorem mem_values_of_reach {g : Graph S} {path : Path S.Property} {v : Value NodeId} {c : Cell}
     (h : g.Reach path v c) (x : Value NodeId) (hx : c = .filled x) :
-    x ∈ (Index.build g).holders.keys ++ (Index.build g).subjects.map Value.node := by
-  induction h with
+    x = v ∨ x ∈ (Index.build g).holders.keys ++ (Index.build g).subjects.map Value.node := by
+  induction h generalizing x with
   | prop hc =>
     subst hx
-    exact List.mem_append_left _ (Std.HashMap.mem_keys.mpr (mem_holders_of_cell hc))
+    exact Or.inr (List.mem_append_left _ (Std.HashMap.mem_keys.mpr (mem_holders_of_cell hc)))
   | inv hc =>
     cases hx
-    exact List.mem_append_right _ (List.mem_map_of_mem (mem_subjects_of_cell hc))
-  | seq _ _ _ ih2 => exact ih2 hx
-  | plusOne _ ih => exact ih hx
-  | plusMore _ _ _ ih2 => exact ih2 hx
+    exact Or.inr (List.mem_append_right _ (List.mem_map_of_mem (mem_subjects_of_cell hc)))
+  | seq _ _ ih1 ih2 =>
+    rcases ih2 x hx with rfl | h
+    · exact ih1 _ rfl
+    · exact Or.inr h
+  | seqEnd _ hn _ =>
+    subst hx
+    cases hn
+  | altLeft _ ih => exact ih x hx
+  | altRight _ ih => exact ih x hx
+  | plusOne _ ih => exact ih x hx
+  | plusMore _ _ ih1 ih2 =>
+    rcases ih2 x hx with rfl | h
+    · exact ih1 _ rfl
+    · exact Or.inr h
+  | starZero =>
+    cases hx
+    exact Or.inl rfl
+  | starMore _ ih => exact ih x hx
+
+theorem mem_plusCells (g : Graph S) (a : Path S.Property)
+    (iha : ∀ v c, c ∈ (Index.build g).follow a v ↔ g.Reach a v c) (v : Value NodeId) (c : Cell) :
+    c ∈ plusCells ((Index.build g).follow a) (Index.build g).fuel v ↔ g.Reach (.plus a) v c := by
+  constructor
+  · intro hc
+    obtain ⟨w, hw, hcw⟩ := plusCells_sound _
+      (fun w => ∀ c, g.Reach (.plus a) w c → g.Reach (.plus a) v c)
+      (fun w x hw hx c hc => hw c (.plusMore ((iha w _).mp hx) hc)) _ v (fun _ h => h) c hc
+    exact hw c (.plusOne ((iha w c).mp hcw))
+  · let U := (Index.build g).holders.keys ++ (Index.build g).subjects.map Value.node
+    have hU : ∀ w x, Slot.filled x ∈ (Index.build g).follow a w → x = w ∨ x ∈ U :=
+      fun w x hx => mem_values_of_reach ((iha w _).mp hx) x rfl
+    have hfuel : U.length + 1 ≤ (Index.build g).fuel := by
+      simp [U, Index.build]
+    have hclosed := plusCells_closed _ U hU _ hfuel v
+    exact Graph.Reach.plus_induction (fun w => w = v ∨ Slot.filled w ∈ plusCells _ _ v)
+      (· ∈ plusCells _ _ v)
+      (fun w x hw hx => Or.inr (hclosed w hw _ ((iha w _).mpr hx)))
+      (fun w c hw hc => hclosed w hw c ((iha w c).mpr hc)) (Or.inl rfl)
 
 theorem mem_follow (g : Graph S) (path : Path S.Property) (v : Value NodeId) (c : Cell) :
     c ∈ (Index.build g).follow path v ↔ g.Reach path v c := by
@@ -369,28 +404,46 @@ theorem mem_follow (g : Graph S) (path : Path S.Property) (v : Value NodeId) (c 
     · rintro ⟨c', hc', hc⟩
       cases c' with
       | filled w => exact .seq ((iha v _).mp hc') ((ihb w c).mp hc)
-      | _ => cases hc
+      | _ =>
+        cases hb : b.nullable <;> simp only [hb, ite_true, ite_false, List.mem_singleton,
+          List.not_mem_nil, Bool.false_eq_true] at hc
+        subst hc
+        exact .seqEnd ((iha v _).mp hc') rfl hb
     · intro h
       cases h with
       | seq h1 h2 => exact ⟨_, (iha _ _).mpr h1, (ihb _ _).mpr h2⟩
+      | seqEnd h1 hn hb =>
+        refine ⟨c, (iha _ _).mpr h1, ?_⟩
+        cases c with
+        | filled w => cases hn
+        | _ => simp [hb]
+  | alternative a b iha ihb =>
+    simp only [Index.follow, Util.mem_dedup, List.mem_append]
+    constructor
+    · rintro (h | h)
+      · exact .altLeft ((iha v c).mp h)
+      · exact .altRight ((ihb v c).mp h)
+    · intro h
+      cases h with
+      | altLeft h => exact Or.inl ((iha v c).mpr h)
+      | altRight h => exact Or.inr ((ihb v c).mpr h)
   | plus a iha =>
     rw [Index.follow, Util.mem_dedup]
+    exact mem_plusCells g a iha v c
+  | zeroOrMore a iha =>
+    rw [Index.follow, Util.mem_dedup, List.mem_cons, mem_plusCells g a iha v c]
     constructor
-    · intro hc
-      obtain ⟨w, hw, hcw⟩ := plusCells_sound _
-        (fun w => ∀ c, g.Reach (.plus a) w c → g.Reach (.plus a) v c)
-        (fun w x hw hx c hc => hw c (.plusMore ((iha w _).mp hx) hc)) _ v (fun _ h => h) c hc
-      exact hw c (.plusOne ((iha w c).mp hcw))
-    · let U := (Index.build g).holders.keys ++ (Index.build g).subjects.map Value.node
-      have hU : ∀ w x, Slot.filled x ∈ (Index.build g).follow a w → x ∈ U :=
-        fun w x hx => mem_values_of_reach ((iha w _).mp hx) x rfl
-      have hfuel : U.length + 1 ≤ (Index.build g).fuel := by
-        simp [U, Index.build]
-      have hclosed := plusCells_closed _ U hU _ hfuel v
-      exact Graph.Reach.plus_induction (fun w => w = v ∨ Slot.filled w ∈ plusCells _ _ v)
-        (· ∈ plusCells _ _ v)
-        (fun w x hw hx => Or.inr (hclosed w hw _ ((iha w _).mpr hx)))
-        (fun w c hw hc => hclosed w hw c ((iha w c).mpr hc)) (Or.inl rfl)
+    · rintro (rfl | h)
+      · exact .starZero
+      · exact .starMore h
+    · intro h
+      cases h with
+      | starZero => exact Or.inl rfl
+      | starMore h => exact Or.inr h
+
+theorem frame_build (g : Graph S) (iri : NodeId → IRI) :
+    (Index.build g).frame iri = g.frame iri := by
+  simp only [Index.frame, Graph.frame, hasType_build, mem_follow]
 
 theorem nodup_follow (idx : Index S) (path : Path S.Property) (v : Value NodeId) :
     (idx.follow path v).Nodup := by
@@ -402,25 +455,9 @@ theorem nodup_follow (idx : Index S) (path : Path S.Property) (v : Value NodeId)
   | inv p =>
     exact List.Pairwise.map _ (fun a b hab h => hab (by cases h; rfl)) (Util.nodup_dedup _)
   | seq a b => exact Util.nodup_dedup _
+  | alternative a b => exact Util.nodup_dedup _
   | plus a => exact Util.nodup_dedup _
-
-theorem when_build (g : Graph S) (iri : NodeId → IRI) (cond : Condition S.Class S.Property)
-    (e : NodeId) : (Index.build g).when iri cond e = true ↔ g.When iri cond e := by
-  induction cond with
-  | always => simp [Index.when, Graph.When]
-  | is c => simp [Index.when, Graph.When, hasType_build]
-  | some path t =>
-    simp only [Index.when, Graph.When, List.any_eq_true]
-    constructor
-    · rintro ⟨c, hc, h⟩
-      cases c with
-      | filled x => exact ⟨x, (mem_follow g path _ _).mp hc, by rwa [hasType_build] at h⟩
-      | _ => cases h
-    · rintro ⟨x, hx, h⟩
-      exact ⟨.filled x, (mem_follow g path _ _).mpr hx, by rwa [hasType_build]⟩
-  | not c ih => simp [Index.when, Graph.When, ← ih]
-  | and a b iha ihb => simp [Index.when, Graph.When, iha, ihb]
-  | or a b iha ihb => simp [Index.when, Graph.When, iha, ihb]
+  | zeroOrMore a => exact Util.nodup_dedup _
 
 theorem isTarget_build (g : Graph S) (t : Target S.Class S.Property) (e : NodeId) :
     (Index.build g).isTarget t e = true ↔ g.Targets t e := by
@@ -437,9 +474,19 @@ theorem isTarget_build (g : Graph S) (t : Target S.Class S.Property) (e : NodeId
     · intro h
       obtain ⟨c, hc⟩ := List.exists_mem_of_ne_nil _ h
       exact ⟨(e, p, c), (mem_cells_getD g e e p c).mpr ⟨rfl, hc⟩, by simp⟩
+  | objectsOf p =>
+    simp only [Index.isTarget, Graph.Targets, List.any_eq_true]
+    constructor
+    · rintro ⟨⟨s, q, c⟩, hrow, hq⟩
+      obtain ⟨rfl, hc⟩ := (mem_holders_getD g (.node e) s q c).mp hrow
+      simp only [beq_iff_eq] at hq
+      subst hq
+      exact ⟨s, hc⟩
+    · rintro ⟨s, hc⟩
+      exact ⟨(s, p, .filled (.node e)), (mem_holders_getD g (.node e) s p _).mpr ⟨rfl, hc⟩, by simp⟩
 
-theorem mem_subjects (g : Graph S) (t : Target S.Class S.Property) (e : NodeId) :
-    g.Targets t e → e ∈ (Index.build g).subjects := by
+theorem mem_candidates (g : Graph S) (t : Target S.Class S.Property) (e : NodeId) :
+    g.Targets t e → e ∈ (Index.build g).candidates t := by
   cases t with
   | classes cs =>
     rintro ⟨c, -, hc⟩
@@ -451,6 +498,11 @@ theorem mem_subjects (g : Graph S) (t : Target S.Class S.Property) (e : NodeId) 
     intro h
     obtain ⟨c, hc⟩ := List.exists_mem_of_ne_nil _ h
     exact mem_subjects_of_cell hc
+  | objectsOf p =>
+    rintro ⟨s, hs⟩
+    have ht := (isTarget_build g (.objectsOf p) e).mpr ⟨s, hs⟩
+    simp only [Index.candidates, Util.mem_dedup, List.mem_append, List.mem_filterMap]
+    exact Or.inr ⟨.node e, Std.HashMap.mem_keys.mpr (mem_holders_of_cell hs), by simp [ht]⟩
 
 theorem mem_mixedSlots (g : Graph S) (live : NodeId → Bool) (e : NodeId) (p : S.Property) :
     (e, p) ∈ (Index.build g).mixedSlots live ↔
@@ -514,12 +566,258 @@ theorem length_filter_le_iff (n : Nat) (cells : List Cell) (P : Cell → Bool) (
   · intro h
     exact h _ (List.Pairwise.filter P hnd) fun c hc => List.mem_filter.mp hc
 
-theorem Test.judge_eq_none {C : Type} (vt : ValueTest C → Value NodeId → Bool) (t : Test C)
-    (cells : List Cell) (hnd : cells.Nodup) :
-    Test.judge vt t cells = none ↔ t.Holds vt (· ∈ cells) := by
+theorem noVoid_iff (sure : Bool) (cells other : List Cell) :
+    noVoid sure cells other = true ↔
+      (sure = true → ∀ v, Slot.void v ∉ cells ∧ Slot.void v ∉ other) := by
+  unfold noVoid
+  cases sure with
+  | false => simp
+  | true =>
+    simp only [Bool.not_true, Bool.false_or, List.all_eq_true, List.mem_append, true_implies]
+    constructor
+    · intro h v
+      constructor <;> intro hv
+      · have := h _ (Or.inl hv)
+        simp [Slot.void?] at this
+      · have := h _ (Or.inr hv)
+        simp [Slot.void?] at this
+    · intro h c hc
+      cases c with
+      | void v => exact absurd hc (not_or.mpr (h v))
+      | _ => rfl
+
+theorem eachPair_iff (ok : Value NodeId → Value NodeId → Bool) (cells other : List Cell) :
+    eachPair ok cells other = true ↔
+      ∀ x y, Slot.filled x ∈ cells → Slot.filled y ∈ other → ok x y = true := by
+  unfold eachPair
+  rw [List.all_eq_true]
+  constructor
+  · intro h x y hx hy
+    have := h _ hx
+    rw [List.all_eq_true] at this
+    exact this _ hy
+  · intro h c hc
+    rw [List.all_eq_true]
+    intro o ho
+    cases c <;> cases o <;> first | rfl | exact h _ _ hc ho
+
+theorem ordered_eq_none (strict : Bool) (cells other : List Cell) :
+    ordered strict cells other = none ↔
+      ∀ x y, Slot.filled x ∈ cells → Slot.filled y ∈ other → before strict x y = true := by
+  unfold ordered
+  split
+  next h =>
+    simp only [true_iff]
+    intro x y hx hy
+    rw [List.flatMap_eq_nil_iff] at h
+    have := h x (Slot.mem_filterMap_filled?.mpr hx)
+    rw [List.map_eq_nil_iff, List.filter_eq_nil_iff] at this
+    simpa using this y (Slot.mem_filterMap_filled?.mpr hy)
+  next h =>
+    simp only [reduceCtorEq, false_iff]
+    intro hall
+    apply h
+    rw [List.flatMap_eq_nil_iff]
+    intro x hx
+    rw [List.map_eq_nil_iff, List.filter_eq_nil_iff]
+    intro y hy
+    simp [hall x y (Slot.mem_filterMap_filled?.mp hx) (Slot.mem_filterMap_filled?.mp hy)]
+
+mutual
+
+theorem ValueTest.passes_iff {S : Schema} (idx : Index S) (iri : NodeId → IRI) :
+    ∀ (t : ValueTest S.Class S.Property) (sure : Bool) (x : Value NodeId),
+      ValueTest.passes idx iri sure t x = true ↔ t.Reads (idx.frame iri) sure x
+  | .not t, sure, x => by
+    rw [ValueTest.passes, ValueTest.Reads, Bool.not_eq_true', ← Bool.not_eq_true]
+    exact not_congr (ValueTest.passes_iff idx iri t (!sure) x)
+  | .and a b, sure, x => by
+    rw [ValueTest.passes, ValueTest.Reads, Bool.and_eq_true]
+    exact and_congr (ValueTest.passes_iff idx iri a sure x) (ValueTest.passes_iff idx iri b sure x)
+  | .or a b, sure, x => by
+    rw [ValueTest.passes, ValueTest.Reads, Bool.or_eq_true]
+    exact or_congr (ValueTest.passes_iff idx iri a sure x) (ValueTest.passes_iff idx iri b sure x)
+  | .property path t, sure, x => by
+    rw [ValueTest.passes, ValueTest.Reads]
+    exact Test.passes_iff idx iri t sure x _ (Index.nodup_follow idx path x)
+  | .isA _, _, _ | .fits _, _, _ | .unitIn _, _, _ | .atLeast _, _, _ | .atMost _, _, _
+  | .greaterThan _, _, _ | .lessThan _, _, _ | .oneOf _, _, _ | .minLength _, _, _
+  | .maxLength _, _, _ | .pattern _ _ _, _, _ => Iff.rfl
+
+theorem Test.passes_iff {S : Schema} (idx : Index S) (iri : NodeId → IRI) :
+    ∀ (t : Test S.Class S.Property) (sure : Bool) (e : Value NodeId) (cells : List Cell),
+      cells.Nodup →
+        (Test.passes idx iri sure t e cells = true ↔ t.Reads (idx.frame iri) sure e (· ∈ cells))
+  | .stated, _, _, cells, _ => by
+    simp only [Test.passes, Test.Reads]
+    cases cells with
+    | nil => simp
+    | cons c rest => exact ⟨fun _ => ⟨c, List.mem_cons_self⟩, fun _ => rfl⟩
+  | .minCount n, _, _, cells, hnd => by
+    simp only [Test.passes, Test.Reads]
+    rw [decide_eq_true_iff]
+    exact le_length_filter_iff n cells _ hnd
+  | .maxCount n, _, _, cells, hnd => by
+    simp only [Test.passes, Test.Reads]
+    rw [decide_eq_true_iff]
+    exact length_filter_le_iff n cells _ hnd
+  | .each t, sure, _, cells, _ => by
+    simp only [Test.passes, Test.Reads]
+    rw [List.all_eq_true]
+    cases sure with
+    | false =>
+      simp only [Bool.false_eq_true, ite_false]
+      constructor
+      · intro h x hx
+        exact (ValueTest.passes_iff idx iri t false x).mp (h _ hx)
+      · intro h c hc
+        cases c with
+        | filled x => exact (ValueTest.passes_iff idx iri t false x).mpr (h x hc)
+        | _ => rfl
+    | true =>
+      simp only [ite_true]
+      constructor
+      · intro h
+        exact ⟨fun x hx => (ValueTest.passes_iff idx iri t true x).mp (h _ hx),
+          fun v hv => by simpa using h _ hv⟩
+      · rintro ⟨h, hv⟩ c hc
+        cases c with
+        | filled x => exact (ValueTest.passes_iff idx iri t true x).mpr (h x hc)
+        | void v => exact absurd hc (hv v)
+        | _ => rfl
+  | .minCountOf n t, sure, _, cells, hnd => by
+    simp only [Test.passes, Test.Reads]
+    rw [decide_eq_true_iff]
+    refine (le_length_filter_iff n cells _ hnd).trans
+      (Count.atLeast_congr fun c => and_congr Iff.rfl ?_)
+    cases c with
+    | filled x => exact ValueTest.passes_iff idx iri t sure x
+    | unknown u => simp
+    | absent => simp
+    | void v => cases sure <;> simp
+  | .maxCountOf n t, sure, _, cells, hnd => by
+    simp only [Test.passes, Test.Reads]
+    rw [decide_eq_true_iff]
+    refine (length_filter_le_iff n cells _ hnd).trans
+      (Count.atMost_congr fun c => and_congr Iff.rfl ?_)
+    cases c with
+    | filled x => exact ValueTest.passes_iff idx iri t (!sure) x
+    | unknown u => simp
+    | absent => simp
+    | void v => simp
+  | .consistent, sure, _, cells, _ => by
+    simp only [Test.passes, Test.Reads]
+    rw [Bool.not_eq_true', ← Bool.not_eq_true, Bool.and_eq_true, List.any_eq_true,
+      List.any_eq_true]
+    refine not_congr (and_congr ?_ Iff.rfl)
+    cases sure with
+    | false =>
+      simp only [Bool.false_and, Bool.or_false, Bool.false_eq_true, ite_false]
+      constructor
+      · rintro ⟨c, hc, h⟩
+        cases c with
+        | filled x => exact ⟨x, hc⟩
+        | _ => simp [Slot.filled?] at h
+      · rintro ⟨x, hx⟩
+        exact ⟨_, hx, rfl⟩
+    | true =>
+      simp only [Bool.true_and, ite_true]
+      constructor
+      · rintro ⟨c, hc, h⟩
+        cases c with
+        | filled x => exact Or.inl ⟨x, hc⟩
+        | void v => exact Or.inr ⟨v, hc⟩
+        | _ => simp [Slot.filled?, Slot.void?] at h
+      · rintro (⟨x, hx⟩ | ⟨v, hv⟩)
+        · exact ⟨_, hx, rfl⟩
+        · exact ⟨_, hv, rfl⟩
+  | .equals p, sure, e, cells, _ => by
+    simp only [Test.passes, Test.Reads, Index.frame]
+    rw [Bool.and_eq_true, Bool.and_eq_true, noVoid_iff, List.all_eq_true, List.all_eq_true]
+    refine and_congr ?_ Iff.rfl
+    constructor
+    · rintro ⟨h1, h2⟩ x
+      exact ⟨fun hx => by simpa using h1 _ hx, fun hx => by simpa using h2 _ hx⟩
+    · intro h
+      refine ⟨fun c hc => ?_, fun c hc => ?_⟩
+      · cases c with
+        | filled x => simpa using (h x).mp hc
+        | _ => rfl
+      · cases c with
+        | filled x => simpa using (h x).mpr hc
+        | _ => rfl
+  | .disjoint p, sure, e, cells, _ => by
+    simp only [Test.passes, Test.Reads, Index.frame]
+    rw [Bool.and_eq_true, noVoid_iff, List.all_eq_true]
+    refine and_congr ?_ Iff.rfl
+    constructor
+    · rintro h x ⟨hx, hy⟩
+      have := h _ hx
+      simp only [Bool.not_eq_true', List.contains_eq_mem, decide_eq_false_iff_not] at this
+      exact this hy
+    · intro h c hc
+      cases c with
+      | filled x => simpa using fun hy => h x ⟨hc, hy⟩
+      | _ => rfl
+  | .lessThan p, sure, e, cells, _ => by
+    simp only [Test.passes, Test.Reads, Index.frame]
+    rw [Bool.and_eq_true, noVoid_iff, eachPair_iff]
+  | .lessThanOrEquals p, sure, e, cells, _ => by
+    simp only [Test.passes, Test.Reads, Index.frame]
+    rw [Bool.and_eq_true, noVoid_iff, eachPair_iff]
+  | .not t, sure, e, cells, hnd => by
+    simp only [Test.passes, Test.Reads]
+    rw [Bool.not_eq_true', ← Bool.not_eq_true]
+    exact not_congr (Test.passes_iff idx iri t (!sure) e cells hnd)
+
+end
+
+theorem Index.when_build {S : Schema} (g : Graph S) (iri : NodeId → IRI)
+    (cond : Condition S.Class S.Property) (sure : Bool) (e : NodeId) :
+    (Index.build g).when iri sure cond e = true ↔ g.When iri sure cond e := by
+  induction cond generalizing sure with
+  | always => simp [Index.when, Graph.When]
+  | is c => simp [Index.when, Graph.When, Index.hasType_build]
+  | some path t =>
+    simp only [Index.when, Graph.When, List.any_eq_true]
+    constructor
+    · rintro ⟨c, hc, h⟩
+      cases c with
+      | filled x =>
+        refine ⟨x, (Index.mem_follow g path _ _).mp hc, ?_⟩
+        rw [← Index.frame_build g iri]
+        exact (ValueTest.passes_iff _ iri t sure x).mp h
+      | _ => cases h
+    · rintro ⟨x, hx, h⟩
+      refine ⟨.filled x, (Index.mem_follow g path _ _).mpr hx, ?_⟩
+      rw [← Index.frame_build g iri] at h
+      exact (ValueTest.passes_iff _ iri t sure x).mpr h
+  | not c ih =>
+    rw [Index.when, Graph.When, Bool.not_eq_true', ← Bool.not_eq_true]
+    exact not_congr (ih (!sure))
+  | and a b iha ihb => simp only [Index.when, Graph.When, Bool.and_eq_true, iha, ihb]
+  | or a b iha ihb => simp only [Index.when, Graph.When, Bool.or_eq_true, iha, ihb]
+
+theorem Test.verdict_not {S : Schema} (idx : Index S) (iri : NodeId → IRI)
+    (t : Test S.Class S.Property) (e : Value NodeId) (cells : List Cell) (hnd : cells.Nodup) :
+    Test.verdict idx iri (.not t) e cells = match Test.verdict idx iri t e cells with
+      | .satisfied => .violated
+      | .violated => .satisfied
+      | .pending => .pending := by
+  have hmono : Test.passes idx iri true t e cells = true →
+      Test.passes idx iri false t e cells = true := fun h =>
+    (Test.passes_iff idx iri t false e cells hnd).mpr
+      (Test.reads_mono _ t e _ ((Test.passes_iff idx iri t true e cells hnd).mp h))
+  simp only [Test.verdict, Test.passes, Bool.not_false, Bool.not_true, Bool.not_not]
+  cases h1 : Test.passes idx iri true t e cells <;> cases h2 : Test.passes idx iri false t e cells <;>
+    simp_all
+
+theorem Test.judge_eq_none {S : Schema} (idx : Index S) (iri : NodeId → IRI)
+    (t : Test S.Class S.Property) (e : Value NodeId) (cells : List Cell) (hnd : cells.Nodup) :
+    Test.judge idx iri t e cells = none ↔ t.Holds (idx.frame iri) e (· ∈ cells) := by
   cases t with
   | stated =>
-    simp only [Test.judge, Test.Holds]
+    simp only [Test.judge, Test.Holds, Test.Reads]
     split
     next h => simp_all
     next h =>
@@ -529,13 +827,13 @@ theorem Test.judge_eq_none {C : Type} (vt : ValueTest C → Value NodeId → Boo
   | minCount n => rw [Test.judge, atLeast_eq_none]; exact le_length_filter_iff n cells _ hnd
   | maxCount n => rw [Test.judge, atMost_eq_none]; exact length_filter_le_iff n cells _ hnd
   | each t =>
-    simp only [Test.judge, Test.Holds]
+    simp only [Test.judge, Test.Holds, Test.Reads, Bool.false_eq_true, ite_false]
     split
     next h =>
       rw [List.filterMap_eq_nil_iff] at h
       simp only [true_iff]
       intro x hx
-      simpa using h _ hx
+      exact (ValueTest.passes_iff idx iri t false x).mp (by simpa using h _ hx)
     next h =>
       simp only [reduceCtorEq, false_iff]
       intro hall
@@ -543,12 +841,24 @@ theorem Test.judge_eq_none {C : Type} (vt : ValueTest C → Value NodeId → Boo
       rw [List.filterMap_eq_nil_iff]
       intro c hc
       cases c with
-      | filled x => simp [hall x hc]
+      | filled x => simp [(ValueTest.passes_iff idx iri t false x).mpr (hall x hc)]
       | _ => rfl
-  | minCountOf n t => rw [Test.judge, atLeast_eq_none]; exact le_length_filter_iff n cells _ hnd
-  | maxCountOf n t => rw [Test.judge, atMost_eq_none]; exact length_filter_le_iff n cells _ hnd
+  | minCountOf n t =>
+    rw [Test.judge, atLeast_eq_none, Test.Holds, Test.Reads]
+    refine (le_length_filter_iff n cells _ hnd).trans
+      (Count.atLeast_congr fun c => and_congr Iff.rfl ?_)
+    cases c with
+    | filled x => exact ValueTest.passes_iff idx iri t false x
+    | _ => simp [Slot.mayMatch]
+  | maxCountOf n t =>
+    rw [Test.judge, atMost_eq_none, Test.Holds, Test.Reads]
+    refine (length_filter_le_iff n cells _ hnd).trans
+      (Count.atMost_congr fun c => and_congr Iff.rfl ?_)
+    cases c with
+    | filled x => exact ValueTest.passes_iff idx iri t true x
+    | _ => simp [Slot.passes]
   | consistent =>
-    simp only [Test.judge, Test.Holds]
+    simp only [Test.judge, Test.Holds, Test.Reads, Bool.false_eq_true, ite_false]
     split
     next h =>
       simp only [Bool.or_eq_true, List.isEmpty_iff, List.filter_eq_nil_iff,
@@ -564,14 +874,66 @@ theorem Test.judge_eq_none {C : Type} (vt : ValueTest C → Value NodeId → Boo
       obtain ⟨m, hm⟩ := List.exists_mem_of_ne_nil _ h.1
       obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil _ h.2
       exact ⟨⟨x, Slot.mem_filterMap_filled?.mp hx⟩, m, List.mem_filter.mp hm⟩
+  | equals p =>
+    simp only [Test.judge, Test.Holds, Test.Reads, Index.frame, Bool.false_eq_true,
+      false_implies, and_true]
+    split
+    next h1 h2 =>
+      simp only [true_iff]
+      rw [List.filter_eq_nil_iff] at h1 h2
+      intro x
+      constructor
+      · intro hx
+        simpa [-List.mem_filterMap, Slot.mem_filterMap_filled?] using
+          h1 x (Slot.mem_filterMap_filled?.mpr hx)
+      · intro hy
+        simpa [-List.mem_filterMap, Slot.mem_filterMap_filled?] using
+          h2 x (Slot.mem_filterMap_filled?.mpr hy)
+    next h =>
+      simp only [reduceCtorEq, false_iff]
+      intro hall
+      apply h
+      · rw [List.filter_eq_nil_iff]
+        intro x hx
+        simp [-List.mem_filterMap, Slot.mem_filterMap_filled?,
+          (hall x).mp (Slot.mem_filterMap_filled?.mp hx)]
+      · rw [List.filter_eq_nil_iff]
+        intro x hx
+        simp [-List.mem_filterMap, Slot.mem_filterMap_filled?,
+          (hall x).mpr (Slot.mem_filterMap_filled?.mp hx)]
+  | disjoint p =>
+    simp only [Test.judge, Test.Holds, Test.Reads, Index.frame, Bool.false_eq_true,
+      false_implies, and_true]
+    split
+    next h =>
+      simp only [true_iff]
+      rintro x ⟨hx, hy⟩
+      rw [List.filter_eq_nil_iff] at h
+      exact h x (Slot.mem_filterMap_filled?.mpr hx)
+        (by simpa using Slot.mem_filterMap_filled?.mpr hy)
+    next h =>
+      simp only [reduceCtorEq, false_iff]
+      intro hall
+      apply h
+      rw [List.filter_eq_nil_iff]
+      intro x hx hy
+      simp only [List.contains_eq_mem, decide_eq_true_eq] at hy
+      exact hall x ⟨Slot.mem_filterMap_filled?.mp hx, Slot.mem_filterMap_filled?.mp hy⟩
+  | lessThan p | lessThanOrEquals p =>
+    simp only [Test.judge, Test.Holds, Test.Reads, Index.frame, ordered_eq_none, Bool.false_eq_true,
+      false_implies, and_true]
+  | not t =>
+    simp only [Test.judge, Test.Holds, Test.Reads, Bool.not_false]
+    rw [← Test.passes_iff idx iri t true e cells hnd]
+    cases Test.passes idx iri true t e cells <;> simp
 
 theorem judge_eq_none {S : Schema} (g : Graph S) (iri : NodeId → IRI)
     (r : Rule S.Class S.Property) (e : NodeId) :
     judge (Index.build g) iri r e = none ↔ (g.Targets r.target e → g.Holds iri r e) := by
   have hreach : g.Reach r.path (.node e) = (· ∈ (Index.build g).follow r.path (.node e)) :=
     funext fun c => propext (Index.mem_follow g r.path (.node e) c).symm
-  rw [judge, Graph.Holds, hreach, ← Index.hasType_build g,
-    ← Test.judge_eq_none _ _ _ (Index.nodup_follow _ _ _)]
+  rw [judge, Graph.Holds, hreach, ← Index.frame_build g iri,
+    ← Test.judge_eq_none _ _ _ _ _ (Index.nodup_follow _ _ _)]
   split
   next h =>
     rw [Bool.and_eq_true, Index.isTarget_build, Index.when_build] at h
@@ -592,18 +954,18 @@ theorem mem_bindingFailures {O : Ontology} (gs : Graphs O) (iri : NodeId → IRI
     · rename_i hc
       simp only [Option.some.injEq, Prod.mk.injEq] at h
       obtain ⟨rfl, rfl⟩ := h
-      exact ⟨fun hb => hc.1 (hb ⟨hty, (Index.when_build _ _ _ _).mp hc.2⟩), rfl⟩
+      exact ⟨fun hb => hc.1 (hb ⟨hty, (Index.when_build _ _ _ _ _).mp hc.2⟩), rfl⟩
     · cases h
   · rintro ⟨hn, rfl⟩
     have hty : ∃ c, gs.base.hasType e c = true :=
       Classical.byContradiction fun h => hn fun ha => absurd ha.1 h
-    have hw : gs.base.When iri b.when e :=
+    have hw : gs.base.When iri true b.when e :=
       Classical.byContradiction fun h => hn fun ha => absurd ha.2 h
     have hd : (gs.aspects b.left).hasType e b.leftClass ≠
         (gs.aspects b.right).hasType e b.rightClass :=
       fun heq => hn fun _ => heq
     refine ⟨e, hty, ?_⟩
-    rw [ite_eq_left ⟨hd, (Index.when_build _ _ _ _).mpr hw⟩]
+    rw [ite_eq_left ⟨hd, (Index.when_build _ _ _ _ _).mpr hw⟩]
 
 theorem not_mem_bindingFailures {O : Ontology} (gs : Graphs O) (iri : NodeId → IRI)
     (b : Bind O) (e : NodeId) :
@@ -640,7 +1002,7 @@ theorem mem_check_violations {O : Ontology} (d : Dataset O) (c : Context O.Aspec
     List.mem_flatMap, List.mem_filterMap, Option.map_eq_some_iff, List.mem_map, reduceCtorEq,
     and_false, exists_false, or_false]
   constructor
-  · rintro ⟨detail, ⟨c', -, e', -, r', hr, detail', hj, hf⟩ | ⟨c', -, hm⟩⟩
+  · rintro ⟨detail, ⟨c', -, r', hr, e', -, detail', hj, hf⟩ | ⟨c', -, hm⟩⟩
     · cases hf
       have hn : ¬ ((d.view.get c).Targets r.target e → (d.view.get c).Holds d.iri r e) := by
         rw [← Check.judge_eq_none, hj]
@@ -652,8 +1014,8 @@ theorem mem_check_violations {O : Ontology} (d : Dataset O) (c : Context O.Aspec
   · rintro ⟨hr, ht, hn⟩
     obtain ⟨detail, hj⟩ := Option.ne_none_iff_exists'.mp
       fun h => hn ((Check.judge_eq_none _ _ _ _).mp h ht)
-    exact ⟨detail, Or.inl ⟨c, Ontology.mem_contexts O c, e, Check.Index.mem_subjects _ _ _ ht, r,
-      hr, detail, hj, rfl⟩⟩
+    exact ⟨detail, Or.inl ⟨c, Ontology.mem_contexts O c, r, hr, e,
+      Check.Index.mem_candidates _ _ _ ht, detail, hj, rfl⟩⟩
 
 theorem mem_check_void {O : Ontology} (d : Dataset O) (c : Context O.Aspect) (e : NodeId)
     (p : (O.schemaOf c).Property) :

@@ -481,4 +481,161 @@ def stepTable (s : Step Plant.ontology) (title : String) : String :=
     "in quality (when temperature >= 80.0 DEG_C)\n" ++
   "run: rejected at step 1 of 1\n"
 
+namespace Negation
+
+def neg (s : String) : IRI := ⟨"http://example.org/neg#" ++ s⟩
+def ex (s : String) : IRI := ⟨"http://example.org/neg/data#" ++ s⟩
+
+inductive Class where
+  | sample
+  deriving DecidableEq, Repr
+
+inductive Property where
+  | mass
+  deriving DecidableEq, Repr
+
+abbrev schema : Schema where
+  name := "default"
+  shapeNamespace := "http://example.org/neg/shapes#"
+  Class := Class
+  Property := Property
+  classes := [.sample]
+  properties := [.mass]
+  classIri | .sample => neg "Sample"
+  propertyIri | .mass => neg "mass"
+  range | .mass => .decimal
+  rules := [
+    { name := "mass-forbidden", target := .classes [.sample], path := .prop .mass,
+      test := .not (.minCount 1) } ]
+
+abbrev ontology : Ontology := .single "neg" schema [("ex", "http://example.org/neg/data#")]
+
+#guard ontology.problems == []
+
+def records : Records ontology where
+  base := [
+    node (ex "s_filled") [.sample] [has .mass 5.0],
+    node (ex "s_unknown") [.sample] [unknown .mass],
+    node (ex "s_absent") [.sample] [absent .mass],
+    node (ex "s_void") [.sample] [void .mass (ex "v_mass")],
+    node (ex "s_missing") [.sample] ]
+
+def report : Report := Report.of records.build (check records.build)
+
+#guard report.table ==
+  "checked: 5 entities in 1 context (default)\n" ++
+  "violations: 2\n" ++
+  "  context  entity        rule            detail\n" ++
+  "  default  ex:s_filled   mass-forbidden  the negated test is satisfied\n" ++
+  "  default  ex:s_unknown  mass-forbidden  the negated test is satisfied\n" ++
+  "pending: 1\n" ++
+  "  context  entity     void       detail\n" ++
+  "  default  ex:s_void  ex:v_mass  waiting for an event to fill mass\n"
+
+#guard report.json ==
+  "{\n" ++
+  "  \"contexts\": [\"default\"],\n" ++
+  "  \"entities\": 5,\n" ++
+  "  \"violations\": [\n" ++
+  "    {\"context\": \"default\", \"entity\": \"http://example.org/neg/data#s_filled\", " ++
+    "\"rule\": \"mass-forbidden\", \"detail\": \"the negated test is satisfied\"},\n" ++
+  "    {\"context\": \"default\", \"entity\": \"http://example.org/neg/data#s_unknown\", " ++
+    "\"rule\": \"mass-forbidden\", \"detail\": \"the negated test is satisfied\"}\n" ++
+  "  ],\n" ++
+  "  \"pending\": [\n" ++
+  "    {\"context\": \"default\", \"entity\": \"http://example.org/neg/data#s_void\", " ++
+    "\"void\": \"http://example.org/neg/data#v_mass\", " ++
+    "\"property\": \"http://example.org/neg#mass\"}\n" ++
+  "  ]\n" ++
+  "}\n"
+
+end Negation
+
+namespace Nested
+
+def nst (s : String) : IRI := ⟨"http://example.org/nested#" ++ s⟩
+def ex (s : String) : IRI := ⟨"http://example.org/nested/data#" ++ s⟩
+
+inductive Class where
+  | device | assembly | part | supplier
+  deriving DecidableEq, Repr
+
+inductive Property where
+  | part | supplier | label
+  deriving DecidableEq, Repr
+
+def labelled : ValueTest Class Property := .property (.prop .label) (.minCount 1)
+
+abbrev schema : Schema where
+  name := "default"
+  shapeNamespace := "http://example.org/nested/shapes#"
+  Class := Class
+  Property := Property
+  classes := [.device, .assembly, .part, .supplier]
+  properties := [.part, .supplier, .label]
+  classIri
+    | .device => nst "Device"
+    | .assembly => nst "Assembly"
+    | .part => nst "Part"
+    | .supplier => nst "Supplier"
+  propertyIri
+    | .part => nst "part"
+    | .supplier => nst "supplier"
+    | .label => nst "label"
+  range
+    | .part | .supplier => .anyEntity
+    | .label => .string
+  rules := [
+    { name := "part-labelled", target := .classes [.device], path := .prop .part,
+      test := .each labelled },
+    { name := "supplier-labelled", target := .classes [.assembly], path := .prop .part,
+      test := .each (.property (.prop .supplier) (.each labelled)) } ]
+
+abbrev ontology : Ontology := .single "nested" schema [("d", "http://example.org/nested/data#")]
+
+#guard ontology.problems == []
+
+def records : Records ontology where
+  base := [
+    node (ex "p_labelled") [.part] [has .label "A"],
+    node (ex "p_bare") [.part],
+    node (ex "s_named") [.supplier] [has .label "S"],
+    node (ex "s_bare") [.supplier],
+    node (ex "p_supplied") [.part] [has .supplier (ex "s_named")],
+    node (ex "p_badsupplier") [.part] [has .supplier (ex "s_bare")],
+    node (ex "d1") [.device] [has .part (ex "p_labelled"), has .part (ex "p_bare")],
+    node (ex "a14") [.assembly] [has .part (ex "p_supplied")],
+    node (ex "a15") [.assembly] [has .part (ex "p_badsupplier")] ]
+
+#guard violationRows records == [
+  (ex "a15", "supplier-labelled",
+    "value d:p_badsupplier fails (supplier has each value (label has at least 1 value))"),
+  (ex "d1", "part-labelled", "value d:p_bare fails (label has at least 1 value)")]
+
+abbrev grouped : Schema := { schema with
+  rules := [
+    { name := "part-single-label", target := .classes [.device], path := .prop .part,
+      test := .each (ValueTest.node [(.prop .label, .minCount 1), (.prop .label, .maxCount 1)]) },
+    { name := "part-unlabelled", target := .classes [.assembly], path := .prop .part,
+      test := .each (.not labelled) } ] }
+
+abbrev groupedOntology : Ontology :=
+  .single "nested" grouped [("d", "http://example.org/nested/data#")]
+
+#guard groupedOntology.problems == []
+
+def groupedRecords : Records groupedOntology where
+  base := [
+    node (ex "p_labelled") [.part] [has .label "A"],
+    node (ex "p_bare") [.part],
+    node (ex "d2") [.device] [has .part (ex "p_bare")],
+    node (ex "a2") [.assembly] [has .part (ex "p_labelled")] ]
+
+#guard violationRows groupedRecords == [
+  (ex "a2", "part-unlabelled", "value d:p_labelled fails not (label has at least 1 value)"),
+  (ex "d2", "part-single-label",
+    "value d:p_bare fails (label has at least 1 value) and (label has at most 1 value)")]
+
+end Nested
+
 end LeanoniaTest.Report

@@ -6,7 +6,7 @@
 
 데이터셋은 기록을 추가하는 방식으로만 변경한다. `Submit.lean`의 `Dataset.apply`는 단계 하나를 수행하며, 단계는 액션의 제출(`submit`), 사건의 확정(`commit`), 사건의 취소(`abort`)의 세 종류이다. 결과는 수락(`accepted`), 거부(`rejected`), 오류(`error`) 가운데 하나이다. 오류는 인수, 기록의 구조, 사건의 상태 같은 입력의 문제이고, 거부는 입력에 문제가 없으나 규칙을 위반하는 경우이다.
 
-수락된 결과는 원래 데이터셋에 새 기록을 추가한 `d.append r`이며, 기존 기록은 삭제되지 않는다. 확정된 효과를 철회하려면 새 사건을 기록한다. 예를 들어 도서관 예제의 반납은 대출을 종료하는 사건을 기록한다. `evals/Statements.lean`의 `ac06_prefix`는 수락된 결과가 `d.append r`이고 이전 기록을 접두부로 가짐을 고정한다.
+수락된 결과는 원래 데이터셋에 새 기록을 추가한 `d.append r`이며, 기존 기록은 삭제되지 않는다. 확정된 효과를 철회하려면 새 사건을 기록한다. 예를 들어 도서관 예제의 반납은 대출을 종료하는 사건을 기록한다. `Submit.lean`의 `apply_extends`는 수락된 결과가 `d.append r`이고 이전 기록을 접두부로 가짐을 증명한다.
 
 액션은 팔란티어 온톨로지의 액션에 해당하며, 실행 결과는 미확정 사건의 기록이다. 제출은 두 상태를 검사한다. 하나는 액션의 사건을 모두 확정한 가정 상태이며, 이 검사가 제출 조건이다. 다른 하나는 실제로 반환하는 미확정 상태이며, 보존 정리가 이 상태에 대한 검사를 필요로 한다. 제출 조건은 스키마의 규칙에서 계산되므로, 사용자는 액션의 검증 조건을 규칙과 별도로 작성하지 않는다.
 
@@ -45,14 +45,14 @@ theorem apply_preserves (d : Dataset O) (step : Step O) (d' : Dataset O) (r : Re
   localCheck_sound d d' hs (apply_accepted d step d' r lc h).2
 ```
 
-`localCheck_sound`는 `d`가 모든 조건을 만족하고 국소 검사가 위반을 찾지 않으면 `d'`도 모든 조건을 만족한다는 정리이다. `apply_preserves`는 이를 단계에 적용한 것이다. `Submit.lean`의 `apply_accepted`가 수락된 결과는 `d.append r`이고 그 국소 검사의 위반이 없음을 보이므로, 증명은 한 줄이다. `evals/Statements.lean`의 `ac09_local_check`와 `ac09_preservation`이 두 문장을 고정한다.
+`localCheck_sound`는 `d`가 모든 조건을 만족하고 국소 검사가 위반을 찾지 않으면 `d'`도 모든 조건을 만족한다는 정리이다. `apply_preserves`는 이를 단계에 적용한 것이다. `Submit.lean`의 `apply_accepted`가 수락된 결과는 `d.append r`이고 그 국소 검사의 위반이 없음을 보이므로, 증명은 한 줄이다.
 
 국소 검사만으로 충분한 이유를 규칙의 선택 여부에 따라 두 경우로 나누어 설명한다.
 
 - 선택된 규칙. 새 상태의 모든 대상에서 판정한다. `d`가 조건을 만족하므로 이전 상태에서 실패한 쌍은 없고, 새 상태의 실패는 모두 위반으로 보고된다. 따라서 위반이 없으면 선택된 규칙은 새 상태에서 성립한다(`contextCheck_rules`).
 - 선택되지 않은 규칙. 규칙이 참조하는 속성의 칸, 클래스의 소속, IRI가 두 상태에서 같다. 같은 것을 참조하는 규칙은 같은 참값을 가지므로, 이전 상태의 참값이 새 상태에서 유지된다.
 
-두 번째 경우를 증명하는 정리가 `Preserve.lean`의 프레임 보조정리이다. `Graph.Agree`는 두 그래프가 규칙이 참조하는 부분에서 같다는 조건이며, `Graph.Satisfies_frame`은 이 조건에서 규칙의 참값이 같음을 보인다. 경로 부분의 증명(`Graph.Reach.frame`)은 `Graph.Reach`의 도출에 대한 귀납이므로 경로의 길이와 무관하다. `ValueTest`, `Test`, `Condition`, `Target`은 생성자마다 한 경우씩 증명한다(`ValueTest.test_frame`, `Test.Holds_frame`, `Graph.When_frame`, `Graph.Targets_frame`). `Graph.agree_of_not_touches`는 선택되지 않은 규칙에서 `Graph.Agree`가 성립함을 보인다.
+두 번째 경우를 증명하는 정리가 `Preserve.lean`의 프레임 보조정리이다. `Graph.Agree`는 두 그래프가 규칙이 참조하는 부분에서 같다는 조건이며, `Graph.Satisfies_frame`은 이 조건에서 규칙의 참값이 같음을 보인다. 경로 부분의 증명(`Graph.Reach.frame`)은 `Graph.Reach`의 도출에 대한 귀납이므로 경로의 길이와 무관하다. `ValueTest`, `Test`, `Condition`, `Target`은 생성자마다 한 경우씩 증명한다(`ValueTest.Reads_frame`, `Test.Reads_frame`, `Graph.When_frame`, `Graph.Targets_frame`). `ValueTest.Reads_frame`과 `Test.Reads_frame`은 두 타입과 같이 상호 재귀로 증명하며, 원자 시험의 경우는 `ValueTest.atom_frame`이 증명한다. `Graph.agree_of_not_touches`는 선택되지 않은 규칙에서 `Graph.Agree`가 성립함을 보인다.
 
 IRI를 참조하는 규칙(`oneOf` 시험)에는 별도의 처리가 필요하다. 개체는 실행 중에 정수 번호로 식별되고 IRI는 데이터셋의 이름 목록(`names`)에서 계산되기 때문이다. 이름 목록이 같으면 두 상태의 IRI가 같고(`iri_eq_of_names`), 다르면 IRI를 참조하는 규칙이 모두 선택된다.
 
@@ -60,7 +60,7 @@ IRI를 참조하는 규칙(`oneOf` 시험)에는 별도의 처리가 필요하�
 
 대응 규칙(6장)은 기본 맥락과 두 관점 맥락의 세 그래프를 참조한다. `Submit.lean`의 `Binding.touched`는 세 그래프의 변경을 각각 확인하여 대응 규칙을 선택한다. 두 관점 맥락에서는 대응 규칙의 클래스를, 기본 맥락에서는 활성 조건이 참조하는 속성과 기본 스키마의 모든 클래스를 확인한다. 모든 클래스를 확인하는 이유는 판정 대상이 기본 맥락에 클래스가 있는 개체이기 때문이다. 개체의 시작과 종료는 조건이 참조하는 속성을 변경하지 않고도 판정 대상을 변경한다.
 
-증명의 구조는 규칙과 같다. 선택된 대응 규칙은 새 상태에서 판정하고, 선택되지 않은 대응 규칙은 `Graphs.Binds_frame`으로 참값을 유지한다(`bindingCheck_sound`). `localCheck_sound`는 대응 규칙을 제외한 세 조건의 보존(`localCheck_preserves_rules_voids_events`)과 대응 규칙의 보존을 통합한다. 세 조건의 보존은 `hs.bindings`를 사용하지 않으므로, 대응 규칙을 위반하는 데이터에서도 수락된 단계는 나머지 세 조건을 보존한다. `evals/Statements.lean`의 `BindingLevel` 절이 이 성질을 예시로 확인한다.
+증명의 구조는 규칙과 같다. 선택된 대응 규칙은 새 상태에서 판정하고, 선택되지 않은 대응 규칙은 `Graphs.Binds_frame`으로 참값을 유지한다(`bindingCheck_sound`). `localCheck_sound`는 대응 규칙을 제외한 세 조건의 보존(`localCheck_preserves_rules_voids_events`)과 대응 규칙의 보존을 통합한다. 세 조건의 보존은 `hs.bindings`를 사용하지 않으므로, 대응 규칙을 위반하는 데이터에서도 수락된 단계는 나머지 세 조건을 보존한다.
 
 사건이 기본 맥락의 사실을 변경하여 대응 규칙을 활성화하는 경우도 국소 검사가 거부한다. 제조 설비 예제에서 사건 `ev_77`은 `anomaly_77`의 온도 미정 자리 `reading_77`을 85.0 ℃로 채운다. 이 개체는 안전 해석(Hazard)만 있고 품질 해석(DefectCause)이 없으므로 확정이 거부된다. `examples/plant/Plant.lean`의 `#guard`가 이 결과를 고정한다.
 

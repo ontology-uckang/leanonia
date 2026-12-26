@@ -40,14 +40,30 @@ def isFragmentSafe (s : String) : Bool :=
 
 end Util
 
-def ValueTest.listed {C : Type} : ValueTest C → List (Value IRI)
+mutual
+
+def ValueTest.listed {C P : Type} : ValueTest C P → List (Value IRI)
   | .oneOf values => values
   | .not t => t.listed
   | .and a b | .or a b => a.listed ++ b.listed
+  | .property _ t => t.listed
   | _ => []
 
-def Test.listed {C : Type} : Test C → List (Value IRI)
+def Test.listed {C P : Type} : Test C P → List (Value IRI)
   | .each t | .minCountOf _ t | .maxCountOf _ t => t.listed
+  | .not t => t.listed
+  | _ => []
+
+end
+
+def Test.valueTests {C P : Type} : Test C P → List (ValueTest C P)
+  | .each t | .minCountOf _ t | .maxCountOf _ t => [t]
+  | .not t => t.valueTests
+  | _ => []
+
+def Test.others {C P : Type} : Test C P → List P
+  | .equals p | .disjoint p | .lessThan p | .lessThanOrEquals p => [p]
+  | .not t => t.others
   | _ => []
 
 def Condition.listed {C P : Type} : Condition C P → List (Value IRI)
@@ -57,6 +73,21 @@ def Condition.listed {C P : Type} : Condition C P → List (Value IRI)
   | _ => []
 
 def Rule.listed {C P : Type} (r : Rule C P) : List (Value IRI) := r.test.listed ++ r.when.listed
+
+def Condition.pathTests {C P : Type} : Condition C P → List (Path P × ValueTest C P)
+  | .some path t => [(path, t)]
+  | .not c => c.pathTests
+  | .and a b | .or a b => a.pathTests ++ b.pathTests
+  | _ => []
+
+def Rule.pathTests {C P : Type} (r : Rule C P) : List (Path P × ValueTest C P) :=
+  r.test.valueTests.map (r.path, ·) ++ r.when.pathTests
+
+def ValueTest.measures {C P : Type} : ValueTest C P → Bool
+  | .minLength _ | .maxLength _ | .pattern _ _ _ => true
+  | .not t => t.measures
+  | .and a b | .or a b => a.measures || b.measures
+  | _ => false
 
 def Value.isQuantity : Value IRI → Bool
   | .lit (.quantity _) | .lit (.rawQuantity _ _) => true

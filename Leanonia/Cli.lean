@@ -152,27 +152,41 @@ def expandIri (prefixes : List (String × String)) (text : String) : Option IRI 
     | none => if Rdf.hasScheme text then some ⟨text⟩ else none
   | _ => none
 
+def parseLiteral (text : String) : Datatype → Option Literal
+  | .string => some (.string text)
+  | .langString =>
+    let parts := text.splitOn "@"
+    let tag := parts.getLastD ""
+    if parts.length ≥ 2 && Csvw.isLanguageTag tag then
+      some (.langString ("@".intercalate parts.dropLast) tag)
+    else none
+  | .boolean => (Lexical.parseBoolean text).map .boolean
+  | .integer => (Lexical.parseInteger text).map .integer
+  | .decimal => (Lexical.parseDecimal text).map .decimal
+  | .date => (Lexical.parseDate text).map .date
+  | .dateTime => (DateTime.parse text).map .dateTime
+  | .dateTimeStamp => ((DateTime.parse text).filter (·.zoned)).map .dateTime
+
 def parseValue (prefixes : List (String × String)) {C : Type} (name : String) (range : Range C)
     (text : String) : Except String (Value IRI) :=
   let bad (kind : String) : Except String (Value IRI) :=
     throw s!"argument {name}: \"{text}\" is not {kind}"
+  let typed (allowed : List Datatype) (kind : String) : Except String (Value IRI) :=
+    match allowed.findSome? (parseLiteral text) with
+    | some l => pure (.lit l)
+    | none => bad kind
   match range with
   | .entity _ | .anyEntity => match expandIri prefixes text with
     | some i => pure (.node i)
     | none => bad "an IRI (use a declared prefix or an absolute IRI)"
   | .string | .text => pure (.lit (.string text))
-  | .boolean => match Lexical.parseBoolean text with
-    | some b => pure (.lit (.boolean b))
-    | none => bad "a boolean"
-  | .integer => match Lexical.parseInteger text with
-    | some i => pure (.lit (.integer i))
-    | none => bad "an integer"
-  | .decimal => match Lexical.parseDecimal text with
-    | some x => pure (.lit (.decimal x))
-    | none => bad "a decimal"
-  | .date => match Lexical.parseDate text with
-    | some x => pure (.lit (.date x))
-    | none => bad "a date (YYYY-MM-DD)"
+  | .langString => typed [.langString] "a language-tagged string (text@tag)"
+  | .boolean => typed [.boolean] "a boolean"
+  | .integer => typed [.integer] "an integer"
+  | .decimal => typed [.decimal] "a decimal"
+  | .date => typed [.date] "a date (YYYY-MM-DD)"
+  | .dateTime | .dateTimeStamp => typed [.dateTime] "a date-time (YYYY-MM-DDThh:mm:ss)"
+  | .datatypes allowed => typed allowed (" or ".intercalate (allowed.map Datatype.kind))
   | .quantity units => match text.splitOn " " with
     | [number, unit] =>
       match Lexical.parseDecimal number, units.find? (·.localName == unit) with

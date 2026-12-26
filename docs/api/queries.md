@@ -93,16 +93,19 @@ The left column uses the library and plant vocabularies with the prefixes `lib:`
 | `?item ^lib:item ?loan` | `.path (.var "item") (.inv .item) (.var "loan")` |
 | `?member ^lib:borrower/lib:item ?item` | `.path (.var "member") (.seq (.inv .borrower) (.prop .item)) (.var "item")` |
 | `?e plant:partOf+ ?unit` | `.path (.var "e") (.plus (.prop .partOf)) (.var "unit")` |
+| `?e plant:partOf* ?unit` | `.path (.var "e") (.zeroOrMore (.prop .partOf)) (.var "unit")` |
+| `?r (lib:borrower\|lib:reservedBy) ?member` | `.path (.var "r") (.alternative (.prop .borrower) (.prop .reservedBy)) (.var "member")` |
 | `GRAPH <http://example.org/plant/graph/safety> { ... }` | `context := .aspect .safety` |
 | A variable used twice | The same variable name in two atoms |
 
-These SPARQL features have no query form: a variable in the predicate position, `OPTIONAL`, `FILTER`, `UNION`, aggregates, `p*`, and `p?`. To filter or aggregate, compute over the rows of `Query.run` in Lean.
+These SPARQL features have no query form: a variable in the predicate position, `OPTIONAL`, `FILTER`, `UNION` of patterns, aggregates, and `p?`. An alternative of paths, `(a|b)`, has the form `.alternative`. To filter or aggregate, compute over the rows of `Query.run` in Lean.
 
-A query differs from SPARQL over the same RDF data in three ways:
+A query differs from SPARQL over the same RDF data in four ways:
 
 - A variable matches filled values only. In SPARQL, a variable also matches an `hrdf:Unknown` node or `hrdf:Absent`.
 - A class atom uses the recorded types and the `parents` of the schema. It does not use memberships that definitions derive. Use `classify` for those.
 - A query reads the current state, after committed events. SPARQL over an input file also sees the event records and the entities that events ended.
+- A path atom starts only from a value that occurs in the graph (`Graph.Occurs`). SPARQL also starts a zero-length path from a constant that the graph does not contain, so `ex:press_9 plant:partOf* ?unit` gives the row `ex:press_9` in SPARQL and no row as a query. See [Meaning](#meaning).
 
 ## Meaning
 
@@ -112,7 +115,8 @@ A `Query.Assignment` is a function `String → Option (Value NodeId)` from varia
 example {S : Schema} (g : Graph S) (find : IRI → Option NodeId) (σ : Query.Assignment)
     (s o : Query.Term) (p : Path S.Property) :
     g.Sat find σ (.path s p o) ↔
-      ∃ v w, s.value? find σ = some v ∧ o.value? find σ = some w ∧ g.Reach p v (.filled w) :=
+      ∃ v w, s.value? find σ = some v ∧ o.value? find σ = some w ∧
+        g.Occurs v ∧ g.Reach p v (.filled w) :=
   Iff.rfl
 
 example {S : Schema} (g : Graph S) (find : IRI → Option NodeId) (σ : Query.Assignment)
@@ -131,6 +135,40 @@ example {O : Ontology} (q : Query O) (d : Dataset O) (row : List (Value IRI)) :
       ∃ r, (d.view.get q.context).Answers d.find? q.pattern q.select r ∧
         row = r.map (Value.map d.iri) :=
   Iff.rfl
+```
+
+`Graph.Occurs g v` holds when `v` is an entity of `g` or a filled value of some cell of `g`. A path that is not nullable reaches a value only from a start that occurs, so for such a path the condition changes nothing. `Graph.sat_path_iff` (`Leanonia/QuerySound.lean`) states this:
+
+```lean
+example {S : Schema} (g : Graph S) (find : IRI → Option NodeId) (σ : Query.Assignment)
+    (s o : Query.Term) (p : Path S.Property) (hp : p.nullable = false) :
+    g.Sat find σ (.path s p o) ↔
+      ∃ v w, s.value? find σ = some v ∧ o.value? find σ = some w ∧ g.Reach p v (.filled w) :=
+  Graph.sat_path_iff hp
+```
+
+A nullable path, such as `.zeroOrMore p`, reaches its start value after zero steps. The condition keeps such a path from giving a row for a start that the graph does not contain. A free start variable ranges over the values that occur. In the plant data, `press_1` is part of `line_3`, which is part of `site_1`, and `press_9` is not in the data:
+
+```lean
+open Leanonia in
+def unitsOrSelf : Query Plant.ontology where
+  name := "units-or-self"
+  context := .base
+  select := ["unit"]
+  pattern := [.path (.node (Plant.ex "press_1")) (.zeroOrMore (.prop .partOf)) (.var "unit")]
+
+open Leanonia in
+def fromMissing : Query Plant.ontology where
+  name := "from-missing"
+  context := .base
+  select := ["unit"]
+  pattern := [.path (.node (Plant.ex "press_9")) (.zeroOrMore (.prop .partOf)) (.var "unit")]
+
+#guard unitsOrSelf.csv Plant.dataset ==
+  "unit\nhttp://example.org/plant/data#line_3\nhttp://example.org/plant/data#press_1\n" ++
+    "http://example.org/plant/data#site_1\n"
+
+#guard fromMissing.csv Plant.dataset == "unit\n"
 ```
 
 A row is the list of the selected variables' values under one assignment that satisfies every atom. `Query.Answers` reads `d.view`, the current state after committed events. An entity that an event ended has no slots there, and a void that an event filled holds its value. A value outside the property's range is still a value, so it appears in rows. `check` reports it.
@@ -166,6 +204,7 @@ Each value becomes one CSV cell:
 | Decimal | The digits, with the recorded digits after the point | `85.0` |
 | Quantity | The amount, a space, and the unit IRI | `85.0 http://qudt.org/vocab/unit/DEG_C` |
 | Date | `YYYY-MM-DD` | `2026-04-01` |
+| Date-time | The lexical form, in UTC with `Z` or without a time zone | `2026-03-01T08:00:00Z` |
 | Boolean | `true` or `false` | `true` |
 | Literal of another datatype, or a malformed literal | In quotes, then `^^` and the datatype IRI | `"7.5"^^http://www.w3.org/2001/XMLSchema#double` |
 | Quantity that the importer could not read | Its report text, in quotes | `"7.5 (no unit)"` |
@@ -220,7 +259,7 @@ http://example.org/library/data#bob,"Bob","Dune"
 
 ## Guarantees
 
-`Leanonia/QuerySound.lean` proves that `Query.run` computes exactly the answers of `Query.Answers`, for every query, including joins, constants, class atoms, inverse paths, and `plus` paths over cycles. It also proves that the printed lines are exactly the CSV forms of those rows, each once:
+`Leanonia/QuerySound.lean` proves that `Query.run` computes exactly the answers of `Query.Answers`, for every query, including joins, constants, class atoms, inverse paths, alternative paths, and `plus` and `zeroOrMore` paths over cycles. It also proves that the printed lines are exactly the CSV forms of those rows, each once:
 
 ```lean
 example {O : Ontology} (q : Query O) (d : Dataset O) (row : List (Value IRI)) :

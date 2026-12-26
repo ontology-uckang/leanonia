@@ -51,7 +51,7 @@ def Classified (g : Graph S) (n : NodeId) (k : S.Class) : Prop :=
 
 `Derives`는 `M`에 대해 단조이다. 클래스 식에 부정이 없으므로, `M`에 소속을 추가하여도 성립하던 식은 계속 성립한다(`ClassifySound.lean`의 `Matches.mono`). 단조인 연산은 최소 고정점을 가지며, 이 성질은 정의식 목록의 내용과 무관하게 성립한다. 따라서 `Schema.problems`는 정의식에 대한 문제를 보고하지 않는다. 순환하는 정의식과 성립하는 개체가 없는 정의식도 오류가 아니다.
 
-최소 고정점과 최대 고정점은 서로만 지지하는 소속에서 차이가 나타난다. `evals/Statements.lean`의 `ClassifyLevel`은 이 차이를 시험하는 그래프이다. 클래스 `red`는 `item ⊓ ∃link.blue`, `blue`는 `item ⊓ ∃link.red`로 정의되며, 노드 0~6은 모두 `item`이고 노드 2만 `blue`로 기록되어 있다. 링크는 0→1, 1→2, 3→4, 4→3, 5→1, 5→2, 6→6이다.
+최소 고정점과 최대 고정점은 서로만 지지하는 소속에서 차이가 나타난다. `LeanoniaTest/Check.lean`의 `ClassifyLevel`은 이 차이를 시험하는 그래프이다. 클래스 `red`는 `item ⊓ ∃link.blue`, `blue`는 `item ⊓ ∃link.red`로 정의되며, 노드 0~6은 모두 `item`이고 노드 2만 `blue`로 기록되어 있다. 링크는 0→1, 1→2, 3→4, 4→3, 5→1, 5→2, 6→6이다.
 
 - 노드 0은 순환을 통해서만 `blue`로 분류된다. 기록된 노드 2에서 노드 1이 `red`가 되고, 노드 1에서 노드 0이 `blue`가 된다.
 - 노드 3과 4는 서로를 링크하지만 기록된 시작점이 없으므로 분류되지 않는다. 노드 3을 `red`, 노드 4를 `blue`로 두는 관계는 스스로를 지지하므로, 최대 고정점을 사용하면 두 노드가 분류된다.
@@ -60,7 +60,7 @@ def Classified (g : Graph S) (n : NodeId) (k : S.Class) : Prop :=
 
 최소 고정점의 모든 소속은 기록된 타입에서 시작하는 유한한 횟수의 정의식 적용으로 설명된다. 최대 고정점은 기록된 근거가 없는 순환 전체를 분류하므로, 사용자는 그 소속의 원인을 데이터에서 확인할 수 없다. 따라서 leanonia의 분류는 기록된 타입에서 시작하며, 자기 순환만 있는 개체는 분류하지 않는다.
 
-고정 문장 `ac09_classified_least`는 이 그래프에서 노드 0의 분류, 노드 3의 미분류, 노드 3을 포함하는 자기 지지 관계의 존재, 노드 5의 다중 분류를 확인한다. `classified_fixpoint`와 `classified_least`는 정의식을 무시하는 `Derives`에서도 성립하므로, 이 문장이 의미의 결과를 별도로 고정한다.
+같은 이름공간의 `#guard`는 이 그래프에서 분류기의 결과가 위의 네 항목과 같음을 확인한다. `classified_fixpoint`와 `classified_least`는 정의식을 무시하는 `Derives`에서도 성립하므로, 두 정리만으로는 분류의 결과를 확인할 수 없다.
 
 ## 7.4 분류하는 개체와 맥락
 
@@ -89,4 +89,4 @@ def Classified (g : Graph S) (n : NodeId) (k : S.Class) : Prop :=
 
 분류기의 정확성은 경계의 선택에 의존하지 않는다. 추가한 소속은 모두 `Classified`이므로 결과는 건전하다. 마지막 전체 단계가 소속을 추가하지 않았으므로 계산한 관계는 닫혀 있고, 따라서 `Classified`를 포함한다. `readers`의 계산에 오류가 있으면 단계 수가 증가할 뿐 결과는 변경되지 않는다. `saturate`는 연료(2 × 개체 수 × 클래스 수 + 1)에 대한 구조적 재귀이며, 연료가 소진되지 않음을 증명하였다(`ClassifySound.lean`의 `saturate_spec`).
 
-`ClassifySound.lean`의 `Graph.mem_instances`는 분류기가 클래스 k에 나열하는 개체가 정확히 `Classified`인 개체임을 증명한다. 고정 문장은 `evals/Statements.lean`의 `ac09_classify`, `ac09_classified_fixpoint`, `ac09_classified_least`이다.
+`ClassifySound.lean`의 `Graph.mem_instances`는 분류기가 클래스 k에 나열하는 개체가 정확히 `Classified`인 개체임을 증명한다.

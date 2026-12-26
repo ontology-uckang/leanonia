@@ -1,16 +1,18 @@
 import Leanonia
+import LeanoniaTest.Rdf
 
 namespace LeanoniaTest.JsonLd
 open Leanonia
 
-def convert (doc : String) (file : Nat := 1) : List String :=
+def convert (doc : String) (file : Nat := 1) (render : Rdf.Quad → String := Rdf.Quad.nquads) :
+    List String :=
   let src := doc.toUTF8
   match Json.parse "inline.jsonld" src with
   | .error e => [e.show]
   | .ok json =>
     let r := JsonLd.quads file "inline.jsonld" "http://example.org/doc" src json {}
     r.warnings.toList.map Rdf.Warning.show ++ match r.result with
-      | .ok qs => qs.toList.map Rdf.Quad.nquads
+      | .ok qs => qs.toList.map render
       | .error e => [e.show]
 
 def failure (position label message : String) : List String :=
@@ -758,5 +760,22 @@ def expectLines (path : String) (expected : List String) : IO Unit := do
     "cannot read the context file context/nowhere.jsonld: "
   unless got.length == 1 && got.all (·.startsWith cause) do
     throw <| IO.userError s!"a missing context file gave {got}"
+
+open LeanoniaTest.Rdf (dateTimeCases reading)
+
+def dateTimeValues : String :=
+  ", ".intercalate (dateTimeCases.map fun c =>
+    "{\"@value\": \"" ++ c.lexical ++ "\", \"@type\": \"xsd:" ++ c.datatype ++ "\"}")
+
+#guard convert (r#"{"@context": {"xsd": "http://www.w3.org/2001/XMLSchema#"},
+  "@id": "http://example.org/s", "http://example.org/p": ["# ++ dateTimeValues ++ "]}")
+    (render := (reading ·.object)) ==
+  dateTimeCases.map (·.expected)
+
+#guard (convert r#"{"@context": {"xsd": "http://www.w3.org/2001/XMLSchema#",
+    "at": {"@id": "http://example.org/at", "@type": "xsd:dateTimeStamp"}},
+  "@id": "http://example.org/s", "at": "2024-01-01T09:00:00+09:00",
+  "http://example.org/plain": "2024-01-01T09:00:00+09:00"}"# (render := (reading ·.object))).isPerm
+  ["2024-01-01T00:00:00Z dateTime", "string 2024-01-01T09:00:00+09:00"]
 
 end LeanoniaTest.JsonLd

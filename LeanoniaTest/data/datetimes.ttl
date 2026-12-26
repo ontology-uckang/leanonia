@@ -1,0 +1,6 @@
+@prefix ex: <http://example.org/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:meeting ex:starts "2024-01-01T09:00:00+09:00"^^xsd:dateTime ,
+    "2024-01-01T00:00:00.000Z"^^xsd:dateTimeStamp ,
+    "2024-01-01T09:00:00"^^xsd:dateTime .

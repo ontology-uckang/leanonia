@@ -70,7 +70,7 @@ pending: 0
 | `overfilled void` | Two or more committed events fill the void, or one event fills it with two values | `fill-conflict` |
 | `refused void event value` | One committed event fills the void, and `Dataset.admits` refuses the value | `fill-type` |
 
-`Check.Detail` (`Leanonia/Check.lean`) is the evidence of a `rule` finding. Its constructors are `noValue`, `markedAbsent`, `tooFew found`, `tooMany found`, `failing values`, and `mixed markers values`. [The table report](#the-table-report) gives the text of each.
+`Check.Detail` (`Leanonia/Check.lean`) is the evidence of a `rule` finding. Its constructors are `noValue`, `markedAbsent`, `tooFew found`, `tooMany found`, `failing values`, `mixed markers values`, `differs onlyHere onlyThere`, `shared values`, `unordered pairs`, and `negated`. [The table report](#the-table-report) gives the text of each.
 
 The importer adds two more rule names to the report, `import` and `vocabulary`. They are not findings of `check` (see [Import diagnostics in the report](#import-diagnostics-in-the-report)).
 
@@ -80,7 +80,7 @@ These definitions in `Leanonia/Semantics.lean` state what `check` decides. They 
 
 | Definition | Holds when |
 |---|---|
-| `Graph.Holds g iri r e` | If `r.when` holds for entity `e`, then `r.test` holds for the cells that `r.path` reaches from `e` (`Test.Holds`) |
+| `Graph.Holds g iri r e` | If `r.when` holds for entity `e` in the `Settled` reading (`Graph.When g iri true`), then `r.test` holds at `.node e` for the cells that `r.path` reaches from `e` (`Test.Holds` with the frame `g.frame iri`) |
 | `Graph.Satisfies g iri r` | `Graph.Holds g iri r e` holds for every target `e` of `r` (`Graph.Targets`) |
 | `Dataset.RulesHold d` | For every context and every rule of its `allRules`, the context's graph in `d.view` satisfies the rule |
 | `Dataset.VoidsAlone d` | No entity in the current state has a stored slot with both a void and a filled value |
@@ -90,7 +90,7 @@ These definitions in `Leanonia/Semantics.lean` state what `check` decides. They 
 
 `Dataset.EventsHold` is defined in `Leanonia/Event.lean`. Its fields are `statuses`, `fills`, and `accepted`.
 
-`Graph.Reach` gives the cells that a path reaches, and `Graph.When` gives the meaning of a condition. `Count.AtLeast` and `Count.AtMost` count distinct cells. [schema.md](schema.md#rules) describes each form in words.
+`Graph.Reach` gives the cells that a path reaches, and `Graph.When g iri sure` gives the meaning of a condition in one of the two readings. `Graph.frame g iri` is the `Frame` that `Graph.Holds` gives to `Test.Holds`. It reads classes with `g.hasType`, IRIs with `iri`, and paths with `Graph.Reach g`. `ValueTest.Reads F sure t x` holds when the value test `t` passes `x` with the `hasType`, `iri`, and `reach` of `F`, and `ValueTest.Holds F t x` is its `Holds` reading. `ValueTest.Reads` and `Test.Reads` are defined together, because a nested shape `property path t` reads the test `t` at `x` with the cells `F.reach path x` (see [schema.md](schema.md#nested-shapes)). `Count.AtLeast` and `Count.AtMost` count distinct cells. [schema.md](schema.md#rules) describes each form in words.
 
 Three theorems in `Leanonia/CheckSound.lean` connect `check` to `Dataset.Satisfies`:
 
@@ -105,6 +105,48 @@ open Leanonia in
 example {O : Ontology} (d : Dataset O) (h : (check d).violations = []) : d.Satisfies :=
   check_sound d h
 ```
+
+### Voids that do not postpone a violation
+
+A rule is pending when its test holds in the `Holds` reading and fails in the `Settled` reading. In two cases, the `Holds` reading does not count a void as a possible value. So `check` reports a violation that a fill of the void could remove:
+
+- The `Holds` reading of a pair comparison reads filled values only, so it does not compare a void on either side. When the filled values fail the comparison, the rule is violated.
+- A `seq` path ends at a void in its middle, because the next step starts only from a filled value. When the path then reaches no cell, a test such as `minCount 1` fails.
+
+These rules have one form each:
+
+```lean
+{ name := "same-a-b", target := .classes [.part], path := .prop .a, test := .equals .b },
+{ name := "sub-labelled", target := .classes [.part], path := .seq (.prop .sub) (.prop .label),
+  test := .minCount 1 }
+```
+
+In this data, `p1` has `a` 1 and the void `v1` as `b`, and `p2` has the void `v2` as `sub`:
+
+```text
+@prefix n:    <http://example.org/p#> .
+@prefix ex:   <http://example.org/p/data#> .
+@prefix hrdf: <http://example.org/hrdf-core#> .
+ex:v1 a hrdf:Void . ex:v2 a hrdf:Void .
+ex:p1 a n:Part ; n:a 1 ; n:b ex:v1 ; n:sub ex:x1 .
+ex:x1 n:label "x" .
+ex:p2 a n:Part ; n:a 1 ; n:b 1 ; n:sub ex:v2 .
+```
+
+`check` reports both entities and lists both voids as pending:
+
+```text
+violations: 2
+  context  entity                        rule          detail
+  default  http://example.org/p/data#p1  same-a-b      differs from b: only here 1
+  default  http://example.org/p/data#p2  sub-labelled  no value along sub/label
+pending: 2
+  context  entity                        void                          detail
+  default  http://example.org/p/data#p1  http://example.org/p/data#v1  waiting for an event to fill b
+  default  http://example.org/p/data#p2  http://example.org/p/data#v2  waiting for an event to fill sub
+```
+
+A fill of `v1` with 1, or of `v2` with an entity that has a label, would make the test hold. A nested shape gives the same verdicts. A void at the end of a path counts as [schema.md](schema.md#how-each-slot-state-counts) shows.
 
 ## The table report
 
@@ -143,8 +185,16 @@ The `detail` text of a `rule` finding depends on its evidence. `value(s)` stands
 | `tooFew found`, test `minCountOf n t` | `<found> value(s) matching <t>, at least <n> required` |
 | `tooMany found`, test `maxCount n` | `<found> value(s), at most <n> allowed` |
 | `tooMany found`, test `maxCountOf n t` | `<found> value(s) matching <t>, at most <n> allowed` |
-| `failing values`, test `each t` | `value <value> fails <t>`, or `values <value>, <value> fail <t>` |
+| `failing values`, test `each t` | `value <value> fails <t>`, or `values <value>, <value> fail <t>`. For a nested shape, each value is one at which the nested test fails. |
 | `mixed markers values` | `<markers> together with <values>`, where each marker prints as `unknown` or `absent` |
+| `differs onlyHere onlyThere`, test `equals p` | `differs from <p>: only here <values>; only there <values>`. A part without values is left out. |
+| `shared values`, test `disjoint p` | `shares <values> with <p>` |
+| `unordered pairs`, test `lessThan p` | `<x> is not below <y> (<p>)`, one part for each failing pair, joined by `, ` |
+| `unordered pairs`, test `lessThanOrEquals p` | `<x> is above <y> (<p>)`, one part for each failing pair |
+| `unordered pairs`, a pair without an order | `<x> has no order with <y> (<p>)` |
+| `negated`, test `not t` | `the negated test is satisfied` |
+
+In a pair comparison, `<x>` is a value that the path reaches and `<y>` is a value of `p`.
 
 The other rows have these detail texts:
 
@@ -172,17 +222,62 @@ The text form of values, tests, paths, and conditions is fixed:
 |---|---|
 | Strings | `"low"`, or `"Presse"@de` with a language tag |
 | Numbers, booleans, and dates | `-0.4`, `true`, `2026-05-01` |
+| Date-times | The lexical form in UTC with `Z`, such as `2026-03-02T18:00:00Z`, or without a time zone, such as `2026-03-01T08:00:30.25` |
 | Quantities | `<number> <unit local name>`, such as `85.0 DEG_C` |
 | Literals of other datatypes, and malformed literals | `"<lexical>"^^<datatype local name>` |
 | Nodes | The shortened IRI |
-| Value tests | `type <class>`, `range <range>`, `unit in (<units>)`, `>= <k>`, `<= <k>`, `> <k>`, `< <k>`, `in (<values>)`, `not (<t>)`, `(<a>) and (<b>)`, `(<a>) or (<b>)` |
-| Paths | `p`, `^p`, `<a>/<b>`, `(<a>)+` |
+| Value tests | `type <class>`, `range <range>`, `unit in (<units>)`, `>= <k>`, `<= <k>`, `> <k>`, `< <k>`, `in (<values>)`, `length >= <n>`, `length <= <n>`, `characters in (<intervals>), length <min> to <max>` or `characters in (<intervals>), length >= <min>`, `not (<t>)`, `(<a>) and (<b>)`, `(<a>) or (<b>)`, and `(<path> has <test>)` for a nested shape |
+| Tests in a nested shape | `at least <n> value(s)`, `at most <n> value(s)`, `each value <t>`, `at least <n> value(s) matching <t>`, `at most <n> value(s) matching <t>`, `a stated slot`, `no value next to a marker`, `the same values as <p>`, `no value of <p>`, `values below <p>`, `values not above <p>`, `not (<t>)` |
+| Ranges in `range <range>` | `string`, `text`, `langString`, `boolean`, `integer`, `decimal`, `date`, `dateTime`, `dateTimeStamp`, `quantity`, the class name, `entity`, and the datatypes of `datatypes` joined by ` or `, such as `integer or decimal` |
+| Intervals of a `pattern` | `A-Z`, or one character such as `-`. A character up to U+0020, and U+007F, prints as its code, such as `U+0020` for a space |
+| Paths | `p`, `^p`, `<a>/<b>`, `(<a>\|<b>)`, `(<a>)+`, `(<a>)*` |
 | Conditions | `always`, `type <class>`, `<path> <test>`, `not (<c>)`, `(<a>) and (<b>)`, `(<a>) or (<b>)` |
 
-This report checks a TriG file with violations in four contexts and one pending void:
+This TriG file, `report.trig`, has a violation in each of the four contexts and one pending void:
+
+```trig
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+@prefix hrdf:  <http://example.org/hrdf-core#> .
+@prefix mnt:   <http://example.org/plant/maintenance#> .
+@prefix qlt:   <http://example.org/plant/quality#> .
+@prefix sft:   <http://example.org/plant/safety#> .
+
+ex:press_7 a plant:Equipment ;
+    plant:label "Press 7" .
+
+ex:anomaly_71 a plant:Anomaly ;
+    plant:onEquipment ex:press_7 ;
+    plant:temperature [ qudt:numericValue 86.5 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue -0.4 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+ex:anomaly_72 a plant:Anomaly ;
+    plant:temperature [ qudt:numericValue 61.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration ex:reading_72 .
+
+ex:reading_72 a hrdf:Void .
+
+GRAPH <http://example.org/plant/graph/maintenance> {
+    ex:anomaly_71 a mnt:Failure ;
+        mnt:failureMode 3 .
+}
+
+GRAPH <http://example.org/plant/graph/quality> {
+    ex:anomaly_71 a qlt:DefectCause ;
+        qlt:defectType "warping" ;
+        qlt:affectedUnits -3 .
+}
+
+GRAPH <http://example.org/plant/graph/safety> {
+    ex:anomaly_71 a sft:Hazard ;
+        sft:severity "severe" .
+}
+```
 
 ```text
-$ lake exe plant check evals/cases/report/violations.trig
+$ lake exe plant check report.trig
 read: 23 quads, 4 contexts (default, maintenance, quality, safety)
 checked: 3 entities in 4 contexts (default, maintenance, quality, safety)
 violations: 5
@@ -197,6 +292,153 @@ pending: 1
   default  ex:anomaly_72  ex:reading_72  waiting for an event to fill vibration
 unknown vocabulary: 0
 ```
+
+This schema has rules with three pair comparisons, two text tests, a `not`, and an `alternative` path. `batch_1` passes every rule, `batch_2` fails six rules, and `batch_3` has neither an operator nor an approver:
+
+```lean
+import Leanonia
+
+namespace Batch
+open Leanonia
+
+def bt (s : String) : IRI := ⟨"http://example.org/batch#" ++ s⟩
+def ex (s : String) : IRI := ⟨"http://example.org/batch/data#" ++ s⟩
+
+inductive Class where
+  | batch
+  deriving DecidableEq, Repr
+
+inductive Property where
+  | started | finished | operator | approver | site | plannedSite | code | hold
+  deriving DecidableEq, Repr
+
+abbrev schema : Schema where
+  name := "default"
+  shapeNamespace := "http://example.org/batch/shapes#"
+  Class := Class
+  Property := Property
+  classes := [.batch]
+  properties := [.started, .finished, .operator, .approver, .site, .plannedSite, .code, .hold]
+  classIri
+    | .batch => bt "Batch"
+  propertyIri
+    | .started => bt "started"
+    | .finished => bt "finished"
+    | .operator => bt "operator"
+    | .approver => bt "approver"
+    | .site => bt "site"
+    | .plannedSite => bt "plannedSite"
+    | .code => bt "code"
+    | .hold => bt "hold"
+  range
+    | .started | .finished => .dateTimeStamp
+    | .operator | .approver | .site | .plannedSite => .anyEntity
+    | .code => .string
+    | .hold => .boolean
+  rules := [
+    { name := "finish-after-start", target := .classes [.batch], path := .prop .started,
+      test := .lessThan .finished },
+    { name := "approver-not-operator", target := .classes [.batch], path := .prop .operator,
+      test := .disjoint .approver },
+    { name := "planned-site", target := .classes [.batch], path := .prop .site,
+      test := .equals .plannedSite },
+    { name := "code-format", target := .classes [.batch], path := .prop .code,
+      test := .each (.pattern [('A', 'Z'), ('0', '9'), ('-', '-')] 4 (some 12)) },
+    { name := "code-length", target := .classes [.batch], path := .prop .code,
+      test := .each (.maxLength 8) },
+    { name := "no-hold", target := .classes [.batch], path := .prop .hold,
+      test := .not (.minCount 1) },
+    { name := "signed", target := .classes [.batch],
+      path := .alternative (.prop .operator) (.prop .approver), test := .minCount 1 } ]
+
+abbrev ontology : Ontology := .single "batch" schema
+  [("bt", "http://example.org/batch#"), ("ex", "http://example.org/batch/data#")]
+
+#guard ontology.problems == []
+
+def records : Records ontology where
+  base := [
+    node (ex "batch_1") [.batch]
+      [has .started (DateTime.utc 2026 3 1 8 0), has .finished (DateTime.utc 2026 3 1 17 30),
+       has .operator (ex "kim"), has .approver (ex "lee"),
+       has .site (ex "plant_a"), has .plannedSite (ex "plant_a"), has .code "B-0001"],
+    node (ex "batch_2") [.batch]
+      [has .started (DateTime.utc 2026 3 2 18 0), has .finished (DateTime.utc 2026 3 2 9 0),
+       has .operator (ex "kim"), has .approver (ex "kim"),
+       has .site (ex "plant_a"), has .plannedSite (ex "plant_b"), has .code "b-17-rework",
+       has .hold true],
+    node (ex "batch_3") [.batch] [has .code "B-0003"] ]
+
+def dataset : Dataset ontology := records.build
+
+#eval IO.println (Report.of dataset (check dataset)).table
+
+end Batch
+```
+
+The `#eval` prints this table:
+
+```text
+checked: 3 entities in 1 context (default)
+violations: 7
+  context  entity      rule                   detail
+  default  ex:batch_2  finish-after-start     2026-03-02T18:00:00Z is not below 2026-03-02T09:00:00Z (finished)
+  default  ex:batch_2  approver-not-operator  shares ex:kim with approver
+  default  ex:batch_2  planned-site           differs from plannedSite: only here ex:plant_a; only there ex:plant_b
+  default  ex:batch_2  code-format            value "b-17-rework" fails characters in (A-Z, 0-9, -), length 4 to 12
+  default  ex:batch_2  code-length            value "b-17-rework" fails length <= 8
+  default  ex:batch_2  no-hold                the negated test is satisfied
+  default  ex:batch_3  signed                 no value along (operator|approver)
+pending: 0
+```
+
+A rule with a nested shape gives one row for each target entity that fails it. Add these rules to the `rules` of the Factory schema in [schema.md](schema.md#write-a-schema-in-five-steps). The first requires a label on the equipment of an anomaly, and the other two require a temperature whether that equipment has a label or not:
+
+```lean
+    { name := "equipment-labelled", target := .classes [.anomaly], path := .prop .onEquipment,
+      test := .each (.property (.prop .label) (.minCount 1)) },
+    { name := "labelled-has-temperature", target := .classes [.anomaly],
+      path := .prop .temperature, test := .minCount 1,
+      when := .some (.prop .onEquipment) (.property (.prop .label) (.minCount 1)) },
+    { name := "unlabelled-has-temperature", target := .classes [.anomaly],
+      path := .prop .temperature, test := .minCount 1,
+      when := .not (.some (.prop .onEquipment) (.property (.prop .label) (.minCount 1))) }
+```
+
+In these records, `press_2` has no label, and the label of `press_3` is a void:
+
+```lean
+def ex (s : String) : IRI := ⟨"http://example.org/factory/data#" ++ s⟩
+
+def records : Records ontology where
+  base := [
+    node (ex "press_1") [.equipment] [has .label "Press 1"],
+    node (ex "press_2") [.equipment] [absent .label],
+    node (ex "press_3") [.equipment] [void .label (ex "label_3")],
+    node (ex "anomaly_1") [.anomaly] [has .onEquipment (ex "press_1"), absent .temperature],
+    node (ex "anomaly_2") [.anomaly] [has .onEquipment (ex "press_2"), absent .temperature],
+    node (ex "anomaly_3") [.anomaly] [has .onEquipment (ex "press_3"), absent .temperature] ]
+
+def dataset : Dataset ontology := records.build
+
+#eval IO.println (Report.of dataset (check dataset)).table
+```
+
+The `#eval` prints this table:
+
+```text
+checked: 6 entities in 1 context (default)
+violations: 3
+  context  entity        rule                        detail
+  default  ex:anomaly_1  labelled-has-temperature    marked absent, at least 1 value required
+  default  ex:anomaly_2  equipment-labelled          value ex:press_2 fails (label has at least 1 value)
+  default  ex:anomaly_2  unlabelled-has-temperature  marked absent, at least 1 value required
+pending: 1
+  context  entity      void        detail
+  default  ex:press_3  ex:label_3  waiting for an event to fill label
+```
+
+`anomaly_2` fails `equipment-labelled` once, and the detail names the equipment that has no label. `anomaly_3` has no row. `equipment-labelled` is pending for it, and neither condition holds for it, because each one fails for some fill of the void. The pending row names `ex:press_3`, the entity that holds the void, and not the anomaly. [schema.md](schema.md#nested-shapes) gives the verdicts of nested shapes.
 
 ## The JSON report
 
@@ -226,16 +468,17 @@ $ lake exe plant check --json
 ```
 
 ```text
-$ lake exe plant check evals/cases/edge/01/data.trig --json
+$ lake exe library check LeanoniaTest/data/vocabulary.trig --json
 {
-  "read": {"quads": 15, "contexts": ["default"], "unknownGraphs": 1},
-  "contexts": ["default", "maintenance", "quality", "safety"],
+  "read": {"quads": 11, "contexts": ["default"], "unknownGraphs": 2},
+  "contexts": ["default"],
   "entities": 2,
   "violations": [],
   "pending": [],
   "unknown": [
-    {"context": "default", "iri": "http://example.org/plant#operator", "usedAs": "predicate", "uses": 3, "entity": "http://example.org/plant/data#press_11"},
-    {"context": "-", "iri": "http://example.org/plant/graph/finance", "usedAs": "graph", "uses": 2, "entity": "http://example.org/plant/data#anomaly_11"}
+    {"context": "default", "iri": "http://example.org/library#nickname", "usedAs": "predicate", "uses": 3, "entity": "http://example.org/library/data#ann"},
+    {"context": "-", "iri": "http://example.org/library/graph/acquisition", "usedAs": "graph", "uses": 3, "entity": "http://example.org/library/data#order_1"},
+    {"context": "-", "iri": "http://example.org/library/graph/finance", "usedAs": "graph", "uses": 1, "entity": "http://example.org/library/data#order_1"}
   ]
 }
 ```
@@ -263,33 +506,72 @@ The importer does not read the quads of an unknown graph. The `import` messages 
 
 An `import` row of a statement has the statement's context. An `import` row of an event has context `-`.
 
-`--strict-vocabulary` needs at least one file, because Lean data has no unknown vocabulary. These runs read a file with an unknown predicate and an unknown graph:
+`--strict-vocabulary` needs at least one file, because Lean data has no unknown vocabulary. These runs read `LeanoniaTest/data/vocabulary.trig` with the library executable. The file has an unknown predicate, `lib:nickname`, and two unknown graphs:
 
 ```text
-$ lake exe plant check evals/cases/edge/01/data.trig
-read: 15 quads, 1 context (default), 1 unknown graph
-checked: 2 entities in 4 contexts (default, maintenance, quality, safety)
+$ lake exe library check LeanoniaTest/data/vocabulary.trig
+read: 11 quads, 1 context (default), 2 unknown graphs
+checked: 2 entities in 1 context (default)
 violations: 0
 pending: 0
-unknown vocabulary: 2
-  context  iri                                     used as    uses  first entity
-  default  plant:operator                          predicate  3     ex:press_11
-  -        http://example.org/plant/graph/finance  graph      2     ex:anomaly_11
-$ lake exe plant check evals/cases/edge/01/data.trig --strict-vocabulary
-read: 15 quads, 1 context (default), 1 unknown graph
-checked: 2 entities in 4 contexts (default, maintenance, quality, safety)
-violations: 3
-  context  entity                                  rule        detail
-  default  ex:anomaly_11                           vocabulary  unknown predicate plant:operator
-  default  ex:press_11                             vocabulary  unknown predicate plant:operator
-  -        http://example.org/plant/graph/finance  vocabulary  unknown graph, 2 quads not checked
+unknown vocabulary: 3
+  context  iri                                           used as    uses  first entity
+  default  lib:nickname                                  predicate  3     ex:ann
+  -        http://example.org/library/graph/acquisition  graph      3     ex:order_1
+  -        http://example.org/library/graph/finance      graph      1     ex:order_1
+$ lake exe library check LeanoniaTest/data/vocabulary.trig --strict-vocabulary
+read: 11 quads, 1 context (default), 2 unknown graphs
+checked: 2 entities in 1 context (default)
+violations: 4
+  context  entity                                        rule        detail
+  default  ex:ann                                        vocabulary  unknown predicate lib:nickname
+  default  ex:bob                                        vocabulary  unknown predicate lib:nickname
+  -        http://example.org/library/graph/acquisition  vocabulary  unknown graph, 3 quads not checked
+  -        http://example.org/library/graph/finance      vocabulary  unknown graph, 1 quad not checked
 pending: 0
 ```
 
-This run reads a file that uses vocabulary of other contexts, and one unknown predicate:
+This file, `contexts.trig`, uses vocabulary of other contexts and one unknown predicate, `qlt:inspector`:
+
+```trig
+@prefix plant: <http://example.org/plant#> .
+@prefix ex:    <http://example.org/plant/data#> .
+@prefix qudt:  <http://qudt.org/schema/qudt/> .
+@prefix unit:  <http://qudt.org/vocab/unit/> .
+@prefix mnt:   <http://example.org/plant/maintenance#> .
+@prefix qlt:   <http://example.org/plant/quality#> .
+@prefix sft:   <http://example.org/plant/safety#> .
+
+ex:press_51 a plant:Equipment ;
+    plant:label "Press 51" ;
+    sft:severity "low" .
+
+ex:anomaly_51 a plant:Anomaly ;
+    plant:onEquipment ex:press_51 ;
+    plant:temperature [ qudt:numericValue 85.0 ; qudt:unit unit:DEG_C ] ;
+    plant:vibration [ qudt:numericValue 2.0 ; qudt:unit unit:MilliM-PER-SEC ] .
+
+GRAPH <http://example.org/plant/graph/maintenance> {
+    ex:anomaly_51 a mnt:Failure ;
+        mnt:failureMode "seal leak" ;
+        plant:label "seal" .
+}
+
+GRAPH <http://example.org/plant/graph/quality> {
+    ex:anomaly_51 a qlt:DefectCause ;
+        qlt:defectType "porosity" ;
+        qlt:inspector "Choi" ;
+        sft:severity "high" .
+}
+
+GRAPH <http://example.org/plant/graph/safety> {
+    ex:anomaly_51 a sft:Hazard , qlt:DefectCause ;
+        sft:severity "high" .
+}
+```
 
 ```text
-$ lake exe plant check evals/cases/edge/05/data.trig
+$ lake exe plant check contexts.trig
 read: 21 quads, 4 contexts (default, maintenance, quality, safety)
 checked: 2 entities in 4 contexts (default, maintenance, quality, safety)
 violations: 4
@@ -315,8 +597,8 @@ unknown vocabulary: 1
 `Report.exitCode` returns 0 or 1. With code 2, the command prints the errors on standard error and prints nothing on standard output:
 
 ```text
-$ lake exe plant check evals/cases/edge/09/valid.ttl evals/cases/edge/09/data.ttl
-evals/cases/edge/09/data.ttl:9:1: syntax error: expected '.' at the end of the triples, found ex:anomaly_14
+$ lake exe plant check examples/plant/line3.trig LeanoniaTest/data/broken.nq
+LeanoniaTest/data/broken.nq:1:73: syntax error: expected '.' at the end of the statement, found the end of the line
 $ lake exe plant check data.xyz
 data.xyz: unknown format (use .nt, .nq, .ttl, .trig, .jsonld, .json, .csv)
 ```

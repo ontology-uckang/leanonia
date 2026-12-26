@@ -1,6 +1,7 @@
 import Leanonia.Value
 import Leanonia.Rule
 import Leanonia.Schema
+import Leanonia.Extend
 import Leanonia.Ontology
 import Leanonia.Records
 import Leanonia.Dataset
@@ -25,5 +26,6 @@ import Leanonia.JsonLd
 import Leanonia.Csvw
 import Leanonia.Import
 import Leanonia.Shacl
+import Leanonia.ShaclModel
 import Leanonia.ShaclAgree
 import Leanonia.Cli

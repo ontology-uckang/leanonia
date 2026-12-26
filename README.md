@@ -4,7 +4,7 @@ leanonia is an ontology library with proofs, for knowledge graph engineers who a
 
 You write the classes, properties, and rules of an ontology once, as ordinary Lean enumerations and definitions. From that one schema, leanonia builds a checker for RDF, JSON-LD, and CSVW data and a SHACL export. Lean proofs in the library show that the checker reports a violation exactly when the exported SHACL shape does. A misspelled class or property name in the schema fails `lake build`.
 
-The version is 0.2.0. The API can change between 0.x versions.
+The version is 0.3.0. The API can change between 0.x versions.
 
 ## Installation
 
@@ -21,7 +21,7 @@ To use leanonia in your own Lake project, add it to `lakefile.toml`:
 [[require]]
 name = "leanonia"
 git = "https://github.com/ontology-uckang/leanonia"
-rev = "v0.2.0"
+rev = "v0.3.0"
 ```
 
 If you have a local clone of leanonia, use a path instead of `git` and `rev`. The path is relative to your project folder:
@@ -133,7 +133,7 @@ defaultTargets = ["lab"]
 [[require]]
 name = "leanonia"
 git = "https://github.com/ontology-uckang/leanonia"
-rev = "v0.2.0"
+rev = "v0.3.0"
 
 [[lean_lib]]
 name = "Lab"
@@ -147,7 +147,6 @@ root = "Main"
 
 Write the schema in `Lab.lean`. Start from a copy of `examples/plant/Plant.lean`, which has a default context and three aspects. Keep the default context and one aspect, and rename the classes and properties:
 
-<!-- src: evals/cases/consumer/Lab.lean -->
 ```lean
 import Leanonia
 
@@ -281,7 +280,6 @@ error: Lab.lean:69:76: Unknown constant `Lab.Chem.Property.temperature`
 
 Replace `Main.lean` with one definition that hands the command line to leanonia:
 
-<!-- src: evals/cases/consumer/Main.lean -->
 ```lean
 import Leanonia
 import Lab
@@ -293,7 +291,6 @@ def main (args : List String) : IO UInt32 := Leanonia.cli Lab.ontology Lab.app a
 
 Save this data as `data.trig`. It has a typo in one predicate, `lab:temprature`, and one void that waits for an event:
 
-<!-- src: evals/cases/consumer/data.trig -->
 ```trig
 @prefix lab:  <http://example.org/lab#> .
 @prefix chem: <http://example.org/lab/chem#> .
@@ -371,7 +368,7 @@ Import `Leanonia` and nothing else. The modules under `Leanonia/` are internal, 
 
 | Document | Names |
 |---|---|
-| [docs/api/schema.md](docs/api/schema.md) | `Schema`, `Range`, `Rule`, `Target`, `Path`, `Test`, `ValueTest`, `Condition`, `Definition`, `ClassExpr`, `Ontology`, `Ontology.single`, `Binding`, `Context` |
+| [docs/api/schema.md](docs/api/schema.md) | `Schema`, `Range`, `Rule`, `Target`, `Path`, `Test`, `ValueTest`, `ValueTest.node`, `Condition`, `Definition`, `ClassExpr`, `Extension`, `Extension.also`, `Schema.extend`, `Ontology`, `Ontology.single`, `Binding`, `Context` |
 | [docs/api/data.md](docs/api/data.md) | `Records`, `node`, `has`, `unknown`, `absent`, `void`, `accepts`, `Event`, `Status`, `Dataset`, `Records.build`, `Dataset.append`, `Dataset.view` |
 | [docs/api/checker.md](docs/api/checker.md) | `check`, `Finding`, `Report`, the table and JSON report, `Dataset.Satisfies` |
 | [docs/api/actions.md](docs/api/actions.md) | `Action`, `Args`, `Step`, `Dataset.apply`, `Outcome`, `localCheck` |
@@ -380,6 +377,8 @@ Import `Leanonia` and nothing else. The modules under `Leanonia/` are internal, 
 | [docs/api/queries.md](docs/api/queries.md) | `Query`, `Query.Term`, `Query.Atom`, `Query.run`, `Query.csv` |
 | [docs/api/commands.md](docs/api/commands.md) | `App`, `cli`, `usage`, every command, its arguments, and its output |
 | [docs/api/theorems.md](docs/api/theorems.md) | The theorems, their statements, and how to check their axioms |
+
+A value test can hold a nested shape, `property path t`, which applies the test `t` at each value as at a target entity. A schema can also be composed from a core schema and modules: write each module as an `Extension` of the core, and compose them with `Schema.extend`. Rules of the core then check the entities of module classes that are subclasses of core classes. [docs/api/schema.md](docs/api/schema.md#nested-shapes) describes nested shapes, and [Compose a schema from modules](docs/api/schema.md#compose-a-schema-from-modules) gives an example of a module.
 
 The smallest program has an ontology, an `App`, and a `main`:
 
@@ -424,8 +423,12 @@ A quantity is a value node with `qudt:numericValue` and `qudt:unit`, where `qudt
 | `xsd:integer` | `Literal.integer` |
 | `xsd:decimal` | `Literal.decimal`, with its digits after the point kept |
 | `xsd:date` without a time zone | `Literal.date` |
+| `xsd:dateTime`, with or without a time zone | `Literal.dateTime`. A value with a time zone is stored in UTC, so `09:00:00+09:00` becomes `00:00:00Z` |
+| `xsd:dateTimeStamp` | `Literal.dateTime`. The literal needs a time zone |
 | A CSV cell that does not match its column's datatype, such as `twelve` in an `integer` column | `Literal.string`, with a [warning](#warnings). It fails the `range` rule of an integer property |
-| Any other datatype, another malformed lexical form, `xsd:double`, or a date with a time zone | `Literal.raw`, which fails a `range` rule |
+| Any other datatype, another malformed lexical form, `xsd:double`, a date with a time zone, or a date-time outside the years 0001 to 9999 in UTC | `Literal.raw`, which fails a `range` rule |
+
+In Lean data, `DateTime.utc year month day hour minute second` writes a date-time with a time zone, and `DateTime.unzoned` writes one without. The fields must pass `DateTime.fieldsValid`, which accepts the fields that the importers read, and a constant out of range fails the build. For `DateTime.utc 2024 2 30 0 0`, Lean reports that `decide` proved `DateTime.fieldsValid 2024 2 30 0 0 0 = true` false. [docs/api/data.md](docs/api/data.md#date-times) gives the range.
 
 The importers differ from the standards in these ways:
 
@@ -448,7 +451,7 @@ The importers differ from the standards in these ways:
 - leanonia checks a language tag in `lang` or in a `titles` map for the shape of BCP 47 only. It does not look up the subtags in the registry, so `english` passes.
 - A table schema that has no columns left after a replacement, such as `"columns": {"name": "id"}`, stops the import with the error `the table schema has no columns`. CSVW reads the table and names its columns `_col.<n>`.
 - In CSVW metadata, the `@context` object can hold only `@base` and `@language`, as in `"@context": ["http://www.w3.org/ns/csvw", {"@language": "en"}]`. CSVW allows only these two properties there and requires an error for any other, such as `@vocab`, so this error follows the standard.
-- leanonia checks the lexical form of a CSV cell only for the datatypes `boolean`, `integer`, `decimal`, `date`, `number`, `double`, and `float`, and for a datatype whose `base` is one of them. A malformed cell of another datatype, such as `dateTime`, keeps its datatype. leanonia does not apply `format`, so it checks a cell against the standard form of the datatype.
+- leanonia checks the lexical form of a CSV cell only for the datatypes `boolean`, `integer`, `decimal`, `date`, `dateTime`, `datetime`, `dateTimeStamp`, `number`, `double`, and `float`, and for a datatype whose `base` is one of them. A malformed cell of another datatype, such as `gYear`, keeps its datatype. leanonia does not apply `format`, so it checks a cell against the standard form of the datatype.
 - leanonia checks the values of the CSVW properties `required`, `primaryKey`, and `rowTitles` but does not apply them to the cells. The schema reports a missing value instead, through its slots and rules.
 - `--context` is accepted after CSV files only. TriG, N-Quads, and JSON-LD name their graphs inside the file.
 - leanonia does not read RDF 1.2 syntax. A relative IRI without `@base` resolves against the location of the file.
@@ -481,9 +484,9 @@ The importers print a warning on standard error for each of these inputs. JSON-L
 A warning has the form `<file>:<line>:<column>: warning: <message>`. In this example, standard output goes to a file, so the terminal shows only the warnings:
 
 ```text
-$ lake exe plant quads evals/cases/import/jsonld/dropped.jsonld > dropped.nq
-evals/cases/import/jsonld/dropped.jsonld:15:3: warning: ignored the key "inspecter": it does not expand to an IRI (define it in the context or set @vocab)
-evals/cases/import/jsonld/dropped.jsonld:16:3: warning: ignored the key "@comment": it has the form of a keyword, and JSON-LD has no keyword @comment
+$ lake exe plant quads examples/plant/dropped.jsonld > dropped.nq
+examples/plant/dropped.jsonld:15:3: warning: ignored the key "inspecter": it does not expand to an IRI (define it in the context or set @vocab)
+examples/plant/dropped.jsonld:16:3: warning: ignored the key "@comment": it has the form of a keyword, and JSON-LD has no keyword @comment
 ```
 
 leanonia warns once for each key, keyword, property, or column in a file, at its first use. The warnings for CSVW property values that CSVW does not allow and for CSVW features that leanonia does not apply come once for each property and place in a file, such as `required` in a column. A value that thirty columns repeat, or that a table schema gives to every column, gets one warning. When two columns give one property two different values that CSVW does not allow, such as `"titles": ["id", 1]` and `"titles": 5`, only the first value gets a warning. The warnings come grouped by file and sorted by line and column. A command prints them before any read error, also when it then stops with exit code 2, because a typo such as `tableschema` often causes the error that follows. Warnings do not change the standard output, so `check --json` still prints valid JSON. A line break inside a key or a cell appears as `\n`, so each warning takes one line. [docs/api/commands.md](docs/api/commands.md#warnings) lists every message.
@@ -491,6 +494,15 @@ leanonia warns once for each key, keyword, property, or column in a file, at its
 ## SHACL export scope
 
 `shacl <dir>` writes one SHACL Core shapes file per context, `<context>.shapes.ttl`. Each rule of the schema becomes one named shape, and so does each rule that leanonia derives from the schema: `slot(p)`, `consistent(p)`, `range(p)`, and `unit(p)`. Slot states are written with the H-RDF vocabulary, `sh:or`, and `sh:not`.
+
+Every test, path, and target of a rule has a SHACL Core form:
+
+- `not t` becomes `sh:not` of the shape of `t` in the reading in which each void counts against `t`. So `not t` is a violation only when `t` holds however the voids are filled.
+- `equals`, `disjoint`, `lessThan`, and `lessThanOrEquals` become `sh:equals`, `sh:disjoint`, `sh:lessThan`, and `sh:lessThanOrEquals`, inside an `sh:or` that passes some entities without the comparison. For `equals`, the `sh:or` passes an entity that has no filled value on the path and none on `p`. For the other three, it passes an entity that has no filled value on the path or none on `p`. The order comparisons also require both sides to be numbers, dates, or date-times of one kind, because SHACL engines also order strings and IRIs.
+- A nested shape `property path t` becomes `sh:node` around the shape of `t`, with `path` as the path of that shape. In `each`, it is a member of the `sh:or` that passes markers and voids. In `minCountOf` and `maxCountOf`, it is inside `sh:qualifiedValueShape`. A SHACL engine reports the results for the named shape of the rule.
+- `alternative` and `zeroOrMore` become `sh:alternativePath` and `sh:zeroOrMorePath`. The target `objectsOf p` becomes `sh:targetObjectsOf p`, with a guard that passes the literals and value nodes that it also selects.
+- `minLength` and `maxLength` become `sh:minLength` and `sh:maxLength`. `pattern` becomes an `sh:pattern` of one character class and a count, and a second `sh:pattern` that rejects a line break at the end, because `$` in Python also matches before a final line break.
+- The ranges `dateTime` and `dateTimeStamp` become `xsd:dateTime` with a lexical pattern, `langString` becomes `rdf:langString`, and `datatypes` becomes an `sh:or` of the datatypes. The view writes every date-time as `xsd:dateTime`, because pySHACL compares `xsd:dateTimeStamp` literals by their text.
 
 The export leaves out these parts of a check report, because SHACL Core cannot state a condition across contexts or over event records:
 
@@ -504,11 +516,31 @@ The agreement theorem covers the rendered current state, the file `<context>.vie
 
 `shacl` refuses to export, with exit code 2 and the name of each rule, when SHACL Core cannot state the rule's meaning:
 
-- an inverse step after a step that can end at a marker, such as the path `madeBy/^madeBy`
-- a `oneOf` that lists language-tagged strings
+- an inverse step after a step that can end at a marker, such as the path `madeBy/^madeBy`, or `p/(q)*/^r`, where `(q)*` can pass zero steps, also in the path of a nested shape
+- a nested shape whose path can start with an inverse step. pySHACL also evaluates a nested shape at a marker node, where an inverse step reaches other entities and a comparison can stop on a blank node
+- a `lessThan` or `lessThanOrEquals` in a nested shape whose path can pass zero steps, such as `(part)*`. At a marker node, such a path reaches the marker itself, and pySHACL stops when the comparison meets the blank node
+- a `oneOf` that lists language-tagged strings, because SHACL engines compare language tags without case
+- a `pattern` with no characters or with an interval that starts after it ends, which SHACL engines reject, or with a control character, on which SHACL engines differ at the end of a value
+- a `pattern` whose maximum length is below its minimum length or whose count is above 2147483647, which SHACL engines also reject
+- `minLength 0` in a test or a condition. A quantity fails it in `check`, and the blank node of the quantity fails it in SHACL, but pySHACL passes that blank node
+- a `lessThan` or `lessThanOrEquals` on the target `objectsOf p` whose path can pass zero steps or can start with an inverse step, also when the comparison is in a nested shape of the test. For a nested shape in the condition, the path of its `some` counts. `sh:targetObjectsOf` also selects blank nodes, and pySHACL runs the comparison there even when the guard passes the node, so it can stop on a blank node
+- a rule whose SHACL shape nests shapes 15 levels deep or more, where pySHACL 0.40.2 stops by default. `check` has no depth limit
 - a rule name or IRI that the export reserves, or a context name that cannot be a file name
 
-`Schema.problems` rejects a `oneOf` that lists quantities, for every command. `shacl --view` also refuses Lean data whose literal would print as a different value.
+The checks of `pattern` and `minLength 0` also apply inside nested shapes.
+
+`Schema.problems` rejects a `oneOf` that lists quantities, for every command. `shacl --view` also refuses data in which the view and `check` would see different values:
+
+- Lean data whose literal would print as a different value
+- a raw `xsd:dateTime` literal outside the years 0001 to 9999 in UTC, which leanonia does not read as a date-time and SHACL engines do
+- a pair comparison in which one side has a filled value next to a marker or a void, because SHACL compares every value node
+- an `equals` or `disjoint` with a language tag that has capital letters
+- a `lessThan` or `lessThanOrEquals` with an unknown value, a void, or a quantity, which RDF writes as a blank node, where SHACL engines stop the comparison
+- a length or `pattern` test that reaches an entity named `_:x`, which the view writes as an `urn:leanonia:blank:` IRI
+- an entity whose IRI starts with `urn:leanonia:blank:`, which the view reserves for the entities named `_:x`
+- two values of one property with the same text and language tags that differ only in case, such as `"hello"@en-US` and `"hello"@en-us`, which RDF counts as one value
+
+The comparison and length checks apply at each target entity and at each value where a nested shape applies. The message names that entity or value.
 
 If you validate your input file in place of the rendered view, pySHACL differs from `check` in these cases:
 
@@ -523,31 +555,34 @@ If you validate your input file in place of the rendered view, pySHACL differs f
 | Dates with a year outside 1 to 9999 | Extra violations | Extra violations |
 | `xsd:double` values such as `100.0000000000000001` | Rounded by rdflib | Same as `check` |
 | Language tags that differ in case | rdflib ignores the case | rdflib ignores the case |
+| Date-times that differ only below a microsecond, such as `00:00:00.0000001Z` and `00:00:00.0000002Z` | rdflib reads them as the same instant | rdflib reads them as the same instant |
 | `rdfs:subClassOf` triples in the data | They widen `sh:targetClass` and `sh:class` | Same as `check` |
 
-To avoid these differences, validate the `--view` output, turn literal normalization off, and keep `rdfs:subClassOf` out of the data graph. Avoid dates outside the years 1 to 9999 and `oneOf` lists of language-tagged strings. [docs/api/shacl.md](docs/api/shacl.md) lists the shape that each rule form becomes.
+To avoid these differences, validate the `--view` output, turn literal normalization off, and keep `rdfs:subClassOf` out of the data graph. Avoid dates outside the years 1 to 9999, fractions of a second with more than six digits, and `oneOf` lists of language-tagged strings. [docs/api/shacl.md](docs/api/shacl.md) lists the shape that each rule form becomes.
 
 ## Theorems
 
-`evals/Statements.lean` fixes the statement of each theorem, and `lake env lean evals/Statements.lean` checks that the library proves it. Each theorem uses only the axioms `propext`, `Classical.choice`, and `Quot.sound`. No proof uses `sorry`, `admit`, or `native_decide`.
+The library proves these theorems in Lean, and `lake build` checks every proof. Each theorem uses at most the axioms `propext`, `Classical.choice`, and `Quot.sound`. No proof uses `sorry`, `admit`, or `native_decide`. The theorems hold for every schema, including schemas with nested shapes and schemas that `Schema.extend` composes.
 
-| Theorem | Statement |
-|---|---|
-| `Leanonia.check_sound`, `check_complete` | `check d` reports no violation exactly when `d.Satisfies` holds. `d.Satisfies` means that every schema rule holds, that no slot holds a value and a void together, that every event rule holds, and that every binding holds |
-| `Leanonia.Graph.mem_instances`, `classified_fixpoint`, `classified_least` | The classifier lists an entity under a class exactly when the least fixpoint of the definitions, started from the recorded types, contains it |
-| `Leanonia.apply_preserves`, `localCheck_sound` | If `d.Satisfies` holds and `d.apply step` accepts the step, `d'.Satisfies` holds for the new dataset `d'` |
-| `Leanonia.Shacl.shacl_agreement` | For a schema and data that `shacl` accepts, the SHACL Core model finds a violation of an exported rule's shape at a node exactly when `check` reports that rule for that entity |
+| Theorem | File | Statement |
+|---|---|---|
+| `Leanonia.check_sound`, `check_complete` | `Leanonia/CheckSound.lean` | `check d` reports no violation exactly when `d.Satisfies` holds. `d.Satisfies` means that every schema rule holds, that no slot holds a value and a void together, that every event rule holds, and that every binding holds |
+| `Leanonia.Test.not_holds_iff`, `Test.not_settled_iff` | `Leanonia/Semantics.lean` | `not t` holds exactly when `t` is not settled, and is settled exactly when `t` does not hold |
+| `Leanonia.Graph.mem_instances`, `Graph.classified_fixpoint`, `Graph.classified_least` | `Leanonia/ClassifySound.lean` | The classifier lists an entity under a class exactly when the least fixpoint of the definitions, started from the recorded types, contains it |
+| `Leanonia.apply_preserves`, `localCheck_sound` | `Leanonia/Preserve.lean` | If `d.Satisfies` holds and `d.apply step` accepts the step, `d'.Satisfies` holds for the new dataset `d'` |
+| `Leanonia.apply_preserves_rules`, `localCheck_rules_sound` | `Leanonia/Preserve.lean` | The same preservation when only the schema rules and the bindings are assumed. If `d.RulesHold` and `d.BindingsHold` hold and `d.apply step` accepts the step, both hold for `d'`, even when the data breaks a void or event condition |
+| `Leanonia.Shacl.shacl_agreement` | `Leanonia/ShaclAgree.lean` | For a schema and data that `shacl` accepts, the SHACL Core model finds a violation of an exported rule's shape at a node exactly when `check` reports that rule for that entity |
+| `Leanonia.Query.mem_run`, `Query.nodup_run` | `Leanonia/QuerySound.lean` | A row is in `q.run d` exactly when `q.Answers d row` holds, and `q.run d` lists it once. `q.Answers d row` means that some assignment of the query's variables satisfies every atom of the pattern in the current state of the query's context and gives the selected variables the values in `row` |
+| `Leanonia.Query.mem_lines`, `Query.nodup_lines` | `Leanonia/QuerySound.lean` | The CSV lines that `query` prints below the header are the rows of `q.run d`, each written once |
+| `Leanonia.Graph.sat_path_iff` | `Leanonia/QuerySound.lean` | For a path that cannot pass zero steps, a path atom holds exactly when the path reaches the end value. The condition that the start value occurs in the graph changes nothing |
 
-`Leanonia.apply_preserves_rules` and `localCheck_rules_sound` are library theorems outside the four fixed statements, and they use the same three axioms. They give the same preservation when only the schema rules and the bindings are assumed. If `d.RulesHold` and `d.BindingsHold` hold and `d.apply step` accepts the step, both hold for the new dataset `d'`, even when the data breaks a void or event condition.
+To print the axioms of a theorem, write a Lean file that imports `Leanonia`, add a line such as `#print axioms Leanonia.check_sound`, and run it with `lake env lean <file>` from the repository root:
 
-`Leanonia/QuerySound.lean` proves that query evaluation is sound and complete. Its theorems are library theorems outside the four statements that `evals/Statements.lean` fixes, and they use the same three axioms:
+```text
+'Leanonia.check_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
 
-| Theorem | Statement |
-|---|---|
-| `Leanonia.Query.mem_run`, `Query.nodup_run` | A row is in `q.run d` exactly when `q.Answers d row` holds, and `q.run d` lists it once. `q.Answers d row` means that some assignment of the query's variables satisfies every atom of the pattern in the current state of the query's context and gives the selected variables the values in `row` |
-| `Leanonia.Query.mem_lines`, `Query.nodup_lines` | The CSV lines that `query` prints below the header are the rows of `q.run d`, each written once |
-
-To print the axioms of a theorem, add a line such as `#print axioms Leanonia.check_sound` to a Lean file that imports `Leanonia`, and run it with `lake env lean <file>`. [docs/api/theorems.md](docs/api/theorems.md) gives the full statements.
+[docs/api/theorems.md](docs/api/theorems.md) gives the full statements and the axioms of each theorem.
 
 ## Limitations
 
@@ -556,13 +591,23 @@ Schema and build:
 - Lean's error messages are in English and can be long.
 - In a list literal with more than 32 elements, Lean does not pass the expected type to the elements, so dot notation such as `.hplcRun` fails with `Unknown constant`. Split the list into typed sub-lists, as `analyses`, `preparation`, and `validation` do in `examples/caffeine/Caffeine.lean`.
 - A definition reads only its own context.
+- A composed schema keeps the name and the shape namespace of its core schema. Write `{ B.extend X with name := "..." }` to rename it.
+- The build does not catch a class, property, or rule name that a core schema and a module share. `Schema.problems` reports it when the executable starts.
 
 Checking:
 
 - leanonia reads all data into memory before it checks. It is meant for tens of thousands of objects at a time.
 - Only the current state is checked. An entity that a committed event ended, such as a returned loan, is not checked.
 - A condition with `not` is active on a void or unknown slot, because conditions judge the current values with two truth values.
+- A condition `some path t` with a nested shape `t` is not active while a void inside the nested shape decides it, and neither is `not (some path t)`. The rule reports nothing for the entity until the void is filled.
+- A value that fails a nested shape gives one violation of the outer rule. The detail names the failing values and the nested test, not the cells inside the values.
+- A void inside a nested shape is listed as pending under the entity that holds it, not under the target entity of the rule.
 - A binding has no pending state. A void never postpones a binding.
+- `pattern` tests a set of character intervals and a length. It is not a general regular expression.
+- A date-time keeps no time zone offset. leanonia stores a value with a time zone as its instant in UTC and writes it with `Z`.
+- A date-time with a time zone and one without a time zone have no order, so a comparison between them fails.
+- leanonia compares date-times with every digit of the fraction of a second. rdflib and pySHACL keep only microseconds, so an order comparison or a comparison with a constant between two date-times that differ only below a microsecond can give another result in pySHACL. `shacl --view` does not refuse such data.
+- `equals` and `disjoint` compare values in their written form, so `1` and `1.0` are different values.
 
 Events and actions:
 
@@ -580,6 +625,7 @@ Classification and queries:
 - `classify` and `query` print no import diagnostics and no unknown vocabulary. They print [warnings](#warnings) on standard error. A typo that the importer ignores, such as the JSON-LD key `temprature` without `@vocab`, gets a warning. A typo that still expands to an IRI, such as `plant:temprature` in place of `plant:temperature`, removes rows without a message, so run `check` first.
 - `classify` prints memberships of classes that have a definition. It does not print the superclasses of a derived class.
 - A `plus` path over a long chain takes time that grows with the square of its length. A line of 4,000 equipment took 7 s to classify and about 3.6 s for a free-start `p+` query.
+- A path atom starts only from a value that occurs in the graph. `ex:press_9 plant:partOf* ?unit` gives the row `ex:press_9` in SPARQL even when `ex:press_9` is not in the data, and gives no row as a query.
 - A query number is the position of the query in `App.queries`, and it changes when you add or reorder queries. Use the name in scripts.
 - A typo in a variable that only joins atoms is not a build error. The variable then joins nothing and the query returns more rows. A typo in a selected variable fails `decide` at build time.
 - An IRI that contains a comma or a quote is quoted in CSV, as RFC 4180 requires, so a CSV reader sees it as a string.
@@ -594,14 +640,23 @@ Import:
 
 ## Assumed behaviour
 
-Reviews before the release of version 0.1.0 kept the choices on slots, the caffeine data, the SHACL agreement, `shacl` refusals, and queries. They changed the import to follow JSON-LD 1.1 and CSVW. [Input formats](#input-formats) lists the differences that remain. The reviews chose some of them: the decimal coercion below, the CSVW features that leanonia does not apply, the CSVW values that stay `not supported`, and the datatypes whose cells leanonia checks. leanonia follows these choices, and a later 0.x version can change them after another review:
+Reviews before the release of version 0.1.0 kept the choices on slots, the caffeine data, the SHACL agreement, `shacl` refusals, and queries. They changed the import to follow JSON-LD 1.1 and CSVW. [Input formats](#input-formats) lists the differences that remain. The reviews chose some of them: the decimal coercion below, the CSVW features that leanonia does not apply, the CSVW values that stay `not supported`, and the datatypes whose cells leanonia checks. A later review, of the SHACL Core extension that added `not` in a test, the pair comparisons, and the paths `alternative` and `zeroOrMore`, chose the three items on query paths, `not t`, and pair comparisons. The design of nested shapes and schema composition chose the next five items. A review of that design kept the verdicts of the last two items. leanonia follows these choices, and a later 0.x version can change them after another review:
 
 - A slot in `slots` is satisfied by a value or by any marker (unknown, absent, or void). It is not a required property. To require a value, add a rule with `test := .minCount 1`.
 - The caffeine example's RDF data writes each measurement as a QUDT value node. The importer does not read OBI-style value and unit statements.
 - A JSON number coerced to `xsd:decimal` keeps the digits you wrote, as rdflib 7.6.0 does, so that leanonia and rdflib read the same value. JSON-LD 1.1 writes `79.9` as `"7.99E1"^^xsd:decimal`.
 - The SHACL agreement is checked on the rendered view (`--view`), not on input files.
 - `shacl` refuses rules that SHACL Core cannot state. `check` accepts them.
-- A query path can use every `Path` form (`prop`, `inv`, `seq`, `plus`). A query variable matches filled values only, never a marker.
+- A query path can use every `Path` form (`prop`, `inv`, `seq`, `alternative`, `plus`, `zeroOrMore`). A query variable matches filled values only, never a marker.
+- `not t` in a test is a violation only when `t` holds however the voids are filled, and it is pending when a fill of the voids could make `t` hold. A `not` in a condition judges the current values with two truth values.
+- The pair comparisons `equals`, `disjoint`, `lessThan`, and `lessThanOrEquals` read filled values only, on both sides. A marker on either side is ignored.
+- `shacl` refuses a nested shape whose path can start with an inverse step. Follow a property backwards in the path of the rule instead, from a target at the other end.
+- A condition reads a nested shape in the reading in which each void counts against it, and `not` exchanges the readings. So a rule does not apply while a void inside a nested shape decides its condition. The path of `some path t` still reads filled values only, so `not (some path t)` applies to an entity whose `path` reaches only voids, as in a condition without a nested shape.
+- A composed schema takes the name and the shape namespace of its core schema, so the shape IRIs of the core rules do not depend on the modules.
+- A violation of a nested shape is reported for the target entity of the outer rule, with the failing values. The cells inside those values are not reported.
+- The pending list keeps its form. A void inside a nested shape is listed under the entity that holds it.
+- The `Holds` reading of a pair comparison reads filled values only, so a void on either side does not make the comparison pending. `equals b` is violated for an entity whose path reaches 1 and whose `b` is a void, although a fill of the void with 1 would make it hold.
+- A `seq` path ends at a void in its middle. So `minCount 1` on the path `sub/label` is violated for an entity whose `sub` is a void, although a fill of the void with an entity that has a label would make it hold. A void at the end of a path makes the same test pending.
 
 ## Deployment, secrets, and environment variables
 

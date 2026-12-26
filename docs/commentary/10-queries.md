@@ -47,7 +47,7 @@ structure Query (O : Ontology) where
   selected : ∀ x ∈ select, x ∈ pattern.flatMap Query.Atom.vars := by decide
 ```
 
-항(`Query.Term`)은 변수, 개체 상수(IRI), 리터럴 상수의 세 가지이다. 원자(`Query.Atom`)는 두 종류이다. 경로 원자 `path s p o`는 `s`에서 경로 `p`로 `o`에 도달한다는 조건이며, 경로는 규칙과 같은 `Path`(`prop`, `inv`, `seq`, `plus`)이다. 클래스 원자 `isA t c`는 `t`가 클래스 `c`의 개체라는 조건이다. `Atom.fact`는 속성 하나의 경로 원자를 만드는 함수이므로, 트리플 패턴은 별도의 원자 없이 경로 원자로 표현된다.
+항(`Query.Term`)은 변수, 개체 상수(IRI), 리터럴 상수의 세 가지이다. 원자(`Query.Atom`)는 두 종류이다. 경로 원자 `path s p o`는 `s`에서 경로 `p`로 `o`에 도달한다는 조건이며, 경로는 규칙과 같은 `Path`(`prop`, `inv`, `seq`, `alternative`, `plus`, `zeroOrMore`, 4장)이다. 클래스 원자 `isA t c`는 `t`가 클래스 `c`의 개체라는 조건이다. `Atom.fact`는 속성 하나의 경로 원자를 만드는 함수이므로, 트리플 패턴은 별도의 원자 없이 경로 원자로 표현된다.
 
 항과 원자는 `Query` 이름공간에 있으며, 인용의 `end Query`는 이 이름공간을 닫는 줄이다. `Leanonia.Term`이라는 이름은 RDF 구문의 `Rdf.Term`, SHACL 모형의 `Shacl.Term`과 혼동되므로 사용하지 않았다. `Term.vars`와 `Atom.vars`는 원자에 나타나는 변수를 나열하며, `selected` 필드가 이 함수를 사용한다. `Term.iris`와 `Atom.iris`는 개체 상수를 나열하며, `Query.lean`의 `Query.finder`가 사용한다.
 
@@ -67,6 +67,8 @@ structure Query (O : Ontology) where
 | `?x ^ex:p ?y` | `.path (.var "x") (.inv .p) (.var "y")` |
 | `?x ex:p/ex:q ?y` | `.path (.var "x") (.seq (.prop .p) (.prop .q)) (.var "y")` |
 | `?x ex:p+ ?y` | `.path (.var "x") (.plus (.prop .p)) (.var "y")` |
+| `?x ex:p\|ex:q ?y` | `.path (.var "x") (.alternative (.prop .p) (.prop .q)) (.var "y")` |
+| `?x ex:p* ?y` | `.path (.var "x") (.zeroOrMore (.prop .p)) (.var "y")` |
 | `GRAPH <g> { ... }` | `context := .aspect a` |
 
 질의를 Lean 값으로 작성하면 2장의 스키마와 같이 어휘의 오류를 빌드 단계에서 검출한다. 문자열로 작성한 질의에서는 속성 이름의 오타를 실행할 때에만 확인할 수 있으며, 오타가 있는 패턴은 오류 없이 빈 결과를 반환한다.
@@ -79,16 +81,34 @@ structure Query (O : Ontology) where
 
 ## 10.3 변수가 채워진 값에만 대응하는 이유
 
-`Graph.Sat`에서 경로 원자는 `g.Reach p v (.filled w)`가 성립할 때 만족된다. 따라서 변수는 채워진 값에만 대응하며, 알 수 없음, 없음, 미정인 자리는 어떤 원자도 만족하지 않는다. 이유는 두 가지다.
+다음은 `Query.lean`의 `Graph.Occurs`와 `Graph.Sat`이다.
+
+<!-- src: Leanonia/Query.lean#sat -->
+```lean
+def Graph.Occurs {S : Schema} (g : Graph S) (v : Value NodeId) : Prop :=
+  (∃ n, v = .node n ∧ g.Entity n) ∨ ∃ x p, Slot.filled v ∈ g.cells x p
+
+def Graph.Sat {S : Schema} (g : Graph S) (find : IRI → Option NodeId)
+    (σ : Query.Assignment) : Query.Atom S → Prop
+  | .path s p o => ∃ v w, s.value? find σ = some v ∧ o.value? find σ = some w ∧
+      g.Occurs v ∧ g.Reach p v (.filled w)
+  | .isA t c => ∃ n, t.value? find σ = some (.node n) ∧ g.hasType n c = true
+```
+
+경로 원자는 시작 값 `v`가 그래프에 나타나고(`g.Occurs v`) `g.Reach p v (.filled w)`가 성립할 때 만족된다. 따라서 변수는 채워진 값에만 대응하며, 알 수 없음, 없음, 미정인 자리는 어떤 원자도 만족하지 않는다. 이유는 두 가지다.
 
 - 결합은 값의 같음으로 판정한다. 두 개체의 알 수 없는 값을 같은 값으로 결합하면 서로 무관한 두 개체가 연결된다.
 - 조건의 `some`(`Graph.When`)과 정의식의 존재 제한(`Graph.Matches`, 7장)도 경로가 채워진 값에 도달한 경우에만 성립하며, `Graph.Reach`는 경로의 중간 단계를 채워진 값에서만 진행한다. 질의도 같은 판정을 사용하므로, 질의, 조건, 정의식이 같은 경로에서 같은 값을 얻는다.
 
 제조 설비 예제(`examples/plant/Plant.lean`)의 질의 `vibrations`는 이상마다 온도와 진동을 조회한다. 결과는 진동이 기록된 `anomaly_79`의 행 하나이며, 진동이 알 수 없음인 `anomaly_85`와 없음인 `anomaly_80`은 결과에 없다. 자리의 상태는 `check`가 판정하는 대상이며, 질의는 채워진 값만 조회한다.
 
-같은 H-RDF 데이터를 SPARQL로 조회하면 `hrdf:Unknown` 노드가 변수에 대응하므로 결과가 다르다. 변수가 채워진 값에만 대응하고 경로에 `Path` 전체를 사용하는 것은 README의 `Assumed behaviour` 절에 기록한 가정이다. 질의에 필요한 경로는 속성의 나열과 한 속성의 전이 폐포(p+)이지만, 규칙이 이미 `Path` 전체를 사용하므로 질의도 같은 타입을 사용한다. 경로를 제한하면 질의 전용 경로 타입과 그 증명이 추가로 필요하다.
+같은 H-RDF 데이터를 SPARQL로 조회하면 `hrdf:Unknown` 노드가 변수에 대응하므로 결과가 다르다. 변수가 채워진 값에만 대응하고 경로에 `Path` 전체를 사용하는 것은 README의 `Assumed behaviour` 절에 기록한 가정이다. 질의는 규칙과 같은 `Path` 타입을 사용하므로, 규칙에서 사용하는 선택과 0회 이상 반복도 질의에서 사용할 수 있다. 질의 전용의 경로 타입을 두면 그 타입의 의미와 증명이 추가로 필요하다.
 
 범위와 맞지 않는 값(misfit)은 값이므로 행에 나타난다. `Graph.Reach`는 misfit을 채워진 값으로 처리하므로, 질의와 검사기는 같은 그래프를 읽는다.
+
+`g.Occurs v`는 `v`가 유형이나 칸을 가진 개체이거나, 어떤 칸의 채워진 값이라는 조건이다. 이 조건은 0회로 통과할 수 있는 경로(`zeroOrMore`를 포함하는 경로, 4.6절)를 위한 것이다. `Graph.Reach`의 `starZero`는 임의의 값에서 그 값 자신에 도달한다. 따라서 이 조건이 없으면 그래프에 없는 값도 `p*`의 0회 도달로 답의 행이 된다. 그래프에 없는 리터럴 상수와 다른 맥락에만 나타나는 개체가 이에 해당한다. `g.Occurs v`를 요구하면 질의의 답은 그래프에 나타나는 값만 포함한다. 0회로 통과할 수 없는 경로는 칸에 도달하면 시작 값이 그래프에 나타나므로, 이 조건이 의미를 변경하지 않는다(`QuerySound.lean`의 `Graph.sat_path_iff`).
+
+SPARQL과의 차이는 그래프에 없는 상수에서 시작하는 0회 도달이다. SPARQL의 0회 경로는 상수가 그래프에 없어도 그 상수 자신에 도달하므로, `<urn:x> ex:p* ?y`는 `?y`가 `<urn:x>`인 답을 가진다. leanonia에서 같은 원자는 답을 가지지 않는다. 데이터셋에 없는 IRI는 노드 번호가 없고(10.4절), 다른 맥락에만 나타나는 개체와 그래프에 없는 리터럴은 `g.Occurs`를 만족하지 않기 때문이다.
 
 ## 10.4 질의가 읽는 상태와 계산
 
